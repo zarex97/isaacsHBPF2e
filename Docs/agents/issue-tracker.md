@@ -2,6 +2,9 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
+In a Claude Code cloud session, `gh issue` and `gh pr` answer 403, because the GitHub proxy refuses GraphQL.
+Use the REST form there: `gh api repos/zarex97/isaacsHBPF2e/issues …` (`Docs/agents/cloud.md`).
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
