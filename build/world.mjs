@@ -11,9 +11,11 @@
  *   node build/world.mjs join [user]           # the browser joins as that user (Gamemaster), waits for game.ready
  *   node build/world.mjs up [world]            # launch, then join
  *   node build/world.mjs eval "<code>"         # or code on stdin; `return` and `await` work
+ *   node build/world.mjs confirm [seconds]     # wait for a cast's "Confirm targets" and answer it
  *   node build/world.mjs shot <file.png>
  *   node build/world.mjs shutdown              # world -> setup, which unlocks the packs
  *   node build/world.mjs rebuild [world]       # shutdown, npm run build, launch, join
+ *   node build/world.mjs close                 # stop the debug browser (pf-down leaves it running)
  *
  * The world's Gamemaster has no password on the PC or in the cloud. Where it has one, put it in the file
  * PF_GM_PASSWORD_FILE names (default ~/.foundry-gm-password); it is read and never printed.
@@ -133,6 +135,59 @@ async function evaluate(code) {
     }
 }
 
+/**
+ * Answer the area-targeting review a cast opens (live-verification.md §9). Headless renders at a few frames
+ * a second, so the dialog can take several seconds to exist after the cast starts: a single look finds
+ * nothing. Waits up to `seconds` for it, then returns what it listed before clicking "Target and cast".
+ */
+async function confirm(seconds = 30) {
+    const tab = await page(/\/game\b/);
+    try {
+        const answer = await tab.eval(`(async () => {
+            const find = () => [...foundry.applications.instances.values()]
+                .find((a) => a.constructor.name === "DialogV2" && /Confirm targets/i.test(a.title ?? ""));
+            let dialog = find();
+            for (let i = 0; i < ${Number(seconds) * 4} && !dialog; i++) {
+                await new Promise((r) => setTimeout(r, 250));
+                dialog = find();
+            }
+            if (!dialog) return null;
+            const listed = dialog.element.querySelector(".window-content")?.innerText ?? "";
+            dialog.element.querySelector('button[data-action="confirm"]')?.click();
+            return listed;
+        })()`);
+        if (answer === null) throw new Error(`no "Confirm targets" dialog within ${seconds} s; is a cast standing?`);
+        return answer;
+    } finally {
+        tab.close();
+    }
+}
+
+/** Close the debug browser over CDP. pf-down stops Foundry only, and tests want both down (cloud.md). */
+async function closeBrowser() {
+    let version;
+    try {
+        version = await (await fetch(`${CDP}/json/version`)).json();
+    } catch {
+        return "no debug browser answers";
+    }
+    const socket = new WebSocket(version.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+        socket.addEventListener("open", resolve, { once: true });
+        socket.addEventListener("error", () => reject(new Error("could not attach to the browser")), { once: true });
+    });
+    socket.send(JSON.stringify({ id: 1, method: "Browser.close" }));
+    await until("closing the browser", 15, async () => {
+        try {
+            await fetch(`${CDP}/json/version`);
+            return false;
+        } catch {
+            return true;
+        }
+    });
+    return "the debug browser is closed";
+}
+
 async function shot(file) {
     const tab = await page();
     try {
@@ -211,8 +266,10 @@ const commands = {
         if (!arg) throw new Error("say where: node build/world.mjs shot <file.png>");
         return shot(arg);
     },
+    confirm: () => confirm(arg ? Number(arg) : undefined),
     shutdown: () => shutdown(),
     rebuild: () => rebuild(arg),
+    close: () => closeBrowser(),
 };
 
 if (!commands[command]) {
