@@ -58,8 +58,23 @@ node build/world.mjs eval "game.actors.size"
 echo 'const a = game.actors.getName("ZZ Sev — Ryūjin Jakka"); return a?.items.size' | node build/world.mjs eval
 node build/world.mjs shot /tmp/board.png       # then read the file to look at it
 node build/aim.mjs --toward "Goblin"          # answer a standing area placement (live-verification.md §10)
+node build/world.mjs confirm                   # wait for a cast's "Confirm targets" and answer it (§9)
 node build/world.mjs rebuild                   # after a content change: shutdown, npm run build, launch, join
 node build/world.mjs status
+```
+
+A cast awaits its own dialogs, so start it without awaiting and answer from a second call:
+
+```sh
+echo 'const s = game.actors.getName("ZZ SR — Senbonzakura").itemTypes.spell.find((x) => x.name === "Senbonzakura");
+      s.spellcasting.cast(s, { message: true }); return "started"' | node build/world.mjs eval
+node build/world.mjs confirm                   # prints who was caught and who was left out, then casts
+```
+
+To finish a session:
+
+```sh
+node build/world.mjs shutdown && pf-down && node build/world.mjs close   # world, Foundry, browser
 ```
 
 The rig runs here as it does anywhere. `api.rig`, the ChoiceSet resolver and the `__sb.run` pattern
@@ -129,14 +144,31 @@ committed as `Claude <noreply@anthropic.com>`. Check before the first commit wit
 
 - `npm test` runs on the image's Node 22, against the sibling `isaacs-pf2e-automation` at `main`. CI
   tests against the tag that `module.json` requires. To match CI, check out that tag in the sibling or set
-  `AUTOMATION_PATH`. Run the suites with Foundry down: beside a live Foundry and its browsers, FGT saw
-  tests time out on a tree that passed on its own.
+  `AUTOMATION_PATH`. Run the suites with Foundry **and the browser** down (`pf-down`, then
+  `node build/world.mjs close`): beside a live Foundry and its browsers, FGT saw tests time out on a tree
+  that passed on its own.
+- **Against `main`, expect drift, and expect it to hide suites.** On 2026-12-09, `main` failed two
+  README-coverage rider tests and one Soulbound test (the cast-stage order, which gained the automation's
+  "a cost paid as it is cast"); all three passed against `v1.7.0`. `npm test` is one `&&` chain, so the
+  first failure stops it and the Soulbound, Assimilator and Stargazer suites, the build and the round-trip
+  never run. Run them one by one (`npm run test:soulbound`, …) before calling anything else clean. To test
+  against the tag without touching the sibling's branch:
+
+  ```sh
+  (cd ../isaacs-pf2e-automation && git fetch -q origin tag v1.7.0 && git worktree add --detach /tmp/auto-tag v1.7.0)
+  AUTOMATION_PATH=/tmp/auto-tag npm run test:riders
+  ```
 - `npm run build` fails with EPERM while world `pf` is launched (the pack lock). `world.mjs rebuild` does
   the shutdown, build, launch and join in one go. `pf-up` skips the build when a world is running.
 - **GitNexus starts empty.** `.gitnexus/` is excluded on the PC only, so a session has no index, no
   `.gitnexus/run.cjs` and no GitNexus MCP server. Bootstrap it once per session with
   `npx -y gitnexus@latest analyze --index-only`. Pass `--index-only`, or analyze rewrites the GitNexus block
-  in `CLAUDE.md`. After that, the CLI forms in `CLAUDE.md` work.
+  in `CLAUDE.md`. After that, the CLI forms in `CLAUDE.md` work. It takes about 15 s and can run in the
+  background while `pf-up` does.
+- **GitNexus has no full-text search here.** Its LadybugDB `fts` extension answers a real 404 from
+  `extension.ladybugdb.com` (v0.18.1), so BM25 search is off and every command logs the warning. The graph
+  (`impact`, `context`, `detect-changes`) is unaffected. `impact` on a plain CLI script such as
+  `build/world.mjs` answers `UNKNOWN`; confirm its callers with a text search.
 
 ## Things that bite
 
@@ -149,8 +181,21 @@ committed as `Claude <noreply@anthropic.com>`. Check before the first commit wit
   the four above plus the two repos. Foundry skips the rest; JB2A, Levels and the map packs are simply
   absent, as on the VPS. Art stored in the PC's `Data` root (maps, tokens) is not in the archive, so scenes
   draw without their backgrounds.
-- **Headless renders at 1–3 FPS.** Screenshots can be stale: read the documents and the chat, not the
+- **Headless renders at 1–4 FPS.** Screenshots can be stale: read the documents and the chat, not the
   picture. `aim.mjs` waits for frames between pointer steps for this reason.
+- **"Confirm targets" is not there yet when you look.** Three seconds after a cast started, the
+  dialog was in neither `foundry.applications.instances` nor `ui.windows`; a moment later it was. A single
+  look reads as "the cast is stuck on nothing". `world.mjs confirm` polls for it (30 s by default).
+- **A refused cast is silent unless you were listening.** The cast's promise resolves, no card is posted,
+  and the warning that says why ("needs your spirit weapon released") is gone from `#notifications` by the
+  next call. Wrap `ui.notifications.notify` (and `console.warn`/`error`) in the page before the cast and
+  read the log after. Most Soulbound spirit spells need `api.release.release(actor)` first.
+- **`pf-down` leaves the headless browser running** on :9222, and reports "stopped" a few seconds before
+  `node main.js` has actually exited. `node build/world.mjs close` stops the browser.
+- **A token's name is not its actor's.** The card for a spell cast by `ZZ K — All Kidō` spoke as
+  `ZZ SR — Gates2`, the name of that actor's linked token. Read `message.actor`, not `speaker.alias`.
+- **The board's art is missing and Foundry says so.** Tokens draw as the default silhouette and a yellow
+  "hardware acceleration" banner covers the top of every screenshot. Both are expected here.
 - **A player's view is a second browser**, with its own CDP port and profile directory, never a second tab:
   tabs share one cookie.
 - **The setup script is cached** as a snapshot, rebuilt when the script changes and roughly every 7 days.
