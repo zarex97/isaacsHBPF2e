@@ -14,6 +14,15 @@ The five canonical roles, each label string equal to its name. See `Docs/agents/
 
 Single-context: one `CONTEXT.md` plus `Docs/adr/` at the repo root. See `Docs/agents/domain.md`.
 
+### Cloud sessions
+
+In a Claude Code cloud session (a Linux container, repos in `/home/user`), read `Docs/agents/cloud.md` first.
+The session attaches four repositories: this one, `isaacs-pf2e-automation`, `foundryVTT_copy` and `pf-worlds`.
+`pf-up`, then `npm run live`, then `node build/world.mjs up` bring world `pf` up in headless Chromium.
+`world.mjs eval` and `build/aim.mjs` stand in for the extension. GitNexus starts with no index, so bootstrap
+it with `npx -y gitnexus@latest analyze --index-only`. `gh issue` and `gh pr` answer 403 there, so use
+`gh api` instead.
+
 ## Working method
 
 ### Refresh the graph before reading code
@@ -37,7 +46,9 @@ before any code is read.
 
 Driven live, in world `pf`, through the **Claude-in-Chrome extension** on the profile signed in as
 `zarexlibertad@gmail.com` — not a browser a script started, which has no extension in it. The reasoning
-behind the driver is `Docs/adr/0003-live-verification-runs-through-the-browser-extension.md`. The rig, the
+behind the driver is `Docs/adr/0003-live-verification-runs-through-the-browser-extension.md`. In a cloud
+session, which has no extension, the driver is headless Chromium through `build/world.mjs` and
+`build/aim.mjs` (`Docs/adr/0007-cloud-sessions-drive-through-headless-chromium.md`). The rig, the
 traps and what a ✅ owes moved to the automation repo, which both modules share:
 
 @../isaacs-pf2e-automation/Docs/tools/live-verification.md

@@ -21,6 +21,9 @@
  *   node build/live-session.mjs --status     # report only, start nothing
  *   node build/live-session.mjs --world pf   # also print the launch/join snippet for that world
  *
+ * In a Claude Code cloud session (Docs/agents/cloud.md) the browser is always headless Chromium, and the
+ * next steps go through `build/world.mjs` instead of the extension.
+ *
  * Two things this script exists to stop happening again:
  *
  *   - **The debug window must be at least 1024×768.** Below that Foundry never finishes initialising
@@ -32,15 +35,19 @@
  */
 
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 
-// On Linux this is the VPS: Foundry is the Node build under systemd, not a desktop app this script can start.
+// On Linux this is the VPS or a Claude Code cloud session (Docs/agents/cloud.md). Either way Foundry is the
+// Node build, not a desktop app this script can start: a systemd unit on the VPS, `pf-up` in the cloud.
 const LINUX = process.platform === "linux";
+const CLOUD = LINUX && existsSync("/usr/local/bin/pf-up");
 const FOUNDRY_EXE = LINUX ? null : "C:\\Program Files\\Foundry Virtual Tabletop\\Foundry Virtual Tabletop.exe";
-const CHROME_EXE = LINUX ? "/usr/bin/google-chrome" : "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const CHROME_EXE = process.env.PF_CHROME_EXE
+    ?? (CLOUD ? playwrightChromium() : null)
+    ?? (LINUX ? "/usr/bin/google-chrome" : "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
 const PROFILE_DIR = join(tmpdir(), "chrome-foundry-debug");
 const FOUNDRY_URL = "http://localhost:30000";
 const CDP_URL = "http://127.0.0.1:9222";
@@ -50,11 +57,24 @@ const statusOnly = args.includes("--status");
 // Opt-in, because the browser this starts is the one the primary driver cannot use.
 // --headless is the debug Chrome with no window, rendering WebGL in software — what a VPS without a GPU
 // has. Aiming there goes through `build/aim.mjs`, since there is no pointer to borrow.
-const headless = args.includes("--headless");
+// A cloud session has no display and no extension, so there the headless browser is always the driver.
+const headless = CLOUD || args.includes("--headless");
 const wantDevtools = headless || args.includes("--devtools");
 const world = args[args.indexOf("--world") + 1] ?? null;
 
 /* -------------------------------------------------------------------------------------------- */
+
+/** The cloud image has no Chrome, only Playwright's Chromium under /opt/pw-browsers/chromium-<build>/. */
+function playwrightChromium(root = "/opt/pw-browsers") {
+    if (!existsSync(root)) return null;
+    for (const build of readdirSync(root).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse()) {
+        for (const dir of ["chrome-linux64", "chrome-linux"]) {
+            const exe = join(root, build, dir, "chrome");
+            if (existsSync(exe)) return exe;
+        }
+    }
+    return null;
+}
 
 async function reachable(url, ms = 1500) {
     try {
@@ -102,7 +122,8 @@ async function main() {
     }
 
     if (!foundryUp && !FOUNDRY_EXE) {
-        console.error("Foundry is down. On the server it is a service: sudo systemctl start foundry");
+        console.error(CLOUD ? "Foundry is down. In a cloud session start it with pf-up (Docs/agents/cloud.md)."
+            : "Foundry is down. On the server it is a service: sudo systemctl start foundry");
         return 1;
     }
     if (!foundryUp) {
@@ -120,7 +141,9 @@ async function main() {
         console.log(`\nStarting the debug Chrome${headless ? ", headless" : ""}…`);
         // --window-size is not cosmetic: see the header.
         launch(CHROME_EXE, [
-            ...(headless ? ["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : []),
+            ...(headless ? ["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : []),
+            // Chromium refuses to start as root without it, and a cloud session is root.
+            ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []),
             "--remote-debugging-port=9222",
             `--user-data-dir=${PROFILE_DIR}`,
             "--window-size=1600,1000",
@@ -159,6 +182,18 @@ async function printTargets() {
 }
 
 function printNextSteps() {
+    if (CLOUD) {
+        console.log(`
+Next, drive the world through the headless browser (Docs/agents/cloud.md):
+
+  node build/world.mjs up ${world ?? "pf"}            # launch it and join as the Gamemaster
+  node build/world.mjs eval "game.actors.size"
+  node build/world.mjs shot /tmp/board.png
+  node build/aim.mjs --toward "<token name>"   # answer a standing area placement
+  node build/world.mjs rebuild            # after a content change: shutdown, build, launch, join
+`);
+        return;
+    }
     console.log(`
 Next, in the driver — a tab in your own Chrome, on the profile carrying the Claude-in-Chrome
 extension. See Docs/tools/live-verification.md; --devtools starts the fallback browser instead.
