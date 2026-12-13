@@ -15,7 +15,7 @@ if (!fs.existsSync(path.join(AUTOMATION_ROOT, "sim", "extract.mjs"))) {
     process.exit(0);
 }
 
-const specs = [["soulbound", "../sim/soulbound.mjs"]];
+const specs = [["soulbound", "../sim/soulbound.mjs"], ["stargazer", "../sim/stargazer.mjs"]];
 let built = 0;
 const failures = [];
 for (const [name, file] of specs) {

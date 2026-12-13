@@ -136,3 +136,20 @@ function predicateOk(predicate, options) {
     const term = (t) => (t.startsWith("item:") ? !/^item:trait:two-hand/.test(t) : options.has(t));
     return list.every((p) => (typeof p === "string" ? term(p) : p?.not !== undefined && typeof p.not === "string" ? !term(p.not) : true));
 }
+
+/** Every item under a `content/` folder (`stargazer-feats`), as `[{ ref, file, item }]`, sorted by file. */
+export function itemsUnder(dir) {
+    const out = [];
+    const walk = (d) => {
+        for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+            const full = path.join(d, entry.name);
+            if (entry.isDirectory()) walk(full);
+            else if (entry.name.endsWith(".json") && !entry.name.startsWith("_")) {
+                const file = entry.name.replace(/\.json$/, "");
+                out.push({ ref: `${dir}/${file}`, file, item: JSON.parse(fs.readFileSync(full, "utf8")) });
+            }
+        }
+    };
+    walk(path.join(CONTENT, dir));
+    return out.sort((a, b) => a.file.localeCompare(b.file));
+}

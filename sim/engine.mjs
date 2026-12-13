@@ -21,6 +21,9 @@ const paizo = await sim("classes/paizo.mjs");
 const catalogue = await sim("catalogue.mjs");
 const compile = await sim("compile.mjs");
 const companions = await sim("engine/companions.mjs");
+const ev = await sim("engine/ev.mjs");
+const modifiers = await sim("rules/modifiers.mjs");
+const wizard = await sim("classes/wizard.mjs");
 
 export const { AREA_CAP, applyEffects, areaTargets, dealDamage, heal, offerReactiveStrikes, saveAction, strike, stride, traitsOf } = actions;
 export const { distance, featureOf, foesOf, alliesOf, isUp } = state;
@@ -34,4 +37,11 @@ export const { chassisOf, classFromContent, saveAdjustmentsOf, skillModifier, pr
 export const { slimItem, catalogue: catalogueOf, catalogueCoverage, catalogueCounts } = catalogue;
 export const { compileItem, applyCompiled, playable } = compile;
 export const { commandAction, companionOf } = companions;
+export const { strikeEV, strikeOutlook, saveEV, checkOdds } = ev;
+export const { stack, touching, DOMAINS } = modifiers;
+export const { modifiersOn } = conditions;
+export const { judge, degreeDistribution, BASIC_SAVE, STRIKE } = degree;
+export const { effectValue } = greedy;
+export const { spell, catalogueMarks } = paizo;
+export const { castSpell, rounds, cond, stupefied, ONE_MINUTE } = wizard;
 export { AUTOMATION_ROOT };
