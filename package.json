@@ -22,6 +22,7 @@
     "check:clauses": "node build/check-clauses.mjs",
     "precedent": "node build/precedent.mjs",
     "sim": "node build/sim.mjs",
+    "sim:sky": "node build/sim-sky.mjs",
     "check:sim": "node build/check-sim-spec.mjs"
   },
   "author": "Isaac",
