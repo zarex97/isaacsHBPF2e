@@ -16,6 +16,8 @@ const CONTENT = path.join(ROOT, "content");
 
 const byFile = new Map();
 const byName = new Map();
+/** Every item, by its path under `content/` without `.json` (`soulbound-feats/twin-fang`), in folder order. */
+const ALL = [];
 
 function index(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -27,6 +29,7 @@ function index(dir) {
             // Indexed by its path with and without subfolders: "soulbound-kido/hado/shakkaho" and "soulbound-kido/shakkaho".
             const parts = rel.split("/");
             byFile.set(rel, item);
+            ALL.push({ rel, item });
             byFile.set(`${parts[0]}/${parts.at(-1)}`, item);
             if (item.name && !byName.has(item.name)) byName.set(item.name, item);
         }
@@ -47,6 +50,14 @@ export function item(ref) {
 
 export function exists(ref) {
     return byFile.has(ref) || byName.has(ref);
+}
+
+/**
+ * Every item under a top folder of `content/` (`soulbound-feats`), as `{ rel, file, item }`: `file` is the file's
+ * name without `.json`, a stable slug. Read for a Catalogue; not a lookup, so it is not counted in LOOKUPS.
+ */
+export function itemsIn(folder) {
+    return ALL.filter((e) => e.rel.split("/")[0] === folder).map((e) => ({ ...e, file: e.rel.split("/").at(-1) }));
 }
 
 /** A feature item for a class's `system.items` entry: by the name its compendium uuid ends with. */
@@ -135,4 +146,26 @@ function predicateOk(predicate, options) {
     const list = Array.isArray(predicate) ? predicate : predicate ? [predicate] : [];
     const term = (t) => (t.startsWith("item:") ? !/^item:trait:two-hand/.test(t) : options.has(t));
     return list.every((p) => (typeof p === "string" ? term(p) : p?.not !== undefined && typeof p.not === "string" ? !term(p.not) : true));
+}
+
+/**
+ * Every item under a folder of `content/` (`stargazer-feats`, `assimilator-substrates`), subfolders included, as
+ * `[{ ref, file, item }]` sorted by file: `ref` its path under `content/`, `file` its file name. What a spec iterates
+ * when a class's options are a whole folder; each is recorded as a lookup, so the drift check lists what a build rests on.
+ */
+export function itemsUnder(dir) {
+    const out = [];
+    const walk = (d) => {
+        for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+            const full = path.join(d, entry.name);
+            if (entry.isDirectory()) walk(full);
+            else if (entry.name.endsWith(".json") && !entry.name.startsWith("_")) {
+                const ref = path.relative(CONTENT, full).replace(/\\/g, "/").replace(/\.json$/, "");
+                LOOKUPS.add(ref);
+                out.push({ ref, file: entry.name.replace(/\.json$/, ""), item: JSON.parse(fs.readFileSync(full, "utf8")) });
+            }
+        }
+    };
+    walk(path.join(CONTENT, dir));
+    return out.sort((a, b) => a.file.localeCompare(b.file) || a.ref.localeCompare(b.ref));
 }

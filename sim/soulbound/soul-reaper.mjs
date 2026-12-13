@@ -24,51 +24,102 @@ import { atLeast, severanceRound, severingArt, spiritStrikes, stateOf, stepFormu
 /*  The Lineage                                                                                      */
 /* ------------------------------------------------------------------------------------------------ */
 
-const KIDO = {
-    sho: "soulbound-kido/sho",
-    byakurai: "soulbound-kido/byakurai",
-    shakkaho: "soulbound-kido/shakkaho",
-    sai: "soulbound-kido/sai",
-    sorenSokatsui: "soulbound-kido/soren-sokatsui",
-    kin: "soulbound-kido/kin",
-    kurohitsugi: "soulbound-kido/kurohitsugi",
-};
+/** The free cantrip every Soul Reaper knows; the chosen kidō arrive as `ctx.kido` (`soulbound/feats.mjs`, the Kidō Slots). */
+const SHO = "soulbound-kido/sho";
 
 /**
- * The six chosen kidō, by the level each pick arrives (Kidō Adept: two at 1st, one at 5th, 9th, 13th and 17th), each
- * the strongest combat pick learnable then (a kidō of level n needs rank n, ceil(level / 2)): two blasts at 1st, a
- * binding at 5th, the 60-foot line at 9th, a silence at 13th, the Black Coffin at 17th.
+ * How each Zanjutsu technique is played: its Strikes are the spirit weapon's (so their damage feeds Rising Pressure),
+ * its extra dice its own damage heightened at the caster's rank (one step larger with Zanjutsu Mastery). What the
+ * text adds beyond dice is here: two Strikes at one penalty (Sōkotsu), a Stride first and off-guard until the turn
+ * ends (Hitotsume: Nadegiri), every enemy in reach (Nadegiri), stunned on a critical hit (Ikkotsu), the AC two lower
+ * (Kendō). A Step, or a creature kept from Stepping, changes nothing on the one-dimensional line.
  */
-const KIDO_PICKS = [[1, "byakurai"], [1, "shakkaho"], [5, "sai"], [9, "sorenSokatsui"], [13, "kin"], [17, "kurohitsugi"]];
+const ZANJUTSU = {
+    sokotsu: { strikes: 2, sameMap: true },
+    "hitotsume-nadegiri": { stride: true },
+    shitonegaeshi: { unmodelled: "the free Step and the target kept from Stepping (no Steps on the one-dimensional line)" },
+    nadegiri: { sweep: true },
+    ikkotsu: { onCrit: "stunned", unmodelled: "incapacitation on the attack roll (the engine applies it to saves only)" },
+    "zanjutsu-kendo": { kendo: true, unmodelled: "the resistance-piercing choice: the benchmark's creatures resist nothing, so the AC choice is always taken" },
+};
 
-/** Sōkotsu (Zanjutsu, 5th): two Strikes against one creature, the second at the same multiple attack penalty, +1d6 each. */
-function sokotsuAction(ctx, cfg, strikesNow) {
-    const ref = "soulbound-techniques/sokotsu";
+/** The Zanjutsu techniques a Soul Reaper can know, by their technique file. */
+export const ZANJUTSU_TECHNIQUES = Object.keys(ZANJUTSU);
+
+/** A technique's extra dice at the caster's rank: its own damage, heightened by its interval; a step up at 15th. */
+function zanjutsuDice(ctx, it) {
+    const s = it.system;
+    const f = s.damage?.["0"]?.formula;
+    if (!f) return null;
+    const h = s.heightening;
+    const steps = h?.type === "interval" ? Math.max(0, Math.floor((ctx.rank - s.level.value) / (h.interval ?? 1))) : 0;
+    const grown = steps && h.damage?.["0"] ? E.heightened(f, h.damage["0"], steps) : f;
+    return ctx.level >= 15 ? stepFormula(grown, stated("soulbound-class-features/zanjutsu-mastery", 1, "d6 d8")) : grown;
+}
+
+/**
+ * A Zanjutsu technique as a custom action: 1 Reiatsu Point, the spirit weapon Released. With Zanjutsu: Hakuda, one
+ * unarmed Strike follows as part of it (`ctx.hakuda`, the feat's own Strike rule).
+ */
+export function zanjutsuAction(ctx, slug) {
+    const ref = `soulbound-techniques/${slug}`;
     const it = item(ref);
+    const how = ZANJUTSU[slug];
     ctx.modelled.add(it.name);
-    const base = it.system.level.value;
-    const steps = Math.floor((ctx.rank - base) / (it.system.heightening?.interval ?? 2));
-    const dice = 1 + Math.max(0, steps);
-    const faces = ctx.level >= 15 ? stated("soulbound-class-features/zanjutsu-mastery", "d8", "d6 d8") : "d6";
-    const extra = [{ formula: `${dice}${faces}`, type: "untyped" }];
+    if (how.unmodelled) ctx.unmodelled.push({ item: it.name, what: how.unmodelled });
+    const dice = zanjutsuDice(ctx, it);
+    const extra = dice ? [{ formula: dice, type: "untyped" }] : [];
+    const cost = Number(it.system.time?.value) || 2;
+    const attackBonus = how.kendo ? stated(ref, 2, "AC as 2 lower") : 0;
+    const onCrit = how.onCrit ? [{ type: "condition", slug: how.onCrit, value: 1 }] : [];
+    const onHit = how.stride ? [{ type: "condition", slug: "off-guard", duration: { turns: 1, phase: "end" } }] : [];
+    const strikesNow = (actor) => strikeNow(actor);
+    const asTechnique = (s) => ({ ...s, attack: s.attack + attackBonus, extra: [...(s.extra ?? []), ...extra], feature: it.name, ...(onCrit.length ? { onCrit: [...(s.onCrit ?? []), ...onCrit] } : {}), ...(onHit.length ? { onHit: [...(s.onHit ?? []), ...onHit] } : {}) });
+    const hakuda = ctx.hakuda ? { ...ctx.hakuda, feature: `${ctx.hakudaName} (${it.name})` } : null;
+    const reachOf = (s) => s.reach ?? 5;
+    /** The foes each Strike goes to: one creature (twice for Sōkotsu), or every enemy in reach (Nadegiri). */
+    const targetsFor = (fight, actor, s, first) => {
+        if (!how.sweep) return Array(how.strikes ?? 1).fill(first);
+        return E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= reachOf(s))
+            .sort((a, b) => E.distance(actor, a) - E.distance(actor, b)).slice(0, E.AREA_CAP.emanation(reachOf(s)));
+    };
     return {
-        // `spiritWeapon`: its Strikes are the spirit weapon's, so their damage feeds Rising Pressure.
-        id: "sokotsu", kind: "custom", cost: 2, traits: ["attack", "soulbound"], feature: it.name, needs: "released", resource: { focus: 1 }, spiritWeapon: true,
-        candidates: (fight, actor, state) => {
-            const s = strikesNow(fight, actor);
+        id: slug, kind: "custom", cost, traits: ["attack", "soulbound"], feature: it.name, needs: "released", resource: { focus: 1 }, spiritWeapon: true,
+        candidates: (fight, actor) => {
+            const s = strikesNow(actor);
             if (!s) return [];
-            return E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= (s.reach ?? 5)).map((f) => ({ targets: [f] }));
+            const reach = reachOf(s) + (how.stride ? actor.spec.speed ?? 25 : 0);
+            const foes = E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= reach);
+            return how.sweep ? (foes.length ? [{ targets: [foes[0]] }] : []) : foes.map((f) => ({ targets: [f] }));
         },
         score: (fight, actor, cand, state) => {
-            const s = { ...strikesNow(fight, actor), extra };
-            const one = E.scoreOf(fight, actor, { action: s, targets: cand.targets }, state);
-            return 2 * one - 0.8 * Math.max(1, E.threatPerAction(fight, actor));
+            const s = asTechnique(strikesNow(actor));
+            const list = targetsFor(fight, actor, s, cand.targets[0]);
+            let v = 0;
+            list.forEach((t, i) => {
+                const made = state.attacksMade + (how.sameMap || how.sweep ? 0 : i);
+                v += E.scoreOf(fight, actor, { action: s, targets: [t] }, { actionsLeft: state.actionsLeft, attacksMade: made });
+            });
+            if (hakuda) v += E.scoreOf(fight, actor, { action: hakuda, targets: [cand.targets[0]] }, { actionsLeft: state.actionsLeft, attacksMade: state.attacksMade + (how.sweep ? list.length : how.sameMap ? 1 : list.length) });
+            // A Stride is worth what reaching the foe is; a second action spent is the actor's own Strike forgone.
+            if (how.stride && E.distance(actor, cand.targets[0]) > reachOf(s)) v += 0.8 * Math.max(1, E.threatPerAction(fight, actor));
+            return v - (cost - 1) * 0.8 * Math.max(1, E.threatPerAction(fight, actor));
         },
         run: (fight, actor, choice) => {
-            const s = { ...strikesNow(fight, actor), extra, feature: it.name };
+            const s = asTechnique(strikesNow(actor));
+            const first = choice.targets[0];
+            if (how.stride && E.distance(actor, first) > reachOf(s) && !E.has(actor, "immobilized") && !E.has(actor, "grabbed")) {
+                const gap = first.position - actor.position;
+                actor.position += Math.sign(gap) * Math.max(0, Math.min(actor.spec.speed ?? 25, Math.abs(gap) - reachOf(s)));
+            }
+            const list = targetsFor(fight, actor, s, first);
             const made = actor.attacksMade;
-            for (let i = 0; i < 2; i++) if (E.isUp(actor) && E.isUp(choice.targets[0])) E.strike(fight, actor, { action: s, targets: choice.targets }, { attacksMade: made });
-            actor.attacksMade = made + 1;
+            list.forEach((t, i) => {
+                if (!E.isUp(actor) || !E.isUp(t) || E.distance(actor, t) > reachOf(s)) return;
+                E.strike(fight, actor, { action: s, targets: [t] }, { attacksMade: how.sameMap || how.sweep ? made : made + i });
+            });
+            actor.attacksMade = made + (how.sameMap ? 1 : list.length);
+            if (hakuda && E.isUp(actor) && E.isUp(first) && E.distance(actor, first) <= (hakuda.reach ?? 5)) E.strike(fight, actor, { action: hakuda, targets: [first] });
         },
     };
 }
@@ -80,17 +131,19 @@ export const lineage = {
         ctx.modelled.add(item("soulbound-class-features/kido-adept").name);
         const actions = [];
         // Shō, the free cantrip: 1d4 + the key attribute (the item's own damage is the die; the text adds the attribute).
-        const keyMod = ctx.c.attr[ctx.key];
-        actions.push(...techniqueActions(ctx, KIDO.sho, {
-            tier: "cantrip", needs: null,
-            transform: (a) => ({ ...a, damage: a.damage.map((d, i) => (i === 0 ? { ...d, formula: `${d.formula}+${stated(KIDO.sho, keyMod, /key attribute/i)}` } : d)) }),
-        }));
-        for (const [lvl, id] of KIDO_PICKS) if (ctx.level >= lvl) actions.push(...techniqueActions(ctx, KIDO[id], { tier: "kido", needs: null }));
+        actions.push(...shoActions(ctx));
+        // The chosen kidō (Kidō Adept's six, and Additional Kidō's): the Kidō Slots' picks, `soulbound/feats.mjs`.
+        for (const slug of ctx.kido ?? []) actions.push(...techniqueActions(ctx, `soulbound-kido/${slug}`, { tier: "kido", needs: null }));
+        if ((ctx.kido ?? []).length) {
+            ctx.modelled.add(item("soulbound-class-features/kido-learned-1st").name);
+            ctx.modelled.add(item("soulbound-class-features/kido-learned-2nd").name);
+            for (const [lvl, f] of [[5, "5th"], [9, "9th"], [13, "13th"], [17, "17th"]]) if (ctx.level >= lvl) ctx.modelled.add(item(`soulbound-class-features/kido-learned-${f}`).name);
+        }
         const plugins = [];
         if (ctx.level >= 5) {
             ctx.modelled.add(item("soulbound-class-features/zanjutsu").name);
-            const strikesNow = (fight, actor) => actor.spec.actions.find((a) => a.kind === "strike" && a.spiritWeapon && !a.range && a.rung === stateOf(actor).rung);
-            actions.push(sokotsuAction(ctx, cfg, strikesNow));
+            // The free technique (the Zanjutsu Slot's pick) and any the Zanjutsu feats add.
+            for (const slug of ctx.zanjutsu ?? []) actions.push(zanjutsuAction(ctx, slug));
         }
         if (ctx.level >= 15) {
             ctx.modelled.add(item("soulbound-class-features/zanjutsu-mastery").name);
@@ -111,6 +164,15 @@ export const lineage = {
         return { actions, plugins };
     },
 };
+
+/** Shō, the free cantrip: 1d4 + the key attribute (the item's own damage is the die; the text adds the attribute). */
+export function shoActions(ctx, { id } = {}) {
+    const keyMod = ctx.c.attr[ctx.key];
+    return techniqueActions(ctx, SHO, {
+        tier: "cantrip", needs: null, ...(id ? { id } : {}),
+        transform: (a) => ({ ...a, damage: a.damage.map((d, i) => (i === 0 ? { ...d, formula: `${d.formula}+${stated(SHO, keyMod, /key attribute/i)}` } : d)) }),
+    });
+}
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Helpers the Spirit kits share                                                                    */
