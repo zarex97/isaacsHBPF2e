@@ -28,3 +28,6 @@ AGENTS.md
 
 # Isaac's PF2e Automation, checked out by CI at the version module.json requires.
 .automation/
+
+# The Simulator's raw rows (npm run sim): large, regenerated; the Markdown report beside them is kept.
+Docs/sim/*.json

@@ -47,6 +47,7 @@ jobs:
           AUTOMATION_PATH: .automation
         run: |
           npm run check:clauses
+          npm run check:sim
           npm run test:riders
           npm run test:soulbound
           npm run test:assimilator
