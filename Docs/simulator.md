@@ -14,6 +14,9 @@ npm run sim -- stargazer                      # every Path → Docs/sim/stargaze
 npm run check:sim                             # every Spirit built at every level against content/ (in npm test and CI)
 npm run sim -- assimilator                    # every Instinct → Docs/sim/assimilator.md, then Docs/sim/assimilator-mispricing.md
 node build/sim-assimilator-mispricing.mjs     # the mispricing table again, from the last run's Docs/sim/assimilator.json
+npm run sim -- saint                          # every Cloth, the sky rolled each day → Docs/sim/saint.md
+npm run sim -- saint --sky ascendant          # the sky forced (neither | ascendant | zenith) → Docs/sim/saint-ascendant.md
+npm run sim:sky -- --trials 500               # the three forced runs and the rolled one → Docs/sim/saint-sky.md, the split
 npm run check:sim                             # every Spirit and Instinct built at every level against content/ (in npm test and CI)
 ```
 
@@ -35,6 +38,11 @@ requires.
 | `sim/stargazer/auguries.mjs` | Every Augury as an action or a hook, read from its flags and its effect's rule elements |
 | `build/sim-mispricing.mjs` | The Stargazer's credited value per feature against the guide's points prices, appended to its report |
 | `sim/soulbound/feats.mjs` | The class feats beyond the Default line, the Kidō picks and the Zanjutsu technique: a Build's line from its picks (prerequisites read from the feats), and what each feat plays |
+| `sim/saint.mjs` | The Saint spec: one Subclass per Cloth, its Catalogue and marks, the Default line per Cloth, the Slots |
+| `sim/saint/core.mjs` | The Sky's roll and terrain, the tier each fight is fought at, the fist, the Technique ladder by sky tier, the gates |
+| `sim/saint/plugin.mjs` | The plugin (the Sky applied to every creature, quick actions, the Cloth cracking) and the feats' reactions and daily uses |
+| `sim/saint/cloths.mjs`, `libra.mjs` | Each Cloth's kit: its Techniques, Passive and boons. The contract is in `cloths.mjs`'s header |
+| `build/sim-sky.mjs` | The Saint's runs with the sky forced, and the split by Ascendant, Zenith and neither beside the weighted average |
 | `sim/soulbound/catalogue.mjs` | The Catalogue: every class feat and class feature, what the code plays, and a verdict with a reason for the rest |
 
 **Numbers come from `content/`, never typed into a spec.** A technique or kidō is read by the engine's extractor:
@@ -178,3 +186,33 @@ predicates decided against the Depths held), the Lattice (`lattice.mjs`), the pl
   mapped to lines (a Substrate's split equally over the Depth steps it stands on: Depth 1 Assimilation's, 2–4 the
   Skins'); the going rate is separable credit over separable points at the level; a line earning more than twice its
   price's share is underpriced, less than half overpriced. Substrates are compared per Mass paid, against the median.
+
+## The Saint
+
+- **Subclass = Cloth** (twelve). Strength key for every Cloth (the fist is finesse, but the Gold Cloth caps Dexterity
+  at +1), Constitution high, Wisdom mid. The Gold Cloth's item bonus and cap come from the armour item; the fist
+  (Cosmo Strike) is its rule's d6 with +1 a die, on the standard handwraps' runes, with the brawling critical
+  specialization from 5th.
+- **Cosmo is the engine's focus pool**, sized from the features' `focus.max` adds (1/2/3 at 1st/7th/13th) and refilled a
+  point a rest. A Technique is read by the extractor at rank ⌈level/2⌉, one more from Cloth Attunement (17th) and Cosmo
+  Legend, and `SKY_STEPS` more on a lit day (`scripts/sky/steps.mjs`); riders the extractor leaves out but a fight can
+  play are patched (a push, a death as a kill once its Hit Point fraction holds, a banishment or entombing as out of the
+  fight, a choice of senses as blinded, a Scarlet Needle). Free casts are twins: Attuned Casting, Cosmo Overflow,
+  Gemini's and Taurus's boons.
+- **The Sky** is rolled once per simulated day, as `scripts/sky/tracker.mjs` rolls it (a sign uniform over the thirteen,
+  an aspect by `ASPECTS`' weights), and applied to **every creature** in the fight from the four `Sky: <aspect>` effects'
+  rules: the sign's Fortitude, Will or ranged-attack modifier, Aries' first Strike, Libra's die. Unfailing Cosmo spares
+  the Saint the Retrograde and Malefic days and Shelter softens them for its allies. Not played: Aries' initiative
+  (the engine reads it from the spec), and the terrain in the baseline's fights (it is symmetric on average).
+- **The tier** a fight is fought at is the day's — Ascendant on the Cloth's sign, Zenith when it rises Exalted — raised
+  by Constellation of One, The Thirteenth and Two Skies, and for a fight by Burn Your Cosmo (15th, spent on the day's
+  last fights) and Second Ascension. The boon's flat modifiers and fist dice are read from its `Sky:` effect.
+- **The split.** `picks.sky` or `--sky` forces the world's sky — `neither`, `ascendant`, `zenith` — each the natural
+  sky conditioned on that relation (the Cloth's feats still move the tier). `npm run sim:sky` runs the three and the
+  rolled sky and writes `Docs/sim/saint-sky.md`: VORP per Cloth and level under each, and the three weighted by the
+  sky's own odds (12/13, 1/13 × 9/10, 1/130), which the rolled run should match within its noise.
+- **The Default line** comes from the written rules alone (there are no community guides for this homebrew class); it
+  and its per-Cloth departures are in `sim/saint.mjs`'s header. Libra fights with the Twin Swords, and the Tonfa on a
+  lit day; Virgo closes its eyes only from 7th, when the Sixth Sense lets it fight blind.
+- **The Catalogue** holds every class feat, class feature, granted action and Libra Art (93), each with a verdict;
+  `check:sim` builds every Cloth at every level under each forced sky.

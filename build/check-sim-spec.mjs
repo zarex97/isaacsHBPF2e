@@ -1,5 +1,6 @@
 /**
- * The Simulator specs against `content/` (ADR 0008): every Spirit built at every level from 1 to 20. A spec that names
+ * The Simulator specs against `content/` (ADR 0008): every Subclass built at every level from 1 to 20 (the Saint's under
+ * each forced sky state as well). A spec that names
  * an item no longer in `content/`, or states a number the item's text no longer says (`sim/content.mjs` `stated`),
  * throws here — so a changed die or a renamed technique fails the build instead of drifting out of the Simulator.
  *
@@ -17,20 +18,22 @@ if (!fs.existsSync(path.join(AUTOMATION_ROOT, "sim", "extract.mjs"))) {
     process.exit(0);
 }
 
-const specs = [["soulbound", "../sim/soulbound.mjs"], ["stargazer", "../sim/stargazer.mjs"], ["assimilator", "../sim/assimilator.mjs"]];
+const specs = [["soulbound", "../sim/soulbound.mjs"], ["stargazer", "../sim/stargazer.mjs"], ["assimilator", "../sim/assimilator.mjs"], ["saint", "../sim/saint.mjs"]];
 let built = 0;
 const failures = [];
 for (const [name, file] of specs) {
     const mod = await import(file);
-    for (const subclass of mod.meta.subclasses) {
+    // A spec whose Subclasses read the Sky (the Saint) is also built under each forced sky state.
+    const skies = [undefined, ...(mod.meta.skyStates ?? [])];
+    for (const subclass of mod.meta.subclasses) for (const sky of skies) {
         for (let level = 1; level <= 20; level++) {
             try {
-                const spec = mod.build(level, { subclass, seat: "seat4" });
+                const spec = mod.build(level, { subclass, seat: "seat4", ...(sky ? { picks: { sky } } : {}) });
                 if (!spec.actions?.length) throw new Error("a Build with no actions");
                 for (const a of spec.actions) if (!a.id || !a.kind) throw new Error(`an action with no id or kind (${JSON.stringify(a).slice(0, 80)})`);
                 built += 1;
             } catch (err) {
-                failures.push(`${name}/${subclass} at ${level}: ${err.message}`);
+                failures.push(`${name}/${subclass}${sky ? ` (${sky})` : ""} at ${level}: ${err.message}`);
             }
         }
     }
