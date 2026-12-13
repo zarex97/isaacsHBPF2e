@@ -1,0 +1,31 @@
+/**
+ * The Simulator's engine, from Isaac's PF2e Automation (its `sim/`, ADR 0011 there): the one door this repo's specs
+ * use to reach it, as `scripts/automation.mjs` is for the module. The checkout is the sibling one, or
+ * `AUTOMATION_PATH` (build/lib/automation.mjs).
+ */
+import path from "node:path";
+import url from "node:url";
+import { AUTOMATION_ROOT } from "../build/lib/automation.mjs";
+
+const sim = (relative) => import(url.pathToFileURL(path.join(AUTOMATION_ROOT, "sim", relative)).href);
+
+const actions = await sim("engine/actions.mjs");
+const state = await sim("engine/state.mjs");
+const conditions = await sim("rules/conditions.mjs");
+const degree = await sim("rules/degree.mjs");
+const dice = await sim("rules/dice.mjs");
+const greedy = await sim("policy/greedy.mjs");
+const chassis = await sim("chassis.mjs");
+const extract = await sim("extract.mjs");
+const paizo = await sim("classes/paizo.mjs");
+
+export const { AREA_CAP, applyEffects, areaTargets, dealDamage, heal, offerReactiveStrikes, saveAction, strike, stride, traitsOf } = actions;
+export const { distance, featureOf, foesOf, alliesOf, isUp } = state;
+export const { addCondition, addEffect, has, removeCondition, valueOf } = conditions;
+export const { CRITICAL_SUCCESS, SUCCESS, FAILURE, CRITICAL_FAILURE } = degree;
+export const { parseFormula, rollFormula, averageOf } = dice;
+export const { scoreOf, threatPerAction } = greedy;
+export const { at, runes, weaponStrike } = chassis;
+export const { addDice, heightened, predicateHolds, ridersToEffects, spellAction } = extract;
+export const { chassisOf, classFromContent, saveAdjustmentsOf, skillModifier, primarySkill } = paizo;
+export { AUTOMATION_ROOT };

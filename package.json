@@ -13,14 +13,16 @@
     "extract": "node build/extract-packs.mjs",
     "validate": "node build/validate.mjs",
     "check:roundtrip": "node build/check-roundtrip.mjs",
-    "test": "npm run validate && npm run check:clauses && npm run test:riders && npm run test:soulbound && npm run test:assimilator && npm run test:stargazer && npm run build && npm run check:roundtrip",
+    "test": "npm run validate && npm run check:clauses && npm run check:sim && npm run test:riders && npm run test:soulbound && npm run test:assimilator && npm run test:stargazer && npm run build && npm run check:roundtrip",
     "test:riders": "node build/test-riders.mjs",
     "test:soulbound": "node build/test-soulbound.mjs",
     "test:assimilator": "node build/test-assimilator.mjs",
     "test:stargazer": "node build/test-stargazer.mjs",
     "icons": "node build/make-icons.mjs",
     "check:clauses": "node build/check-clauses.mjs",
-    "precedent": "node build/precedent.mjs"
+    "precedent": "node build/precedent.mjs",
+    "sim": "node build/sim.mjs",
+    "check:sim": "node build/check-sim-spec.mjs"
   },
   "author": "Isaac",
   "license": "MIT",

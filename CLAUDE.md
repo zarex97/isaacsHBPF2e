@@ -67,6 +67,9 @@ requires it (`module.json`, `compatibility.minimum`) and builds every class on i
   fails on a second door, and on any `wrap()` in this repo: the automation owns every wrap, and the classes
   register stages.
 - **This module starts on the automation's `init` hook**, not on `init`, so the API is always there.
+- **The Simulator** (balance) is the automation's `sim/`; this repo holds each class's spec in `sim/` (ADR 0008).
+  `npm run sim` writes `Docs/sim/<class>.md`; `npm run check:sim` builds every spec against `content/`. See
+  `Docs/simulator.md`. `sim/engine.mjs` is the specs' one door to the engine.
 - **A new API starts in the automation.** Its contract is `Docs/api.md` there; release it, then raise
   `compatibility.minimum` here and use it. CI tests these classes against that tag; locally the tests use
   the sibling checkout (or `AUTOMATION_PATH`).
