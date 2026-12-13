@@ -145,6 +145,8 @@ check(
         order.before.map((stage) => stage.name),
         [
             "a sealed voice",
+            // The automation's own since its 1.8.0: an ability a condition refuses, a cost paid as it is cast.
+            "an ability a condition refuses",
             "what a form forbids",
             "what a spell needs",
             "a minion sacrificed",
@@ -155,6 +157,7 @@ check(
             "the release ladder",
             "Severance",
             "charge pools",
+            "a cost paid as it is cast",
             "spell frequency",
             "free casts",
         ],

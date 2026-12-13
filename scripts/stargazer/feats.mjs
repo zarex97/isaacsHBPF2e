@@ -443,13 +443,9 @@ async function afterCheck(message) {
 async function afterRefocus(message) {
     const actor = message.actor;
     if (message.item?.slug !== "refocus" || !isStargazer(actor)) return;
-    // Refocus (guide §4.1): "you Refocus by reading the sky, or your chart, for 10 minutes". pf2e's Refocus
-    // is text only and restores nothing (driven), so the Focus Point is given here, up to the pool.
-    const focus = actor.system?.resources?.focus;
-    if (focus && (focus.value ?? 0) < (focus.max ?? 0)) {
-        await actor.update({ "system.resources.focus.value": Math.min(focus.max, (focus.value ?? 0) + 1) });
-        await say(actor, `<strong>Refocus</strong>: ten minutes with the sky, or the chart. ${actor.name} has ${actor.system.resources.focus.value} of ${focus.max} Focus Points.`, { whisper: ownersOf(actor) });
-    }
+    // Refocus (guide §4.1): "you Refocus by reading the sky, or your chart, for 10 minutes". The Focus Point and
+    // the ten minutes are the automation's since its 1.9.0 (`api.refocus`, for every class); restoring it here too
+    // would give two.
     // Unbroken Chain (§7, 18th): Unmake the Moment recharges on a 10-minute rest, no more than once per hour.
     const s = state(actor);
     if (has(actor, "unbroken-chain") && (s.unmakeUsed ?? 0) > 0 && (typeof s.chainAt !== "number" || game.time.worldTime - s.chainAt >= 3600)) {
