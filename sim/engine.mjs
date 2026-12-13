@@ -18,6 +18,9 @@ const greedy = await sim("policy/greedy.mjs");
 const chassis = await sim("chassis.mjs");
 const extract = await sim("extract.mjs");
 const paizo = await sim("classes/paizo.mjs");
+const catalogue = await sim("catalogue.mjs");
+const compile = await sim("compile.mjs");
+const companions = await sim("engine/companions.mjs");
 
 export const { AREA_CAP, applyEffects, areaTargets, dealDamage, heal, offerReactiveStrikes, saveAction, strike, stride, traitsOf } = actions;
 export const { distance, featureOf, foesOf, alliesOf, isUp } = state;
@@ -28,4 +31,7 @@ export const { scoreOf, threatPerAction } = greedy;
 export const { at, runes, weaponStrike } = chassis;
 export const { addDice, heightened, predicateHolds, ridersToEffects, spellAction } = extract;
 export const { chassisOf, classFromContent, saveAdjustmentsOf, skillModifier, primarySkill } = paizo;
+export const { slimItem, catalogue: catalogueOf, catalogueCoverage, catalogueCounts } = catalogue;
+export const { compileItem, applyCompiled, playable } = compile;
+export const { commandAction, companionOf } = companions;
 export { AUTOMATION_ROOT };
