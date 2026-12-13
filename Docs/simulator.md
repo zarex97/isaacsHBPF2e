@@ -22,10 +22,12 @@ requires.
 | File | What it is |
 | --- | --- |
 | `sim/engine.mjs` | The one door to the engine: everything a spec uses from the automation's `sim/` |
-| `sim/content.mjs` | Items out of `content/`, by file or name. Throws on a missing one. Reads numbers from rule elements (`dieSteps`, `flatModifier`, `damageDice`, `weapon`), and from text through `stated` |
+| `sim/content.mjs` | Items out of `content/`, by file or name. Throws on a missing one. Reads numbers from rule elements (`dieSteps`, `flatModifier`, `damageDice`, `weapon`), and from text through `stated`. `itemsIn(folder)` lists a folder, for a Catalogue |
 | `sim/soulbound.mjs` | The Soulbound spec: `meta` (one Subclass per Spirit), `build(level, { subclass, picks })` |
 | `sim/soulbound/core.mjs` | The release ladder and its plugin: Reiatsu as the focus pool, Rising Pressure, Full Release's pressure, Severance and the Severing Art, Flash Step, the Default line's feats |
 | `sim/soulbound/soul-reaper.mjs`, `hollow.mjs`, `quincy.mjs` | Each Lineage's kit and its five Spirits' kits. The contract is in `soul-reaper.mjs`'s header |
+| `sim/soulbound/feats.mjs` | The class feats beyond the Default line, the Kidō picks and the Zanjutsu technique: a Build's line from its picks (prerequisites read from the feats), and what each feat plays |
+| `sim/soulbound/catalogue.mjs` | The Catalogue: every class feat and class feature, what the code plays, and a verdict with a reason for the rest |
 
 **Numbers come from `content/`, never typed into a spec.** A technique or kidō is read by the engine's extractor:
 damage, heightening, area, save, and its authored riders, with Refined Release's predicates. A form's weapon is read
@@ -40,7 +42,28 @@ Unmodelled list.
 
 Sheathed Draw (1st), Pressure Flare (2nd), Reiatsu Barrier (4th), Reactive Strike (6th), Rising Tide (8th), Perfected
 Technique (10th), Instant Full Release (14th), Reiatsu Flood (16th), Beyond the Blade (18th), Final Release (20th).
-Each slot's alternatives are `meta.slots`, for the single-slot swap of phase 5.
+Slot 12 has no default.
+
+## The Catalogue and the Slots
+
+The automation's ADR 0012. `meta.catalogue` lists every Soulbound class feat (47) and class feature (91, the Spirits'
+included), slugged by file name. 36 feats are played by the spec's code (`PLAYED_FEATS`). The rest, and every feature
+no Build plays, is marked modelled (by the chassis or a reader), Inert or Unmodelled, each with its reason. No feat is
+left to the feat compiler: the Soulbound's rule elements are predicated on things only a fight decides.
+`check:sim` holds the Catalogue to the Builds: each handled item must be named by some Build's coverage, and each
+entry must have a verdict.
+
+`meta.slots` holds the Slots a Swap changes (`npm run sim -- …` from the automation with `--swaps`):
+
+- **Class feat levels** (1st and every even level, `meta.featLevels`): every played feat of that level or lower, and
+  "none". A feat another Lineage's Build cannot take is a no-op for it, and its coverage says so.
+- **The Kidō picks** (Soul Reaper): Slots 0.8 and 0.9 (the 1st-level pair, since 1 is the feat Slot), then 5, 9, 13 and
+  17. Each takes `kido:<file>`: its default, or a kidō learnable then that no other Kidō Slot takes (Sōkatsui,
+  Hainawa, Kaidō, Rikujōkōrō from 9th), or "none". Additional Kidō takes the next of those.
+- **The Zanjutsu technique** (Soul Reaper, 5th): Slot 4.9, `zanjutsu:sokotsu` or `zanjutsu:hitotsume-nadegiri`.
+
+A feat whose prerequisite is another feat (Deeper Crossing, Second Nature) is taken only on a line that holds it, so a
+single Swap cannot measure it; `picks` with the whole chain can.
 
 Every Build is Strength-keyed, or Dexterity-keyed for a bow or finesse Spirit. Dexterity is high, for a light-armour
 frontliner, and the armour is studded leather. Runes follow the standard wealth curve.

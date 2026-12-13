@@ -122,6 +122,7 @@ function freshEncounter(actor) {
     Object.assign(m, {
         rung: "sealed", freeRelease: true, gained: 0, gainRound: -1, unboundRound: -1, fullStart: null, severanceStart: null,
         auraImmune: new Set(), perfectedUsed: false, tideTemp: false, current: null, spirit: {}, perRound: {}, enemyAction: null,
+        extended: 0, enemyFrom: null, unsealedRound: -1,
     });
     return m;
 }
@@ -270,6 +271,7 @@ function fullReleaseAction(cfg) {
             const m = stateOf(actor);
             m.rung = "full";
             m.fullStart = fight.round;
+            m.extended = 0;
             m.auraImmune = new Set();
             fight.emit("soulboundRung", { actor, rung: "full" });
         },
@@ -362,6 +364,14 @@ export function corePlugin(cfg) {
             criticalFailure: [{ type: "condition", slug: "frightened", value: 2 }],
         },
     };
+    /** Full Release's pressure on one enemy: a Will save, frightened on a failure, immune for the fight on a success. */
+    const pressure = (fight, owner, actor) => {
+        const m = stateOf(owner);
+        if (actor.side === owner.side || !E.isUp(actor) || !E.isUp(owner) || rank(m.rung) < rank("full")) return;
+        if (m.auraImmune.has(actor.id) || E.distance(owner, actor) > cfg.auraRadius(m.rung)) return;
+        const [result] = E.saveAction(fight, owner, { action: auraSave, targets: [actor] });
+        if (result && result.degree >= E.SUCCESS) m.auraImmune.add(actor.id);
+    };
     const gain = (fight, owner) => {
         const m = stateOf(owner);
         if (m.severed || m.gainRound === fight.round || m.gained >= cfg.gainCap) return;
@@ -394,8 +404,15 @@ export function corePlugin(cfg) {
                     owner.temp = 0;
                     m.tideTemp = false;
                 }
-                // The Full Release lasts its minute; Severance its ten rounds.
-                if (m.rung === "full" && m.fullStart != null && fight.round - m.fullStart >= cfg.fullRounds) m.rung = "released";
+                // The Full Release lasts its minute; Severance its ten rounds. Vollständig Endurance buys a round at a
+                // time with a point, three times.
+                if (m.rung === "full" && m.fullStart != null && fight.round - m.fullStart >= cfg.fullRounds) {
+                    if (cfg.endurance && m.extended < cfg.endurance && owner.focus >= 1) {
+                        owner.focus -= 1;
+                        m.extended += 1;
+                        m.fullStart += 1;
+                    } else m.rung = "released";
+                }
                 if (m.rung === "severance" && severanceRound(fight, owner) > 10) sever(fight, owner);
                 owner.effects = owner.effects.filter((e) => e.slug !== "greater-flash-step");
             },
@@ -407,15 +424,15 @@ export function corePlugin(cfg) {
                     return;
                 }
                 // Full Release's pressure: an enemy ending its turn within the aura saves or is frightened.
-                if (actor.side === owner.side || !E.isUp(actor) || !E.isUp(owner) || rank(m.rung) < rank("full")) return;
-                if (m.auraImmune.has(actor.id) || E.distance(owner, actor) > cfg.auraRadius(m.rung)) return;
-                const [result] = E.saveAction(fight, owner, { action: auraSave, targets: [actor] });
-                if (result && result.degree >= E.SUCCESS) m.auraImmune.add(actor.id);
+                pressure(fight, owner, actor);
             },
             actionStart: ({ fight, owner, actor, action }) => {
                 const m = stateOf(owner);
                 if (actor !== owner) {
-                    if (actor.side !== owner.side) m.enemyAction = action;
+                    if (actor.side !== owner.side) {
+                        m.enemyAction = action;
+                        m.enemyFrom = actor.position;
+                    }
                     return;
                 }
                 m.current = action;
@@ -428,6 +445,10 @@ export function corePlugin(cfg) {
                 const m = stateOf(owner);
                 if (actor !== owner) {
                     if (m.enemyAction === action) m.enemyAction = null;
+                    // Twin Pressure: an enemy that enters the aura saves then, as well as at the end of its turn.
+                    if (cfg.twinPressure && actor.side !== owner.side && m.enemyFrom != null && rank(m.rung) >= rank("full")
+                        && Math.abs(m.enemyFrom - owner.position) > cfg.auraRadius(m.rung)) pressure(fight, owner, actor);
+                    m.enemyFrom = null;
                     return;
                 }
                 m.current = null;
@@ -435,8 +456,16 @@ export function corePlugin(cfg) {
                 if (action.perfected) m.perfectedUsed = true;
                 if (action.art) sever(fight, owner);
             },
-            strike: ({ owner, target }) => {
+            strike: ({ fight, owner, actor, target, action, degree }) => {
                 if (target === owner) owner.effects = owner.effects.filter((e) => e.slug !== "greater-flash-step");
+                // Unsealed: in a Full Release, the first critical hit each round with the spirit weapon regains a point.
+                if (cfg.unsealed && actor === owner && action.spiritWeapon && degree === E.CRITICAL_SUCCESS) {
+                    const m = stateOf(owner);
+                    if (rank(m.rung) >= rank("full") && m.unsealedRound !== fight.round) {
+                        m.unsealedRound = fight.round;
+                        if (owner.focus < owner.focusMax) owner.focus += 1;
+                    }
+                }
             },
             damage: ({ fight, owner, actor, target }) => {
                 // Rising Pressure: the first time each round you damage an enemy with the spirit weapon or an enemy damages you.
@@ -469,6 +498,8 @@ export function corePlugin(cfg) {
 export function coreActions(cfg, ctx) {
     const out = [releaseAction(cfg)];
     if (ctx.level >= 3) out.push(flashStepAction(cfg));
+    // Hirenkyaku Drill: Flash Step from 1st level, once an encounter until 3rd.
+    else if (ctx.feats.has("hirenkyaku-drill")) out.push({ ...flashStepAction(cfg), frequency: { per: "encounter", max: stated("soulbound-feats/hirenkyaku-drill", 1, "only once per encounter") } });
     if (ctx.level >= 13) out.push(fullReleaseAction(cfg));
     if (ctx.feats.has("final-release")) out.push(finalReleaseAction(cfg));
     if (ctx.feats.has("pressure-flare")) {
