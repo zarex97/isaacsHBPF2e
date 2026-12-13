@@ -10,6 +10,7 @@ repo holds each homebrew class's **spec** and **plugin**, beside the content the
 ```sh
 npm run sim                                   # the Soulbound, every Spirit → Docs/sim/soulbound.md (+ .json)
 npm run sim -- soulbound --trials 500 --levels 5,15 --subclasses zangetsu,pantera
+npm run sim -- stargazer                      # every Path → Docs/sim/stargazer.md, with its Mispricing section
 npm run check:sim                             # every Spirit built at every level against content/ (in npm test and CI)
 ```
 
@@ -26,6 +27,10 @@ requires.
 | `sim/soulbound.mjs` | The Soulbound spec: `meta` (one Subclass per Spirit), `build(level, { subclass, picks })` |
 | `sim/soulbound/core.mjs` | The release ladder and its plugin: Reiatsu as the focus pool, Rising Pressure, Full Release's pressure, Severance and the Severing Art, Flash Step, the Default line's feats |
 | `sim/soulbound/soul-reaper.mjs`, `hollow.mjs`, `quincy.mjs` | Each Lineage's kit and its five Spirits' kits. The contract is in `soul-reaper.mjs`'s header |
+| `sim/stargazer.mjs` | The Stargazer spec: one Subclass per Path, its Catalogue and marks, the Default lines, the Augury Slots |
+| `sim/stargazer/core.mjs` | Fortune's Thread armed in advance, Chart the Course, the Portent, The Last Thing You See, the Sky, the rerolls |
+| `sim/stargazer/auguries.mjs` | Every Augury as an action or a hook, read from its flags and its effect's rule elements |
+| `build/sim-mispricing.mjs` | The Stargazer's credited value per feature against the guide's points prices, appended to its report |
 
 **Numbers come from `content/`, never typed into a spec.** A technique or kidō is read by the engine's extractor:
 damage, heightening, area, save, and its authored riders, with Refined Release's predicates. A form's weapon is read
@@ -63,3 +68,45 @@ frontliner, and the armour is studded leather. Runes follow the standard wealth 
   - Strikes get the effect's +4d6 spirit, and techniques and kidō cost nothing.
   - The Severing Art's Waning dice are 22 − 2 × the round.
   - The Art, or the tenth round, Severs the soul for the rest of the day: no release and no pool.
+
+## The Stargazer
+
+**Subclasses** are the four Paths. **Slots** are the class feat levels and the nine Augury picks, keyed half a level
+below the feature (`0.5`, `4.5` … `18.5`) so they never share a key with a feat Slot. The engine offers its playable
+class feats at every Slot, an Augury Slot included; a feat picked there is read as that feat instead of the Augury.
+
+**The Catalogue** is every class feature and class feat in `content/stargazer-class-features` and
+`content/stargazer-feats`, each marked: modelled, Inert with its reason, or Unmodelled with its reason. Nothing is left
+to the compiler (none of them carries a rule element it reads). The rewinds (Unmake the Moment, Rewrite the Ending
+and the five items built on them) and Thread of Warning are the Unmodelled ones.
+
+**Default lines come from the written rules alone.** There are no community guides for a homebrew class; each pick
+cites the guide or the Path's theme in `sim/stargazer.mjs`, and the Swaps are what should overturn a bad one.
+
+**As played** (the headers of `core.mjs` and `auguries.mjs` say the rest):
+
+- **Fortune's Thread is armed, not prompted (ADR 0004).** At the end of its turn the Stargazer puts a Guide on an
+  ally's next attack or a Snarl on an enemy's, as many creatures as one reaction reaches. The circumstance modifier
+  carries the Stargazer as its source, so the engine's Counterfactual credit measures it. The first armed roll spends
+  the reaction. A reaction still free after Chart the Course named everyone waits for the next roll. Twin Fates and
+  Tapestry are spent on the first arming of a fight.
+- **Chart the Course** is a 1-action custom action arming free Threads; Unspent Thread makes it free.
+- **A die rewritten** (a Portent spoken, Twin Fates, Coiling Doubt, Two Roads, Deja Vu, Second Chance at Fate, Fate's
+  Favourite, Inevitable, Sentence Passed) is changed at the engine's `rollRolled`. That event says whose DC the roll is
+  against and what degree any face would give. Pre-roll features decide on the expected gain over a fair die, never on
+  the die itself. The spec credits the change: the worth of the new degree less the old one, read from the action
+  being resolved.
+- **The Sky** is rolled once per simulated adventuring day, as `scripts/sky/` rolls it: thirteen signs equally likely,
+  the aspect by `signs.mjs`'s weights. The day's sign gives the Augury of the Day (the table in
+  `scripts/stargazer/auguries.mjs`), and a Starless sky lets the Portent be rolled twice. The replacement's party sees
+  no Sky, so only what the class changes about it is played: on a hostile day, Forewarned (Foreordained from 13th)
+  spares the party the penalty in the sign's combat domains, as an untyped bonus of the steps removed.
+
+**Mispricing** (`build/sim-mispricing.mjs`, run after `npm run sim -- stargazer`) compares each feature's credited
+value with the points price in `Docs/stargazer-guide-v3.md`:
+
+1. Prices come from §2.3's ledger, §6's Path abilities and §5.1's 30 points an Augury.
+2. Over the features both priced and credited, each one's implied price is its share of the credit times their summed
+   price. A feature earning twice its share or more is flagged under-priced, and half or less over-priced.
+3. Credit counts only what a fight measures. A down avoided shows in the Safety KPI, not in The Hour Is Not Come's
+   credit.
