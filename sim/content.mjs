@@ -136,3 +136,20 @@ function predicateOk(predicate, options) {
     const term = (t) => (t.startsWith("item:") ? !/^item:trait:two-hand/.test(t) : options.has(t));
     return list.every((p) => (typeof p === "string" ? term(p) : p?.not !== undefined && typeof p.not === "string" ? !term(p.not) : true));
 }
+
+/**
+ * Every item under a folder of `content/` (`assimilator-substrates`), each once, as `{ ref, item }` with `ref` its
+ * full path — what a spec iterates when a class's options are a whole folder (the Assimilator's Substrates, Bonds,
+ * feats). Each is recorded as a lookup, so the drift check lists what a build rests on.
+ */
+export function itemsUnder(prefix) {
+    const out = [];
+    const seen = new Set();
+    for (const [ref, it] of byFile) {
+        if (!ref.startsWith(`${prefix}/`) || seen.has(it)) continue;
+        seen.add(it);
+        out.push({ ref, item: it });
+        LOOKUPS.add(ref);
+    }
+    return out.sort((a, b) => a.ref.localeCompare(b.ref));
+}

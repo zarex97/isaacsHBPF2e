@@ -15,7 +15,7 @@ if (!fs.existsSync(path.join(AUTOMATION_ROOT, "sim", "extract.mjs"))) {
     process.exit(0);
 }
 
-const specs = [["soulbound", "../sim/soulbound.mjs"]];
+const specs = [["soulbound", "../sim/soulbound.mjs"], ["assimilator", "../sim/assimilator.mjs"]];
 let built = 0;
 const failures = [];
 for (const [name, file] of specs) {
@@ -32,6 +32,18 @@ for (const [name, file] of specs) {
             }
         }
     }
+}
+// A homebrew Catalogue (ADR 0012) names every entry once, and each carries a verdict: nothing is left as "text only".
+for (const [name, file] of specs) {
+    const mod = await import(file);
+    if (!mod.meta.catalogue?.items) continue;
+    const seen = new Set();
+    for (const e of mod.meta.catalogue.items()) {
+        if (seen.has(e.slug)) failures.push(`${name}: the Catalogue names "${e.slug}" twice`);
+        seen.add(e.slug);
+        if (!mod.meta.marks?.[e.slug]) failures.push(`${name}: "${e.slug}" (${e.kind}) has no verdict in meta.marks`);
+    }
+    for (const slug of Object.keys(mod.meta.marks ?? {})) if (!seen.has(slug)) failures.push(`${name}: meta.marks names "${slug}", which is not in the Catalogue`);
 }
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {
