@@ -12,6 +12,9 @@ npm run sim                                   # the Soulbound, every Spirit → 
 npm run sim -- soulbound --trials 500 --levels 5,15 --subclasses zangetsu,pantera
 npm run sim -- stargazer                      # every Path → Docs/sim/stargazer.md, with its Mispricing section
 npm run check:sim                             # every Spirit built at every level against content/ (in npm test and CI)
+npm run sim -- assimilator                    # every Instinct → Docs/sim/assimilator.md, then Docs/sim/assimilator-mispricing.md
+node build/sim-assimilator-mispricing.mjs     # the mispricing table again, from the last run's Docs/sim/assimilator.json
+npm run check:sim                             # every Spirit and Instinct built at every level against content/ (in npm test and CI)
 ```
 
 The engine is the sibling checkout, or `AUTOMATION_PATH`. `check:sim` passes with a notice when that checkout has
@@ -110,3 +113,45 @@ value with the points price in `Docs/stargazer-guide-v3.md`:
    price. A feature earning twice its share or more is flagged under-priced, and half or less over-priced.
 3. Credit counts only what a fight measures. A down avoided shows in the Safety KPI, not in The Hour Is Not Come's
    credit.
+## The Assimilator
+
+`sim/assimilator.mjs` is the spec; `sim/assimilator/` holds its content reader (`content.mjs`: Substrates, Bonds, the
+`grants` flags, Red's rules, the plate's numbers), its rule-element reader (`rules.mjs`: a Substrate's Depth-gated
+predicates decided against the Depths held), the Lattice (`lattice.mjs`), the plugin (`core.mjs`) and the Catalogue
+(`catalogue.mjs`).
+
+- **A Subclass is an Instinct**, and the Instinct is the colour with the most Mass (guide §4.5), so each of the nine
+  Builds puts its Mass mostly into its colour: the colour's two gems and two metals first, filled to the Depth cap in
+  turn (deep, §3.1), then a splash. The three §9 builds are the anchors (the Furnace, the Wall, the Thing in the
+  Dark); a splash that would outweigh the colour is fed less.
+- **Mass, the Depth cap and Bond slots** are the `grants` flags on the features and feats a Build holds. Perfect
+  Organism (20th) holds every Substrate it has Mass for at the cap, as its text says Mass then buys only breadth.
+- **A Mutation's damage is dealt apart from the Strike**, Substrate by Substrate, so the report's feature credit says
+  what each Substrate and each Instinct clause earned. The Strike carries the weapon; when it hits, each bound
+  Substrate's `DamageDice` and `FlatModifier`s on unarmed damage are read under the facts of that Strike (Depth, the
+  Carapace intact, the target already damaged, 10 feet moved, bleeding) and dealt under its own label. The policy
+  scores a Strike as though they were on it.
+- **The Instinct clauses**: Red from its effect's own rules; Gold's chosen Substrate one Depth higher and Depth 4 on
+  a critical hit; Orange's Speed and +1d4 after the round's first Stride, Step or reaction; Blue's Study (+1 AC
+  against the Studied creature); Purple's +1 and −1 (the −1 falls on the last-fed Substrate rather than a random one);
+  Green's temporary Hit Points and fast healing; Black's −AC on the target and +AC on itself; White's temporary Hit
+  Points to the most hurt ally; Gray's Hardness and its resistance after a Mutation. Two Instincts, Electrum at Depth
+  3–4, Instinct Fusion and Omnivore add the second clause, at the scale `scripts/assimilator/engine.mjs` gives it.
+- **The Carapace**: its Hit Points carry through the day, a 10-minute rest Repairs 10 (a trained Crafter's Repair),
+  and a broken plate switches off every Mutation at Depth 3 or more. The one reaction a round is the largest of
+  Carapace Block (credited to what made the Hardness, share by share), Symbiotic Reflex (resistance, or a Strike back),
+  Pass Through and Reactive Evolution; the plate is never broken on purpose unless the blow would drop the Assimilator.
+- **Slots** beyond the class feats (`meta.featLevels` keeps them apart), each measured by Swaps: 3 the Mass split
+  (`deep`, `wide`), 7 and 11 the splash gem and metal (every gem or metal an alternative), 5, 9, 13, 17 and 19 the five
+  Bond slots (`auto`: the best Bond the Lattice meets).
+- **The Default line** comes from the written rules alone — there are no community guides for a homebrew class:
+  every Mass feat (§8: "a feat that raises Mass is the most valuable thing on most of these lists"), the Depth feats
+  (Deep Vein, Fifth Depth, Perfect Organism; §1.4), Spit at 2nd (the only ranged Strike), Barbed Growth, Two Instincts
+  and Apex Predator. White takes Plated Guard at 2nd (its Spit deals vitality, §4.5); Gold takes Unbreakable Shell at
+  14th (Apex Predator does not stack with its clause, §8.8).
+- **The Catalogue** holds every class feature, Mutation action, feat, Substrate and Bond (170), each with a hand
+  verdict; `check:sim` fails on one without.
+- **Mispricing** (`build/sim-assimilator-mispricing.mjs`): each §2 priced line against its feature credit. Credit is
+  mapped to lines (a Substrate's split equally over the Depth steps it stands on: Depth 1 Assimilation's, 2–4 the
+  Skins'); the going rate is separable credit over separable points at the level; a line earning more than twice its
+  price's share is underpriced, less than half overpriced. Substrates are compared per Mass paid, against the median.

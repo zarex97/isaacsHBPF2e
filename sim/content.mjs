@@ -137,7 +137,11 @@ function predicateOk(predicate, options) {
     return list.every((p) => (typeof p === "string" ? term(p) : p?.not !== undefined && typeof p.not === "string" ? !term(p.not) : true));
 }
 
-/** Every item under a `content/` folder (`stargazer-feats`), as `[{ ref, file, item }]`, sorted by file. */
+/**
+ * Every item under a folder of `content/` (`stargazer-feats`, `assimilator-substrates`), subfolders included, as
+ * `[{ ref, file, item }]` sorted by file: `ref` its path under `content/`, `file` its file name. What a spec iterates
+ * when a class's options are a whole folder; each is recorded as a lookup, so the drift check lists what a build rests on.
+ */
 export function itemsUnder(dir) {
     const out = [];
     const walk = (d) => {
@@ -145,11 +149,12 @@ export function itemsUnder(dir) {
             const full = path.join(d, entry.name);
             if (entry.isDirectory()) walk(full);
             else if (entry.name.endsWith(".json") && !entry.name.startsWith("_")) {
-                const file = entry.name.replace(/\.json$/, "");
-                out.push({ ref: `${dir}/${file}`, file, item: JSON.parse(fs.readFileSync(full, "utf8")) });
+                const ref = path.relative(CONTENT, full).replace(/\\/g, "/").replace(/\.json$/, "");
+                LOOKUPS.add(ref);
+                out.push({ ref, file: entry.name.replace(/\.json$/, ""), item: JSON.parse(fs.readFileSync(full, "utf8")) });
             }
         }
     };
     walk(path.join(CONTENT, dir));
-    return out.sort((a, b) => a.file.localeCompare(b.file));
+    return out.sort((a, b) => a.file.localeCompare(b.file) || a.ref.localeCompare(b.ref));
 }
