@@ -18,16 +18,49 @@ import { damageDice, dieSteps, stated } from "./content.mjs";
 import * as soulReaper from "./soulbound/soul-reaper.mjs";
 import * as hollow from "./soulbound/hollow.mjs";
 import * as quincy from "./soulbound/quincy.mjs";
+import { FEATS, FEAT_LEVELS, KIDO_SLOTS, OTHER_KIDO, ZANJUTSU_FREE, ZANJUTSU_SLOT, featActions, featPlugin, featTransforms, lineFor, targetsOk } from "./soulbound/feats.mjs";
+import { MARKS, PLAYED_FEATS, catalogueItems, playedFeatures } from "./soulbound/catalogue.mjs";
 
 const LINEAGES = { "soul-reaper": soulReaper, hollow, quincy };
 const SPIRITS = Object.fromEntries(Object.values(LINEAGES).flatMap((l) => Object.entries(l.spirits).map(([id, kit]) => [id, { ...kit, lineage: l.lineage.id }])));
+
+/**
+ * The Slots a Swap changes (the automation's `sim/swaps.mjs`), the default first:
+ * - each class feat level: every class feat of that level or lower the spec plays (a feat another Lineage's Build
+ *   cannot take is a no-op for it, noted in its coverage), and "none";
+ * - the Kidō picks (0.8 and 0.9 for the 1st-level pair, then 5, 9, 13, 17): the default kidō or another learnable
+ *   then that no other Kidō Slot takes, as `kido:<file>`;
+ * - the Zanjutsu technique at 5th (4.9), as `zanjutsu:<file>`.
+ */
+function slotTable() {
+    const out = {};
+    for (const lvl of FEAT_LEVELS) {
+        const def = DEFAULT_LINE[lvl] ?? "none";
+        const alts = PLAYED_FEATS.filter((f) => f !== def && (FEATS.get(f).system.level?.value ?? 1) <= lvl);
+        out[lvl] = [def, ...alts, ...(def === "none" ? [] : ["none"])];
+    }
+    for (const [key, def] of Object.entries(KIDO_SLOTS)) {
+        const at = Math.max(1, Math.ceil(Number(key)));
+        const alts = OTHER_KIDO.filter((k) => item(`soulbound-kido/${k}`).system.level.value <= Math.ceil(at / 2));
+        out[key] = [`kido:${def}`, ...alts.map((k) => `kido:${k}`), "none"];
+    }
+    out[ZANJUTSU_SLOT] = ZANJUTSU_FREE.map((z) => `zanjutsu:${z}`);
+    return out;
+}
 
 export const meta = {
     id: "soulbound",
     name: "The Soulbound",
     subclasses: Object.keys(SPIRITS),
     defaultSubclass: "zangetsu",
-    slots: Object.fromEntries(Object.entries(DEFAULT_LINE).map(([lvl, feat]) => [lvl, [feat, "none"]])),
+    // The class feat levels; the Kidō and Zanjutsu Slots are kept free of feats.
+    featLevels: FEAT_LEVELS,
+    slots: slotTable(),
+    catalogue: { items: catalogueItems },
+    get handles() {
+        return [...PLAYED_FEATS, ...playedFeatures()];
+    },
+    marks: MARKS,
 };
 
 let CLASS_DATA = null;
@@ -48,11 +81,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const saveData = { ...data, saveAdjustments: data.saveAdjustments.filter((a) => a.feature !== "Departed Flesh") };
     const c = E.chassisOf(data, { level, key, attributes, armor: { category: "light", item: 2, dexCap: 3 }, weapon: { category: "martial" } });
 
-    const feats = new Set();
-    for (const [lvl, feat] of Object.entries(DEFAULT_LINE)) {
-        const chosen = picks[lvl] ?? feat;
-        if (level >= Number(lvl) && chosen && chosen !== "none") feats.add(chosen);
-    }
+    const unmodelled = [];
+    const line = lineFor(level, kit.lineage, picks, { unmodelled });
+    const feats = line.feats;
     const options = new Set();
     if (level >= 9) options.add("feature:refined-release");
     if (level >= 19) options.add("feature:unsealed");
@@ -61,9 +92,16 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         level, c, key, feats, options,
         classDC: c.classDC, attack: c.classDC - 10, rank: Math.min(10, Math.ceil(level / 2)),
         beyondSteps: feats.has("beyond-the-blade") ? stated(REF.beyondTheBlade, 2, "two steps") : 0,
-        modelled: new Set([item(REF.cls).name]), unmodelled: [],
+        modelled: new Set([item(REF.cls).name]), unmodelled,
+        lineage: kit.lineage, kido: line.kido, zanjutsu: line.zanjutsu,
         E,
     };
+    // Zanjutsu: Hakuda's fist (its own Strike rule), struck as part of every Zanjutsu technique.
+    if (feats.has("zanjutsu-hakuda")) {
+        const h = item("soulbound-feats/zanjutsu-hakuda").system.rules.find((r) => r.key === "Strike");
+        ctx.hakudaName = h.label;
+        ctx.hakuda = E.weaponStrike(c, { id: "hakuda", name: h.label, die: h.damage.base.die, type: h.damage.base.damageType, traits: h.traits, attribute: key, reach: 5 });
+    }
     const pool = poolSize(level);
     const cfg = {
         level, key,
@@ -78,11 +116,17 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         auraRadius: (rung) => (rung === "severance" ? 20 : auraRadius(level)),
         flashPerRound: 1,
         instantFull: feats.has("instant-full-release"),
+        twinPressure: feats.has("twin-pressure"),
+        endurance: feats.has("vollstandig-endurance") ? stated("soulbound-feats/vollstandig-endurance", 3, "up to three times") : 0,
+        unsealed: level >= 19,
         reachOf: (actor) => Math.max(5, ...actor.spec.actions.filter((a) => a.kind === "strike" && !a.range && allowedNow(null, actor, a)).map((a) => a.reach ?? 5)),
     };
     for (const ref of [REF.release, REF.reiatsu, REF.risingPressure, ...(level >= 3 ? [REF.flashStep] : []), ...(level >= 9 ? [REF.refined] : []),
-        ...(level >= 11 ? [REF.greaterFlashStep] : []), ...(level >= 13 ? [REF.full] : []), ...(level >= 17 ? [REF.perfected] : [])]) ctx.modelled.add(item(ref).name);
-    for (const f of feats) ctx.modelled.add(item(`soulbound-feats/${f}`).name);
+        ...(level >= 11 ? [REF.greaterFlashStep] : []), ...(level >= 13 ? [REF.full] : []), ...(level >= 17 ? [REF.perfected] : []), ...(level >= 19 ? [REF.unsealed] : [])]) ctx.modelled.add(item(ref).name);
+    for (const f of feats) {
+        if (PLAYED_FEATS.includes(f)) ctx.modelled.add(item(`soulbound-feats/${f}`).name);
+        else ctx.unmodelled.push({ item: item(`soulbound-feats/${f}`).name, what: MARKS[f]?.reason ?? "not played" });
+    }
 
     const spiritOut = kit.build(ctx, cfg);
     const lineageOut = lineage.lineage.build(ctx, cfg);
@@ -91,13 +135,15 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const strikes = spiritStrikes(c, spiritOut.forms, cfg);
     const art = level >= 20 && feats.has("final-release") && spiritOut.art ? severingArt(ctx, spiritOut.art, spiritOut.artOptions) : [];
     if (level >= 20 && feats.has("final-release")) ctx.unmodelled.push({ item: "Final Release", what: "Severance's +20 feet of Speed and second Flash Step" });
-    const actions = [...strikes, ...coreActions(cfg, ctx), ...(spiritOut.actions ?? []), ...(lineageOut.actions ?? []), ...art];
+    const featOut = featActions(ctx, cfg);
+    ctx.unmodelled.push(...featOut.unmodelled);
+    const actions = featTransforms([...strikes, ...coreActions(cfg, ctx), ...(spiritOut.actions ?? []), ...(lineageOut.actions ?? []), ...featOut.actions, ...art], ctx);
 
-    const iwr = mergeIwr(spiritOut.iwr, lineageOut.iwr);
+    const iwr = mergeIwr(spiritOut.iwr, lineageOut.iwr, featOut.iwr);
     return {
         id: seat, name: `Soulbound (${kit.name})`, side: "party", level,
         hp: c.hp + (spiritOut.hpBonus ?? 0), ac: c.ac + (spiritOut.acBonus ?? 0),
-        speed: 25 + (lineageOut.speed ?? 0) + (spiritOut.speed ?? 0),
+        speed: 25 + (lineageOut.speed ?? 0) + (spiritOut.speed ?? 0) + featOut.speed,
         perception: c.perception, saves: c.saves, classDC: c.classDC, spellDC: c.classDC,
         saveAdjustments: E.saveAdjustmentsOf(saveData, level),
         reactions: feats.has("reactive-strike") ? ["reactive-strike"] : [],
@@ -105,9 +151,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(iwr ? { iwr } : {}),
         ...(spiritOut.formation ? { formation: spiritOut.formation } : {}),
         actions,
-        plugins: [corePlugin(cfg), ...(spiritOut.plugins ?? []), ...(lineageOut.plugins ?? [])],
+        plugins: [corePlugin(cfg), ...(spiritOut.plugins ?? []), ...(lineageOut.plugins ?? []), featPlugin(ctx, cfg, featOut)],
         policy: {
-            score: (cand, { fight, actor }) => (allowedNow(fight, actor, cand.action) ? undefined : 0),
+            score: (cand, { fight, actor, base }) => {
+                if (!allowedNow(fight, actor, cand.action) || !targetsOk(fight, actor, cand)) return 0;
+                // An action spent on top of an action's own (Kidō Focus) is the Soulbound's own best action forgone.
+                return cand.action.extraActions ? base - cand.action.extraActions * 0.8 * Math.max(1, E.threatPerAction(fight, actor)) : undefined;
+            },
         },
         coverage: { modelled: [...ctx.modelled], unmodelled: [...new Map(ctx.unmodelled.map((u) => [`${u.item}\u0000${u.what}`, u])).values()] },
     };

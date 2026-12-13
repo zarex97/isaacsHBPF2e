@@ -3,6 +3,8 @@
  * an item no longer in `content/`, or states a number the item's text no longer says (`sim/content.mjs` `stated`),
  * throws here — so a changed die or a renamed technique fails the build instead of drifting out of the Simulator.
  *
+ * Each spec's Catalogue is held to its Builds as well (below).
+ *
  * The specs run on the automation's engine (`sim/` there, since its 1.10.0). When the checkout at AUTOMATION_PATH has
  * no `sim/` — CI tests against the version `module.json` requires — the check says so and passes.
  */
@@ -33,21 +35,56 @@ for (const [name, file] of specs) {
         }
     }
 }
-// A homebrew Catalogue (ADR 0012) names every entry once, and each carries a verdict: nothing is left as "text only".
+/**
+ * The Catalogue against the Builds (ADR 0012 there): every Slot alternative builds, with no two actions sharing an id;
+ * every item the spec says it plays (`meta.handles`) is named by some Build's `coverage.modelled` once picked; every
+ * entry has a verdict (handled, or marked with a reason); the Catalogue names each entry once, and every mark names
+ * one of its entries.
+ */
+// Feat chains a single Swap cannot hold (a feat and the ones it is the prerequisite of), per class.
+const CHAINS = { soulbound: [{ 6: "borrowed-nature", 12: "deeper-crossing", 18: "second-nature" }] };
+// Classes whose every handled item must be named by some Build's coverage (the Soulbound's kits report each).
+const STRICT = new Set(["soulbound"]);
+let picked = 0;
 for (const [name, file] of specs) {
     const mod = await import(file);
-    if (!mod.meta.catalogue?.items) continue;
+    const meta = mod.meta;
+    if (!meta.catalogue?.items) continue;
+    const named = new Set();
+    for (const subclass of meta.subclasses) {
+        const runs = [...(CHAINS[name] ?? []).map((picks) => [20, picks])];
+        for (const [slot, alts] of Object.entries(meta.slots ?? {})) {
+            for (const pick of alts) for (const level of new Set([Math.max(1, Math.ceil(Number(slot))), 20])) runs.push([level, { [slot]: pick }]);
+        }
+        for (let level = 1; level <= 20; level++) runs.push([level, {}]);
+        for (const [level, picks] of runs) {
+            try {
+                const spec = mod.build(level, { subclass, picks, seat: "seat4" });
+                const ids = spec.actions.map((a) => a.id);
+                const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+                if (twice.length) throw new Error(`two actions with the id ${twice[0]}`);
+                for (const n of spec.coverage?.modelled ?? []) named.add(n);
+                picked += 1;
+            } catch (err) {
+                failures.push(`${name}/${subclass} at ${level} with ${JSON.stringify(picks)}: ${err.message}`);
+            }
+        }
+    }
+    const handled = new Set(meta.handles ?? []);
     const seen = new Set();
-    for (const e of mod.meta.catalogue.items()) {
+    for (const e of meta.catalogue.items()) {
         if (seen.has(e.slug)) failures.push(`${name}: the Catalogue names "${e.slug}" twice`);
         seen.add(e.slug);
-        if (!mod.meta.marks?.[e.slug]) failures.push(`${name}: "${e.slug}" (${e.kind}) has no verdict in meta.marks`);
+        if (handled.has(e.slug) && meta.marks?.[e.slug] && meta.marks[e.slug].status !== "modelled") failures.push(`${name}: "${e.slug}" is handled but marked ${meta.marks[e.slug].status}`);
+        else if (STRICT.has(name) && handled.has(e.slug) && !named.has(e.item.name)) failures.push(`${name}: "${e.slug}" is handled, but no Build names ${e.item.name} as modelled`);
+        else if (!handled.has(e.slug) && !meta.marks?.[e.slug]) failures.push(`${name}: "${e.slug}" (${e.item.name}) has no verdict`);
+        else if (meta.marks?.[e.slug] && meta.marks[e.slug].status !== "modelled" && !meta.marks[e.slug].reason) failures.push(`${name}: "${e.slug}" is marked ${meta.marks[e.slug].status} with no reason`);
     }
-    for (const slug of Object.keys(mod.meta.marks ?? {})) if (!seen.has(slug)) failures.push(`${name}: meta.marks names "${slug}", which is not in the Catalogue`);
+    for (const slug of Object.keys(meta.marks ?? {})) if (!seen.has(slug)) failures.push(`${name}: meta.marks names "${slug}", which is not in the Catalogue`);
 }
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {
     console.error(`Simulator spec check failed (${failures.length}):\n  ${[...new Set(failures)].slice(0, 40).join("\n  ")}`);
     process.exit(1);
 }
-console.log(`Simulator spec check passed: ${built} Builds, ${LOOKUPS.size} content lookups.`);
+console.log(`Simulator spec check passed: ${built} Builds, ${picked} Builds with a Slot picked, ${LOOKUPS.size} content lookups.`);

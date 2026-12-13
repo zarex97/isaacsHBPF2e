@@ -123,6 +123,22 @@ const L = {
  * costed kidō), Regeneración from 5th (fast healing at the start of each turn, doubled where the Spirit's form sets
  * Murciélago's roll option), Segunda Piel from 15th (Hierro against spirit damage). All values are the rules' own.
  */
+/** Bala, the free cantrip: the item's die, plus the key attribute its text adds; agile by its own MultipleAttackPenalty rule. */
+export function balaActions(ctx, { id = "bala" } = {}) {
+    const keyMod = stated(L.bala, ctx.c.attr[ctx.key], /key attribute modifier/);
+    const agile = (item(L.bala).system.rules ?? []).some((r) => r.key === "MultipleAttackPenalty" && Number(r.value) === -4);
+    const out = techniqueActions(ctx, L.bala, {
+        tier: "cantrip", needs: null, id,
+        transform: (a) => ({
+            ...a,
+            traits: agile ? [...new Set([...a.traits, "agile"])] : a.traits,
+            damage: a.damage.map((d, i) => (i === 0 ? { ...d, formula: `${d.formula}+${keyMod}` } : d)),
+        }),
+    });
+    if (agile) claim(ctx, item(L.bala).name, "rule MultipleAttackPenalty");
+    return out;
+}
+
 export const lineage = {
     id: "hollow",
     build(ctx, cfg) {
@@ -137,18 +153,7 @@ export const lineage = {
         }
 
         const actions = [];
-        // Bala: the item's die, plus the key attribute its text adds; agile by its own MultipleAttackPenalty rule.
-        const keyMod = stated(L.bala, ctx.c.attr[ctx.key], /key attribute modifier/);
-        const agile = (item(L.bala).system.rules ?? []).some((r) => r.key === "MultipleAttackPenalty" && Number(r.value) === -4);
-        actions.push(...techniqueActions(ctx, L.bala, {
-            tier: "cantrip", needs: null, id: "bala",
-            transform: (a) => ({
-                ...a,
-                traits: agile ? [...new Set([...a.traits, "agile"])] : a.traits,
-                damage: a.damage.map((d, i) => (i === 0 ? { ...d, formula: `${d.formula}+${keyMod}` } : d)),
-            }),
-        }));
-        if (agile) claim(ctx, item(L.bala).name, "rule MultipleAttackPenalty");
+        actions.push(...balaActions(ctx));
         actions.push(...techniqueActions(ctx, L.cero, { tier: "kido", needs: null, id: "cero" }));
 
         const plugins = [];
