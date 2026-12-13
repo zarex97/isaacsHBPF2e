@@ -1,9 +1,9 @@
 # Isaac's Homebrew (PF2e)
 
-Two homebrew classes for the Pathfinder 2e system on Foundry VTT — **The Saint** and
-**The Soulbound** — and the shared machinery that automates them. Three further classes
-(the Stargazer, the Breath Slayer, the Assimilator) exist only as guides in `Docs/` and ship
-no content; terms below describe what is built.
+Four homebrew classes for the Pathfinder 2e system on Foundry VTT — **The Saint**, **The
+Soulbound**, **The Stargazer** and **The Assimilator** — and the shared machinery that automates
+them. A fifth, the Breath Slayer, exists only as guides in `Docs/` and ships no content. The
+Simulator's vocabulary — Build, Band, Subclass — is the automation's (its `CONTEXT.md`).
 
 ## Language
 
