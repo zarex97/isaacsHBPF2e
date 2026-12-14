@@ -203,8 +203,7 @@ export function featActions(ctx, cfg) {
             run: (fight, actor, choice) => {
                 const s = strikeNow(actor);
                 const t = choice.targets[0];
-                const gap = t.position - actor.position;
-                actor.position += Math.sign(gap) * Math.max(0, Math.min(actor.spec.speed ?? 25, Math.abs(gap) - (s.reach ?? 5)));
+                E.moveToward(fight, actor, t, actor.spec.speed ?? 25, s.reach ?? 5);
                 if (E.distance(actor, t) <= (s.reach ?? 5)) E.strike(fight, actor, { action: { ...s, feature: it.name }, targets: [t] });
             },
         });

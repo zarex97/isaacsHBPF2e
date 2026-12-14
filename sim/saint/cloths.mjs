@@ -90,8 +90,7 @@ function stepTo(id, feature, feet, extra = {}) {
         score: (fight, actor) => 1.1 * threat(fight, actor),
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
-            const gap = t.position - actor.position;
-            actor.position += Math.sign(gap) * Math.min(feet, Math.max(0, Math.abs(gap) - 5));
+            E.moveToward(fight, actor, t, feet, 5);
         },
     };
 }

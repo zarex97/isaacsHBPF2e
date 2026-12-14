@@ -344,9 +344,7 @@ function flashStepAction(cfg) {
         score: (fight, actor) => 1.2 * Math.max(1, E.threatPerAction(fight, actor)),
         run: (fight, actor, choice) => {
             const target = choice.targets[0];
-            const gap = target.position - actor.position;
-            const move = Math.max(0, Math.min(actor.spec.speed ?? 25, Math.abs(gap) - choice.stopAt));
-            actor.position += Math.sign(gap) * move;
+            E.moveToward(fight, actor, target, actor.spec.speed ?? 25, choice.stopAt);
         },
     };
 }
@@ -431,7 +429,7 @@ export function corePlugin(cfg) {
                 if (actor !== owner) {
                     if (actor.side !== owner.side) {
                         m.enemyAction = action;
-                        m.enemyFrom = actor.position;
+                        m.enemyFrom = E.pointOf(actor);
                     }
                     return;
                 }
@@ -447,7 +445,7 @@ export function corePlugin(cfg) {
                     if (m.enemyAction === action) m.enemyAction = null;
                     // Twin Pressure: an enemy that enters the aura saves then, as well as at the end of its turn.
                     if (cfg.twinPressure && actor.side !== owner.side && m.enemyFrom != null && rank(m.rung) >= rank("full")
-                        && Math.abs(m.enemyFrom - owner.position) > cfg.auraRadius(m.rung)) pressure(fight, owner, actor);
+                        && E.distanceTo(owner, m.enemyFrom) > cfg.auraRadius(m.rung)) pressure(fight, owner, actor);
                     m.enemyFrom = null;
                     return;
                 }

@@ -473,8 +473,7 @@ export function chargeStrike({ id, feature, cost = 2, feet, extra, attackBonus =
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
             const s = made(fight, actor, t);
-            const gap = t.position - actor.position;
-            actor.position += Math.sign(gap) * Math.max(0, Math.abs(gap) - 5);
+            E.moveToward(fight, actor, t, 1000, 5);
             if (s && E.isUp(t)) E.strike(fight, actor, { action: s, targets: [t] });
         },
     };
