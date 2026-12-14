@@ -109,8 +109,7 @@ export function zanjutsuAction(ctx, slug) {
             const s = asTechnique(strikesNow(actor));
             const first = choice.targets[0];
             if (how.stride && E.distance(actor, first) > reachOf(s) && !E.has(actor, "immobilized") && !E.has(actor, "grabbed")) {
-                const gap = first.position - actor.position;
-                actor.position += Math.sign(gap) * Math.max(0, Math.min(actor.spec.speed ?? 25, Math.abs(gap) - reachOf(s)));
+                E.moveToward(fight, actor, first, actor.spec.speed ?? 25, reachOf(s));
             }
             const list = targetsFor(fight, actor, s, first);
             const made = actor.attacksMade;
@@ -405,13 +404,13 @@ export const spirits = {
                 const single = blades(hurt.formula);
                 const doubled = blades(Array.from({ length: K.double }, () => hurt.formula).reduce((a, b) => E.addDice(a, b)));
 
-                const around = (fight, owner, point, size) => E.foesOf(fight, owner).filter((f) => Math.abs(f.position - point) <= size)
-                    .sort((a, b) => Math.abs(a.position - point) - Math.abs(b.position - point)).slice(0, E.AREA_CAP.emanation(size));
+                const around = (fight, owner, point, size) => E.foesOf(fight, owner).filter((f) => E.distanceTo(f, point) <= size)
+                    .sort((a, b) => E.distanceTo(a, point) - E.distanceTo(b, point)).slice(0, E.AREA_CAP.emanation(size));
                 /** Who the blades reach at a turn start under a state, and at what multiple. */
                 const caught = (fight, owner, sp) => {
                     const out = new Map(E.areaTargets(fight, owner, { area: { type: "emanation", size: K.near } }, null).map((f) => [f, 1]));
                     const centre = sp.mode === "gokei" ? fight.byId.get(sp.gokei) : null;
-                    const far = centre ? (E.isUp(centre) ? around(fight, owner, centre.position, K.burst) : []) : sp.second != null ? around(fight, owner, sp.second, K.far) : [];
+                    const far = centre ? (E.isUp(centre) ? around(fight, owner, E.pointOf(centre), K.burst) : []) : sp.second != null ? around(fight, owner, sp.second, K.far) : [];
                     for (const f of far) out.set(f, 1);
                     // The text: "that enemy takes double the damage" — the centre alone (the rider doubles both areas; see the report).
                     if (centre && out.has(centre)) out.set(centre, K.double);
@@ -420,11 +419,11 @@ export const spirits = {
                 const worth = (fight, owner, sp) => [...caught(fight, owner, sp)].reduce((s, [f, x]) => s + E.scoreOf(fight, owner, { action: x > 1 ? doubled : single, targets: [f] }), 0);
                 /** The best point for the second emanation within 60 feet of you and, once placed, 30 feet of where it stands. */
                 const bestPoint = (fight, owner, from) => {
-                    const clamp = (p, lo, hi) => Math.max(lo, Math.min(hi, p));
                     let best = null;
                     for (const f of E.foesOf(fight, owner)) {
-                        let p = clamp(f.position, owner.position - K.range, owner.position + K.range);
-                        if (from != null) p = clamp(p, from - K.move, from + K.move);
+                        // The foe's square, drawn back within 60 feet of you and, once placed, 30 feet of where it stood.
+                        let p = E.distanceTo(owner, f) > K.range ? E.pointToward(owner, f, K.range) : E.pointOf(f);
+                        if (from != null && E.distanceTo(from, p) > K.move) p = E.pointToward(from, p, K.move);
                         const v = worth(fight, owner, { mode: "scattered", second: p });
                         if (!best || v > best.v) best = { p, v };
                     }
@@ -435,7 +434,7 @@ export const spirits = {
                     on: {
                         soulboundRung: ({ fight, owner, actor, rung }) => {
                             if (actor !== owner || rung !== "full") return;
-                            Object.assign(stateOf(owner).spirit, { mode: "scattered", second: bestPoint(fight, owner, null)?.p ?? owner.position, gokei: null, caged: null });
+                            Object.assign(stateOf(owner).spirit, { mode: "scattered", second: bestPoint(fight, owner, null)?.p ?? E.pointOf(owner), gokei: null, caged: null });
                         },
                         turnStart: ({ fight, owner, actor }) => {
                             if (actor !== owner || !E.isUp(owner) || !atLeast(owner, "full")) return;
@@ -470,9 +469,10 @@ export const spirits = {
                         const sp = stateOf(actor).spirit;
                         const now = modeWorth(fight, actor, sp);
                         const out = [];
-                        const from = sp.mode === "gokei" ? fight.byId.get(sp.gokei)?.position ?? sp.second : sp.second;
+                        const gokei = sp.mode === "gokei" ? fight.byId.get(sp.gokei) : null;
+                        const from = gokei ? E.pointOf(gokei) : sp.second;
                         const move = bestPoint(fight, actor, from);
-                        if (move && (move.p !== sp.second || sp.mode !== "scattered")) out.push({ targets: [], mode: "scattered", point: move.p, gain: move.v - now });
+                        if (move && (!E.samePoint(move.p, sp.second) || sp.mode !== "scattered")) out.push({ targets: [], mode: "scattered", point: move.p, gain: move.v - now });
                         for (const f of E.foesOf(fight, actor)) {
                             if (E.distance(actor, f) > K.range || (sp.mode === "gokei" && sp.gokei === f.id)) continue;
                             out.push({ targets: [f], mode: "gokei", gain: worth(fight, actor, { ...sp, mode: "gokei", gokei: f.id }) - now });
@@ -502,7 +502,7 @@ export const spirits = {
                         m.perRound[SUSTAIN] = { round: fight.round, n: 1 };
                         toMode(m.spirit, choice);
                         E.offerReactiveStrikes(fight, actor, "move");
-                        if (E.isUp(actor)) E.stride(fight, actor, choice.targets[0].position, cageReach);
+                        if (E.isUp(actor)) if (!E.has(actor, "grabbed") && !E.has(actor, "immobilized")) E.moveToward(fight, actor, choice.targets[0], actor.spec.speed ?? 25, cageReach);
                     },
                 });
                 actions.push({

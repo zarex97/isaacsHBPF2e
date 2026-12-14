@@ -45,3 +45,36 @@ export const { effectValue } = greedy;
 export const { spell, catalogueMarks } = paizo;
 export const { castSpell, rounds, cond, stupefied, ONE_MINUTE } = wizard;
 export { AUTOMATION_ROOT };
+
+/*
+ * The grid (isaacs-pf2e-automation #154): positions became `{ x, y }` on 5-foot squares. An automation from before it
+ * (v1.11.0, which CI tests against) still has the line, so these helpers fall back to it; once a release carries the
+ * grid and module.json requires it, the fallbacks go.
+ */
+let grid = null;
+try {
+    grid = await sim("engine/grid.mjs");
+} catch {
+    grid = null;
+}
+const posOf = (o) => (o?.spec ? o.position : o);
+/** A copy of where a creature stands, to measure from later. */
+export const pointOf = (c) => (grid ? { ...c.position } : c.position);
+/** Feet from a creature (or a point) to a creature or a point. */
+export const distanceTo = (a, b) => (grid ? grid.distance(a, b) : Math.abs(posOf(a) - posOf(b)));
+/** Whether two points are the same square. */
+export const samePoint = (p, q) => (grid ? p?.x === q?.x && p?.y === q?.y : p === q);
+/** Move `c` toward a creature or a point by up to `feet`, stopping within `stopAt` of it. */
+export const moveToward = grid ? grid.moveToward : (fight, c, target, feet, stopAt = 5) => {
+    const gap = posOf(target) - c.position;
+    c.position += Math.sign(gap) * Math.max(0, Math.min(feet, Math.abs(gap) - stopAt));
+};
+/** Move `c` straight away from `from` by `feet`. */
+export const retreat = grid ? grid.retreat : (fight, c, from, feet) => {
+    c.position += Math.sign(c.position - posOf(from) || -1) * feet;
+};
+/** The point `feet` from `a` toward `b`. */
+export const pointToward = grid ? grid.pointToward : (a, b, feet) => {
+    const gap = posOf(b) - posOf(a);
+    return posOf(a) + Math.sign(gap) * Math.min(feet, Math.abs(gap));
+};

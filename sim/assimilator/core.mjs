@@ -407,7 +407,7 @@ export function assimilatorPlugin(cfg) {
                     }
                     return;
                 }
-                m.enc.from = owner.position;
+                m.enc.from = E.pointOf(owner);
                 if (action.perRound) {
                     const r = m.enc.perRound[action.id];
                     m.enc.perRound[action.id] = r?.round === fight.round ? { round: fight.round, n: r.n + 1 } : { round: fight.round, n: 1 };
@@ -421,7 +421,7 @@ export function assimilatorPlugin(cfg) {
                     owner.effects = owner.effects.filter((e) => e.slug !== "studied-guard");
                     return;
                 }
-                const moved = Math.abs(owner.position - (m.enc.from ?? owner.position));
+                const moved = m.enc.from == null ? 0 : E.distanceTo(owner, m.enc.from);
                 m.enc.moved += moved;
                 if (moved && ["stride", "step"].includes(action.kind)) armOrange(fight, owner, cfg);
             },

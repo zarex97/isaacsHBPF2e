@@ -394,14 +394,14 @@ export const spirits = {
                 id: "respira-lingering",
                 on: {
                     actionEnd: ({ fight, owner, actor, action }) => {
-                        if (actor === owner && action.respira) stateOf(owner).spirit.respira = { at: owner.position, size: action.area.size };
+                        if (actor === owner && action.respira) stateOf(owner).spirit.respira = { at: E.pointOf(owner), size: action.area.size };
                     },
                     turnStart: ({ owner, actor }) => {
                         if (actor === owner) stateOf(owner).spirit.respira = null;
                     },
                     turnEnd: ({ fight, owner, actor }) => {
                         const r = stateOf(owner).spirit.respira;
-                        if (!r || actor.side === owner.side || !E.isUp(actor) || Math.abs(actor.position - r.at) > r.size) return;
+                        if (!r || actor.side === owner.side || !E.isUp(actor) || E.distanceTo(actor, r.at) > r.size) return;
                         const amount = E.rollFormula(lingerFormula, fight.rng);
                         E.dealDamage(fight, { actor: owner, target: actor, byType: new Map([[lingering.damage.type, amount]]), feature: "Respira (lingering miasma)" });
                     },

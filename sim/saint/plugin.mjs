@@ -214,7 +214,7 @@ export function corePlugin(cfg) {
                     && hit.amount >= target.hp + target.temp && E.distance(owner, target) <= N.vowFeet) {
                     owner.reactionUsed = true;
                     m.day.vowSaved = true;
-                    owner.position = target.position;
+                    E.moveToward(null, owner, target, 1000, 5);
                     const prevented = hit.amount - (target.hp + target.temp - 1);
                     hit.amount -= prevented;
                     fight.telemetry.add(owner.seat, "mitigated", prevented, "Saint's Vow");
