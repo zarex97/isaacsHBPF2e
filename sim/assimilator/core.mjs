@@ -444,7 +444,7 @@ export function assimilatorPlugin(cfg) {
                     E.dealDamage(fight, { actor: owner, target: actor, byType: new Map([["fire", Math.floor(cfg.level / 2)]]), feature: "Molten Carapace" });
                 }
                 // Quartz Depth 3: a spell that fails against you charges the next Strike with +2d6 force.
-                if (action.id === "spell-ray" && degree <= E.FAILURE && (depthsNow(fight, owner, cfg).quartz ?? 0) >= 3 && intact(owner, cfg)) m.enc.quartz = true;
+                if ((action.spell || action.id === "spell-ray") && action.kind === "strike" && degree <= E.FAILURE && (depthsNow(fight, owner, cfg).quartz ?? 0) >= 3 && intact(owner, cfg)) m.enc.quartz = true;
             },
             damage: ({ fight, owner, actor, target, amount, feature }) => {
                 const m = stateOf(owner, cfg);
