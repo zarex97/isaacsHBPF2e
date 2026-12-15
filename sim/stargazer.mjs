@@ -324,7 +324,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             const penalty = level >= 7 ? 0 : -2;
             const degree = E.judge(fight.rng.die(20), lore + penalty, LEVEL_DC[Math.max(0, Math.min(25, foe.level))]);
             if (degree === 3 && pathHas("written-down")) {
-                for (const f of E.foesOf(fight, owner).filter((x) => x.spec.archetype === foe.spec.archetype)) {
+                // The same kind of creature: a synthetic archetype, or the same bestiary creature (an Elite one too).
+                const kind = (c) => c.spec.archetype ?? c.spec.bestiary?.id?.replace(/\+elite$/, "") ?? c.spec.name;
+                for (const f of E.foesOf(fight, owner).filter((x) => kind(x) === kind(foe))) {
                     E.addEffect(f, { slug: "sg-written-down", feature: "Written Down", modifiers: [{ domains: ["ac", "spell-dc", "class-dc", "fortitude-dc", "reflex-dc", "will-dc"], value: -1, type: "untyped" }] }, owner.id);
                 }
             }
