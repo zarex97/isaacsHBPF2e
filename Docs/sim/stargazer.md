@@ -1,10 +1,10 @@
 # The Stargazer — the Simulator
 
-2000 trials per cell. Each Subclass sits in the fourth seat beside the Reference party (fighter,
-champion, cleric); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three
+2000 trials per cell. Each Subclass sits in the fourth seat beside the Reference party
+(named at the end of this report); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three
 fights with 10-minute rests, a Severe cell one fight with the day's budget.
 
-Band: `sim/data/band.json` (2000 trials, generated 2026-12-14). ▲ above the Band's max, ▼ below its min, unmarked inside.
+Band: `sim/data/band.json` (2000 trials, generated 2026-12-15). ▲ above the Band's max, ▼ below its min, unmarked inside.
 
 ## Band position
 
@@ -12,51 +12,51 @@ Band: `sim/data/band.json` (2000 trials, generated 2026-12-14). ▲ above the Ba
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | -3.1 | 0.1 | -3.7 | -3.0 | -11.9 | -11.8 |
-| herald | -3.4 | -0.4 | -5.2 | -3.6 | -10.9 | -11.2 |
-| ephemeris | -4.1 | -1.2 | -5.3 | -3.2 | -12.2 | -11.0 |
-| broken-thread | -3.1 | 0.1 | -3.4 | -2.1 | -10.7 | -11.1 |
-| *Band* | *-13.8 – 8.0* | *-16.3 – 6.5* | *-7.8 – 6.8* | *-9.8 – 4.7* | *-14.3 – 9.0* | *-22.7 – 8.6* |
+| weaver | -0.6 | 0.5 | -1.8 | -1.1 | -4.2 | -2.4 |
+| herald | -2.2 | 1.0 | -2.4 | -1.5 | -4.9 | -3.2 |
+| ephemeris | -2.2 | -0.4 | -2.5 | -0.9 | -5.7 | -2.8 |
+| broken-thread | -1.7 | -0.5 | -1.7 | -0.8 | -3.3 | -1.8 |
+| *Band* | *-9.5 – 11.4* | *-14.7 – 11.1* | *-6.1 – 4.7* | *-6.1 – 2.2* | *-9.4 – 3.1* | *-7.5 – 2.4* |
 
 ### Level 5
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | -4.1 | -0.1 | -7.0 | -8.6 | -7.5 | -11.2 |
-| herald | -4.0 | -0.0 | -5.8 | -7.5 | -7.7 | -10.7 |
-| ephemeris | -4.6 | -1.7 | -6.7 | -10.4 | -7.3 | -13.2 |
-| broken-thread | -2.9 | 0.5 | -5.2 | -7.5 | -6.5 | -10.4 |
-| *Band* | *-13.5 – 13.9* | *-18.3 – 15.8* | *-10.5 – 11.6* | *-15.5 – 21.8* | *-9.2 – 7.2* | *-16.2 – 21.7* |
+| weaver | 2.0 | 5.6 | -0.4 | -0.7 | -3.1 | -2.8 |
+| herald | 0.0 | 4.9 | -2.1 | -0.1 | -4.0 | -4.1 |
+| ephemeris | -1.1 | 4.2 | -2.2 | -1.4 | -3.0 | -2.8 |
+| broken-thread | 0.8 | 3.4 | -0.7 | 0.4 | -2.5 | -2.3 |
+| *Band* | *-10.3 – 13.2* | *-12.8 – 12.0* | *-5.7 – 7.7* | *-9.7 – 10.1* | *-4.7 – 4.2* | *-7.2 – 6.2* |
 
 ### Level 10
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 0.1 | 13.3 | -1.8 | -4.8 | -6.0 | -6.2 |
-| herald | -0.1 | 12.2 | -2.0 | -5.2 | -3.6 | -6.0 |
-| ephemeris | -1.0 | 10.4 | -2.9 | -5.1 | -6.4 | -6.0 |
-| broken-thread | 0.5 | 13.6 | -1.3 | -5.1 | -5.2 | -5.7 |
-| *Band* | *-11.5 – 14.5* | *-9.8 – 23.3* | *-8.5 – 15.5* | *-13.7 – 25.6* | *-16.0 – 21.0* | *-17.0 – 30.6* |
+| weaver | 27.4 ▲ | 24.6 ▲ | 5.2 | 6.1 | 0.5 | 2.4 |
+| herald | 16.1 | 20.0 ▲ | 3.6 | 4.8 | 1.3 | 2.4 |
+| ephemeris | 16.0 | 17.5 | 2.9 | 3.5 | 0.6 | 1.2 |
+| broken-thread | 20.3 ▲ | 19.6 ▲ | 4.9 | 5.0 | 0.8 | 1.7 |
+| *Band* | *-6.6 – 20.3* | *-4.1 – 19.1* | *-1.6 – 15.9* | *-3.0 – 18.9* | *-1.1 – 13.7* | *-1.6 – 18.7* |
 
 ### Level 15
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 7.4 | 18.5 | 2.5 | -5.1 | -0.6 | -13.2 |
-| herald | 7.5 | 19.2 | 1.7 | -4.3 | 0.4 | -13.9 |
-| ephemeris | 7.0 | 15.3 | 1.6 | -3.9 | -0.5 | -14.0 |
-| broken-thread | 8.5 | 18.2 | 1.9 | -4.2 | -1.2 | -14.0 |
-| *Band* | *-1.7 – 29.8* | *-1.9 – 33.9* | *-2.3 – 20.1* | *-12.3 – 29.3* | *-10.9 – 26.4* | *-29.3 – 10.8* |
+| weaver | 25.8 ▲ | 23.5 ▲ | 9.6 | 5.1 | 2.5 | -9.4 |
+| herald | 25.8 ▲ | 22.4 ▲ | 6.8 | 3.1 | 2.3 | -9.6 |
+| ephemeris | 25.6 ▲ | 22.4 ▲ | 7.5 | 2.8 | 2.0 | -9.6 |
+| broken-thread | 25.5 ▲ | 21.8 ▲ | 7.7 | 1.5 | 1.6 | -9.6 |
+| *Band* | *0.2 – 21.8* | *-5.0 – 20.5* | *-0.1 – 12.8* | *-7.2 – 13.4* | *-0.4 – 17.7* | *-18.6 – 9.5* |
 
 ### Level 20
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 6.3 | 16.4 | 1.2 | -2.1 | 2.2 | -9.1 |
-| herald | 6.2 | 17.2 | 1.0 | -1.3 | 2.6 | -9.3 |
-| ephemeris | 5.2 | 15.6 | 0.4 | -1.7 | 1.7 | -9.1 |
-| broken-thread | 6.6 | 16.5 | 0.8 | -2.0 | 1.7 | -9.2 |
-| *Band* | *-2.5 – 37.9* | *1.7 – 37.0* | *-4.2 – 30.0* | *-6.3 – 34.0* | *-3.5 – 29.7* | *-15.9 – 28.8* |
+| weaver | 13.7 ▲ | -0.2 | 7.8 | -1.7 | 2.4 | -7.8 |
+| herald | 15.4 ▲ | 0.8 | 8.8 | -1.0 | 3.7 | -8.6 |
+| ephemeris | 13.6 ▲ | 0.7 | 7.7 | -0.7 | 2.5 | -8.8 |
+| broken-thread | 13.5 ▲ | -1.0 | 7.5 | -2.3 | 2.6 | -7.9 |
+| *Band* | *-2.2 – 13.0* | *-9.4 – 7.1* | *-0.5 – 17.6* | *-5.0 – 13.7* | *-1.1 – 13.2* | *-15.2 – 22.3* |
 
 ## Sibling spread
 
@@ -65,11 +65,11 @@ sibling tolerance). ⚠ marks a spread wider than the tolerance, naming the two 
 
 | Level | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1.0 / 21.2 | 1.4 / 14.9 | 1.8 / 10.1 | 1.6 / 12.0 | 1.5 / 18.1 | 0.9 / 24.8 |
-| 5 | 1.8 / 25.0 | 2.2 / 26.4 | 1.9 / 16.1 | 2.9 / 30.5 | 1.2 / 16.6 | 2.8 / 34.8 |
-| 10 | 1.5 / 16.0 | 3.2 / 26.4 | 1.6 / 22.1 | 0.4 / 31.3 | 2.8 / 32.1 | 0.4 / 40.4 |
-| 15 | 1.5 / 45.3 | 3.9 / 46.4 | 0.9 / 27.1 | 1.2 / 29.8 | 1.6 / 26.3 | 0.8 / 26.1 |
-| 20 | 1.5 / 44.4 | 1.6 / 44.7 | 0.8 / 31.2 | 0.8 / 41.3 | 0.9 / 26.1 | 0.2 / 43.6 |
+| 1 | 1.6 / 18.6 | 1.5 / 25.8 | 0.8 / 6.5 | 0.7 / 6.0 | 2.4 / 8.1 | 1.3 / 6.9 |
+| 5 | 3.1 / 20.9 | 2.2 / 25.3 | 1.8 / 8.7 | 1.8 / 11.4 | 1.6 / 7.5 | 1.8 / 7.8 |
+| 10 | 11.3 / 17.9 | 7.1 / 19.7 | 2.3 / 13.0 | 2.7 / 16.8 | 0.8 / 11.6 | 1.2 / 22.2 |
+| 15 | 0.3 / 16.0 | 1.7 / 13.9 | 2.7 / 11.7 | 3.6 / 13.4 | 0.9 / 15.0 | 0.2 / 15.6 |
+| 20 | 2.0 / 20.8 | 1.9 / 16.5 | 1.2 / 15.1 | 1.6 / 16.4 | 1.2 / 14.3 | 0.9 / 25.8 |
 
 ## Coverage
 
@@ -92,90 +92,90 @@ value of the actions it denied.
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 3.1 | 1.5 | 0.7 | 0.1 | 0.0 | 2.98 | 64% |
-| herald | 2.5 | 1.7 | 0.9 | 0.0 | 0.1 | 3.00 | 64% |
-| ephemeris | 2.5 | 1.7 | 0.9 | 0.0 | 0.1 | 3.02 | 64% |
-| broken-thread | 3.0 | 2.2 | 0.9 | 0.0 | 0.1 | 2.97 | 63% |
+| weaver | 2.7 | 2.2 | 1.1 | 0.0 | 0.0 | 2.38 | 30% |
+| herald | 2.7 | 2.2 | 1.2 | 0.0 | 0.1 | 2.40 | 30% |
+| ephemeris | 2.6 | 2.2 | 1.1 | 0.0 | 0.1 | 2.42 | 30% |
+| broken-thread | 3.3 | 2.8 | 1.1 | 0.0 | 0.0 | 2.39 | 30% |
 
 ### Level 5
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 6.6 | 4.3 | 3.8 | 0.1 | 0.1 | 3.97 | 54% |
-| herald | 6.0 | 4.9 | 4.1 | 0.1 | 0.1 | 3.94 | 54% |
-| ephemeris | 6.5 | 4.3 | 3.1 | 0.1 | 0.1 | 4.01 | 55% |
-| broken-thread | 7.0 | 6.2 | 3.3 | 0.1 | 0.1 | 3.89 | 54% |
+| weaver | 5.2 | 5.4 | 4.2 | 0.1 | 0.2 | 3.35 | 28% |
+| herald | 3.8 | 6.0 | 4.4 | 0.1 | 0.2 | 3.38 | 30% |
+| ephemeris | 5.2 | 5.4 | 3.6 | 0.1 | 0.2 | 3.38 | 30% |
+| broken-thread | 5.9 | 6.9 | 3.8 | 0.1 | 0.2 | 3.33 | 29% |
 
 ### Level 10
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 14.8 | 8.9 | 12.5 | 1.8 | 0.5 | 6.18 | 94% |
-| herald | 16.6 | 9.8 | 11.6 | 0.7 | 0.5 | 6.15 | 95% |
-| ephemeris | 15.1 | 8.8 | 11.4 | 0.7 | 0.5 | 6.19 | 96% |
-| broken-thread | 15.1 | 10.7 | 11.5 | 1.9 | 0.5 | 6.17 | 93% |
+| weaver | 8.8 | 11.1 | 13.9 | 2.1 | 0.4 | 5.82 | 72% |
+| herald | 10.2 | 11.3 | 13.1 | 0.5 | 0.4 | 5.88 | 78% |
+| ephemeris | 9.2 | 10.8 | 11.7 | 0.5 | 0.4 | 5.95 | 79% |
+| broken-thread | 9.3 | 12.1 | 12.3 | 1.9 | 0.4 | 5.88 | 76% |
 
 ### Level 15
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 26.8 | 14.3 | 21.1 | 1.5 | 0.5 | 6.46 | 90% |
-| herald | 30.2 | 15.8 | 16.6 | 2.0 | 0.7 | 6.39 | 89% |
-| ephemeris | 27.4 | 15.4 | 17.3 | 2.0 | 0.6 | 6.46 | 90% |
-| broken-thread | 28.2 | 17.1 | 16.9 | 2.1 | 0.7 | 6.42 | 89% |
+| weaver | 12.7 | 17.3 | 24.8 | 2.5 | 0.6 | 5.71 | 69% |
+| herald | 14.8 | 17.3 | 24.6 | 2.4 | 0.5 | 5.74 | 71% |
+| ephemeris | 13.3 | 17.1 | 21.8 | 2.7 | 0.7 | 5.75 | 70% |
+| broken-thread | 13.7 | 17.9 | 22.6 | 2.7 | 0.7 | 5.77 | 71% |
 
 ### Level 20
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 37.1 | 20.0 | 29.0 | 1.1 | 0.9 | 6.84 | 91% |
-| herald | 42.5 | 22.5 | 23.6 | 1.7 | 1.2 | 6.78 | 91% |
-| ephemeris | 37.9 | 21.1 | 24.8 | 1.5 | 1.1 | 6.84 | 91% |
-| broken-thread | 38.9 | 23.9 | 24.1 | 1.8 | 1.3 | 6.80 | 91% |
+| weaver | 15.2 | 20.0 | 31.9 | 3.6 | 0.8 | 6.15 | 93% |
+| herald | 17.8 | 22.6 | 34.0 | 3.6 | 0.9 | 6.14 | 92% |
+| ephemeris | 16.0 | 21.1 | 29.2 | 3.9 | 0.9 | 6.12 | 93% |
+| broken-thread | 16.3 | 22.1 | 29.3 | 4.0 | 1.0 | 6.18 | 93% |
 
 ## Top features by Counterfactual credit
 
-Credit per round (damage dealt, rolls moved, damage prevented, healing, denial), averaged over the cells run.
+Credit per round (damage dealt, rolls moved, damage prevented, healing, denial), averaged over the cells run; a free Sustain's actions saved per round after it.
 
 ### weaver
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 3.0 · Portent 1.1 · Guiding Star 0.4 · Chart the Course 0.3 · Fortune's Thread 0.2 · Shell of Hours 0.1 |
-| 5 | Telekinetic Projectile 5.7 · Portent 3.2 · Death Foretold 1.6 · Chart the Course 1.4 · Daze 0.8 · Fortune's Thread 0.8 |
-| 10 | Telekinetic Projectile 10.1 · Death Foretold 7.2 · Fortune's Thread 4.1 · Portent 4.1 · Chart the Course 3.6 · Prophecy's Weight 3.1 |
-| 15 | Telekinetic Projectile 17.2 · Death Foretold 13.7 · Chart the Course 7.3 · Portent 5.3 · Fortune's Thread 5.1 · Prophecy's Weight 4.7 |
-| 20 | Telekinetic Projectile 23.2 · Death Foretold 19.0 · Fortune's Thread 8.6 · Chart the Course 8.4 · Prophecy's Weight 6.0 · Portent 3.9 |
+| 1 | Telekinetic Projectile 2.6 · Portent 1.6 · Guiding Star 0.5 · Chart the Course 0.2 · Fortune's Thread 0.2 · Daze 0.2 |
+| 5 | Portent 4.8 · Telekinetic Projectile 4.3 · Chart the Course 1.2 · Fortune's Thread 1.0 · Guiding Star 1.0 · Daze 0.9 |
+| 10 | Portent 6.5 · Telekinetic Projectile 6.5 · Chart the Course 4.7 · Fortune's Thread 4.0 · Death Foretold 3.3 · Prophecy's Weight 2.6 |
+| 15 | Chart the Course 10.5 · Portent 9.8 · Telekinetic Projectile 8.5 · Death Foretold 5.4 · Fortune's Thread 4.2 · Prophecy's Weight 3.3 |
+| 20 | Death Foretold 8.7 · Telekinetic Projectile 8.7 · Chart the Course 7.5 · Fortune's Thread 7.0 · Portent 6.0 · Guiding Star 5.8 |
 
 ### herald
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 2.3 · Portent 1.2 · Death Foretold 0.6 · Chart the Course 0.4 · Fortune's Thread 0.2 · Daze 0.1 |
-| 5 | Telekinetic Projectile 4.8 · Portent 3.3 · Death Foretold 1.6 · The Announcement 1.6 · Fortune's Thread 1.2 · Daze 0.8 |
-| 10 | Telekinetic Projectile 10.5 · Death Foretold 7.3 · Fortune's Thread 4.6 · Portent 4.1 · The Announcement 3.1 · Chart the Course 2.0 |
-| 15 | Telekinetic Projectile 17.3 · Death Foretold 14.9 · Portent 5.5 · Fortune's Thread 5.1 · Chart the Course 5.0 · The Announcement 4.3 |
-| 20 | Telekinetic Projectile 22.7 · Death Foretold 21.6 · Fortune's Thread 9.1 · Chart the Course 5.5 · The Announcement 5.4 · Portent 4.0 |
+| 1 | Telekinetic Projectile 2.4 · Portent 1.8 · Chart the Course 0.4 · Fortune's Thread 0.3 · Daze 0.2 · Death Foretold 0.2 |
+| 5 | Portent 5.0 · Telekinetic Projectile 2.8 · The Announcement 1.3 · Fortune's Thread 1.3 · Guiding Star 1.0 · Daze 0.8 |
+| 10 | Telekinetic Projectile 6.8 · Portent 6.3 · Fortune's Thread 4.2 · Guiding Star 3.6 · Death Foretold 3.1 · The Announcement 2.5 |
+| 15 | Portent 9.8 · Telekinetic Projectile 9.2 · Chart the Course 6.9 · Death Foretold 5.0 · Fortune's Thread 4.8 · Second Chance at Fate 4.1 |
+| 20 | Telekinetic Projectile 9.5 · Death Foretold 9.0 · Second Chance at Fate 7.0 · Fortune's Thread 6.8 · Guiding Star 6.3 · Twin Fates 6.1 |
 
 ### ephemeris
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 2.3 · Portent 1.2 · Death Foretold 0.6 · Chart the Course 0.4 · Fortune's Thread 0.2 · Daze 0.1 |
-| 5 | Telekinetic Projectile 5.7 · Portent 3.2 · Death Foretold 1.5 · Fortune's Thread 1.0 · Daze 0.8 · Chart the Course 0.8 |
-| 10 | Telekinetic Projectile 10.3 · Death Foretold 7.4 · Fortune's Thread 4.5 · Portent 4.1 · Prophecy's Weight 3.1 · Chart the Course 2.0 |
-| 15 | Telekinetic Projectile 16.7 · Death Foretold 15.0 · Portent 5.3 · Chart the Course 5.1 · Prophecy's Weight 4.6 · Fortune's Thread 4.3 |
-| 20 | Telekinetic Projectile 22.9 · Death Foretold 20.4 · Fortune's Thread 8.0 · Prophecy's Weight 6.1 · Chart the Course 5.6 · Portent 3.9 |
+| 1 | Telekinetic Projectile 2.4 · Portent 1.7 · Chart the Course 0.4 · Fortune's Thread 0.3 · Death Foretold 0.2 · Daze 0.2 |
+| 5 | Portent 4.8 · Telekinetic Projectile 4.3 · Fortune's Thread 1.0 · Guiding Star 1.0 · Daze 0.9 · Chart the Course 0.7 |
+| 10 | Telekinetic Projectile 6.7 · Portent 6.2 · Fortune's Thread 4.2 · Guiding Star 3.6 · Death Foretold 3.0 · Prophecy's Weight 2.4 |
+| 15 | Portent 9.5 · Telekinetic Projectile 9.0 · Chart the Course 6.9 · Death Foretold 5.2 · Fortune's Thread 3.7 · Twin Fates 3.2 |
+| 20 | Telekinetic Projectile 9.3 · Death Foretold 8.6 · Fortune's Thread 6.3 · Guiding Star 6.3 · Portent 6.0 · Prophecy's Weight 4.8 |
 
 ### broken-thread
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 2.8 · Portent 1.2 · Death Foretold 0.6 · Deja Vu 0.6 · Chart the Course 0.4 · Fortune's Thread 0.2 |
-| 5 | Telekinetic Projectile 6.1 · Portent 3.3 · Deja Vu 1.8 · Death Foretold 1.5 · Fortune's Thread 1.0 · Daze 0.8 |
-| 10 | Telekinetic Projectile 10.5 · Death Foretold 7.0 · Fortune's Thread 4.6 · Portent 4.1 · Prophecy's Weight 3.2 · Chart the Course 2.0 |
-| 15 | Telekinetic Projectile 17.1 · Death Foretold 15.3 · Portent 5.5 · Fortune's Thread 5.1 · Chart the Course 5.0 · Prophecy's Weight 4.3 |
-| 20 | Telekinetic Projectile 22.7 · Death Foretold 21.8 · Fortune's Thread 9.1 · Chart the Course 5.5 · Prophecy's Weight 5.4 · Portent 4.0 |
+| 1 | Telekinetic Projectile 3.0 · Portent 1.8 · Deja Vu 0.7 · Chart the Course 0.4 · Fortune's Thread 0.3 · Daze 0.2 |
+| 5 | Telekinetic Projectile 4.9 · Portent 4.8 · Deja Vu 1.5 · Fortune's Thread 1.0 · Guiding Star 1.0 · Daze 1.0 |
+| 10 | Telekinetic Projectile 6.9 · Portent 6.3 · Fortune's Thread 4.4 · Guiding Star 3.3 · Death Foretold 2.9 · Prophecy's Weight 2.6 |
+| 15 | Portent 9.7 · Telekinetic Projectile 9.2 · Chart the Course 6.7 · Death Foretold 5.4 · Fortune's Thread 4.3 · Twin Fates 3.7 |
+| 20 | Telekinetic Projectile 9.3 · Death Foretold 9.0 · Fortune's Thread 6.4 · Guiding Star 6.0 · Portent 6.0 · Twin Fates 5.9 |
 
 ## Unmodelled
 
@@ -260,6 +260,10 @@ elements), Inert (nothing to play in these fights), partly modelled, or Unmodell
 | --- | --- | --- | --- | --- | --- |
 | Catalogue coverage | 100% | 97% | 98% | 95% | 92% |
 
+_Reference party: two fighters and a champion who Treats Wounds between fights (`--party no-healer`). Roster: real creatures from Monster Core and the Bestiaries (`--roster bestiary`). Targeting: focus and protection by Priority (`--targeting priority`)._
+
+_Roster coverage: 52% of the abilities in these encounters' creatures are played (senses and utility spells left out); the most common left out: Swallow Whole (156), Draconic Momentum (124), Rend (112), spell: Charm (105), spell: Suggestion (95), Trample (86)._
+
 ## Mispricing
 
 Each feature's credited value against the points price `Docs/stargazer-guide-v3.md` gives it (`build/sim-mispricing.mjs`,
@@ -272,20 +276,20 @@ Come), information, exploration and the rewinds.
 
 | Feature | 1: price → implied (credit/round) | 5: price → implied (credit/round) | 10: price → implied (credit/round) | 15: price → implied (credit/round) | 20: price → implied (credit/round) |
 | --- | --- | --- | --- | --- | --- |
-| Fortune's Thread | 70 → 24 ▼ (0.16) | 120 → 49 ▼ (0.79) | 130 → 103 (4.10) | 200 → 118 (5.08) | 270 → 183 (8.63) |
-| Chart the Course | 70 → 38 (0.26) | 100 → 90 (1.44) | 100 → 91 (3.61) | 100 → 170 (7.32) | 100 → 179 (8.43) |
-| Night Vigil | 50 → 4 ▼ (0.03) | 50 → 3 ▼ (0.05) | 50 → 2 ▼ (0.06) | 100 → 3 ▼ (0.12) | 100 → 7 ▼ (0.33) |
-| Portent | 30 → 157 ▲ (1.05) | 30 → 199 ▲ (3.19) | 30 → 102 ▲ (4.07) | 30 → 124 ▲ (5.32) | 30 → 84 ▲ (3.94) |
-| Knotted Thread | 50 → 16 ▼ (0.11) | 50 → 11 ▼ (0.17) | 50 → 6 ▼ (0.24) | 50 → 9 ▼ (0.38) | 50 → 11 ▼ (0.51) |
-| Guiding Star | 30 → 60 (0.40) | 30 → 24 (0.38) | 30 → 8 ▼ (0.34) | 30 → 4 ▼ (0.17) | 30 → 83 ▲ (3.91) |
-| The Last Thing You See |  | 70 → 5 ▼ (0.07) | 70 → 11 ▼ (0.43) | 70 → 10 ▼ (0.43) | 70 → 13 ▼ (0.59) |
-| Death Foretold |  | 30 → 99 ▲ (1.60) | 30 → 180 ▲ (7.16) | 30 → 320 ▲ (13.73) | 30 → 403 ▲ (19.03) |
-| Shell of Hours |  |  | 30 → 31 (1.25) | 30 → 19 (0.83) | 30 → 8 ▼ (0.39) |
-| The Hour Is Not Come |  |  | 30 → 15 (0.61) | 30 → 16 (0.68) | 30 → 16 (0.74) |
-| Twin Fates |  |  |  | 70 → 37 (1.58) | 70 → 44 (2.09) |
+| Fortune's Thread | 70 → 18 ▼ (0.16) | 120 → 56 ▼ (1.03) | 130 → 97 (4.03) | 200 → 88 ▼ (4.15) | 270 → 154 (7.01) |
+| Chart the Course | 70 → 26 ▼ (0.23) | 100 → 67 (1.22) | 100 → 112 (4.65) | 100 → 223 ▲ (10.52) | 100 → 165 (7.49) |
+| Night Vigil | 50 → 5 ▼ (0.05) | 50 → 4 ▼ (0.07) | 50 → 3 ▼ (0.13) | 100 → 9 ▼ (0.43) | 100 → 23 ▼ (1.07) |
+| Portent | 30 → 180 ▲ (1.60) | 30 → 261 ▲ (4.76) | 30 → 158 ▲ (6.53) | 30 → 207 ▲ (9.76) | 30 → 133 ▲ (6.04) |
+| Knotted Thread | 50 → 9 ▼ (0.08) | 50 → 6 ▼ (0.11) | 50 → 7 ▼ (0.28) | 50 → 12 ▼ (0.57) | 50 → 23 ▼ (1.05) |
+| Guiding Star | 30 → 61 ▲ (0.55) | 30 → 56 (1.02) | 30 → 27 (1.13) | 30 → 24 (1.14) | 30 → 128 ▲ (5.83) |
+| The Last Thing You See |  | 70 → 1 ▼ (0.01) | 70 → 17 ▼ (0.72) | 70 → 23 ▼ (1.11) | 70 → 40 (1.84) |
+| Death Foretold |  | 30 → 29 (0.53) | 30 → 79 ▲ (3.28) | 30 → 114 ▲ (5.41) | 30 → 192 ▲ (8.74) |
+| Shell of Hours |  |  | 30 → 39 (1.63) | 30 → 39 (1.84) | 30 → 41 (1.85) |
+| The Hour Is Not Come |  |  | 30 → 9 ▼ (0.36) | 30 → 14 ▼ (0.67) | 30 → 36 (1.62) |
+| Twin Fates |  |  |  | 70 → 63 (2.96) | 70 → 88 (4.02) |
 | Alms of Fate |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
 | Borrowed Second |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| Iron Auspice |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
+| Iron Auspice |  |  |  | 30 → 14 ▼ (0.67) | 30 → 6 ▼ (0.26) |
 | Tapestry |  |  |  |  | 70 → 0 ▼ (0.00) |
 | Deep Dream |  |  |  |  | 30 → 0 ▼ (0.00) |
 | Two Roads |  |  |  |  | 30 → 0 ▼ (0.00) |
@@ -296,23 +300,23 @@ Unmeasured: Star Chart (10): its worth is the Auguries it pays for; Stargazer's 
 
 | Feature | 1: price → implied (credit/round) | 5: price → implied (credit/round) | 10: price → implied (credit/round) | 15: price → implied (credit/round) | 20: price → implied (credit/round) |
 | --- | --- | --- | --- | --- | --- |
-| Fortune's Thread | 70 → 23 ▼ (0.19) | 120 → 64 (1.20) | 130 → 103 (4.57) | 130 → 101 (5.06) | 200 → 158 (9.06) |
-| Chart the Course | 70 → 53 (0.45) | 70 → 22 ▼ (0.42) | 70 → 46 (2.01) | 70 → 100 (5.00) | 70 → 96 (5.47) |
-| Night Vigil | 50 → 3 ▼ (0.03) | 50 → 3 ▼ (0.06) | 50 → 1 ▼ (0.06) | 100 → 2 ▼ (0.11) | 100 → 5 ▼ (0.28) |
-| Portent | 30 → 140 ▲ (1.19) | 30 → 175 ▲ (3.30) | 30 → 93 ▲ (4.13) | 30 → 110 ▲ (5.49) | 30 → 71 ▲ (4.05) |
-| Herald's Omen | 50 → 10 ▼ (0.09) | 50 → 21 ▼ (0.39) | 50 → 31 (1.39) | 50 → 37 (1.83) | 50 → 61 (3.47) |
-| Death Foretold | 30 → 71 ▲ (0.60) | 30 → 85 ▲ (1.60) | 30 → 166 ▲ (7.32) | 30 → 298 ▲ (14.88) | 30 → 377 ▲ (21.56) |
-| The Last Thing You See |  | 70 → 4 ▼ (0.07) | 70 → 10 ▼ (0.43) | 70 → 9 ▼ (0.44) | 70 → 10 ▼ (0.55) |
-| The Announcement |  | 30 → 84 ▲ (1.59) | 30 → 71 ▲ (3.14) | 30 → 87 ▲ (4.35) | 30 → 94 ▲ (5.37) |
-| Guiding Star |  | 30 → 21 (0.40) | 30 → 14 ▼ (0.60) | 30 → 5 ▼ (0.27) | 30 → 68 ▲ (3.90) |
-| Hunted by the Sky |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| The Hour Is Not Come |  |  | 30 → 15 ▼ (0.66) | 30 → 19 (0.94) | 30 → 20 (1.12) |
-| Twin Fates |  |  |  | 70 → 42 (2.08) | 70 → 61 (3.49) |
-| Sentence Passed |  |  |  | 70 → 0 ▼ (0.00) | 70 → 0 ▼ (0.00) |
+| Fortune's Thread | 70 → 31 ▼ (0.28) | 120 → 62 (1.26) | 130 → 101 (4.20) | 130 → 100 (4.82) | 200 → 137 (6.78) |
+| Chart the Course | 70 → 44 (0.40) | 70 → 16 ▼ (0.32) | 70 → 27 ▼ (1.13) | 70 → 143 ▲ (6.87) | 70 → 94 (4.66) |
+| Night Vigil | 50 → 5 ▼ (0.04) | 50 → 4 ▼ (0.08) | 50 → 4 ▼ (0.15) | 100 → 8 ▼ (0.40) | 100 → 22 ▼ (1.08) |
+| Portent | 30 → 195 ▲ (1.80) | 30 → 245 ▲ (4.96) | 30 → 152 ▲ (6.29) | 30 → 204 ▲ (9.83) | 30 → 122 ▲ (6.04) |
+| Herald's Omen | 50 → 4 ▼ (0.03) | 50 → 13 ▼ (0.26) | 50 → 20 ▼ (0.83) | 50 → 21 ▼ (1.01) | 50 → 19 ▼ (0.96) |
+| Death Foretold | 30 → 23 (0.21) | 30 → 26 (0.54) | 30 → 75 ▲ (3.09) | 30 → 104 ▲ (5.02) | 30 → 181 ▲ (8.97) |
+| The Last Thing You See |  | 70 → 1 ▼ (0.02) | 70 → 13 ▼ (0.55) | 70 → 19 ▼ (0.93) | 70 → 36 (1.78) |
+| The Announcement |  | 30 → 64 ▲ (1.30) | 30 → 60 (2.48) | 30 → 64 ▲ (3.09) | 30 → 91 ▲ (4.49) |
+| Guiding Star |  | 30 → 49 (0.99) | 30 → 88 ▲ (3.65) | 30 → 27 (1.31) | 30 → 128 ▲ (6.33) |
+| Hunted by the Sky |  |  | 30 → 0 ▼ (0.00) | 30 → 1 ▼ (0.07) | 30 → 0 ▼ (0.01) |
+| The Hour Is Not Come |  |  | 30 → 10 ▼ (0.42) | 30 → 16 (0.77) | 30 → 35 (1.75) |
+| Twin Fates |  |  |  | 70 → 75 (3.62) | 70 → 123 (6.10) |
+| Sentence Passed |  |  |  | 70 → 0 ▼ (0.00) | 70 → 0 ▼ (0.01) |
 | Borrowed Second |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| Iron Auspice |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| Shell of Hours |  |  |  | 30 → 21 (1.07) | 30 → 11 ▼ (0.62) |
-| Foregone Conclusion |  |  |  |  | 70 → 0 ▼ (0.03) |
+| Iron Auspice |  |  |  | 30 → 10 ▼ (0.49) | 30 → 5 ▼ (0.23) |
+| Shell of Hours |  |  |  | 30 → 35 (1.69) | 30 → 35 (1.73) |
+| Foregone Conclusion |  |  |  |  | 70 → 3 ▼ (0.13) |
 | Alms of Fate |  |  |  |  | 30 → 0 ▼ (0.00) |
 | Deep Dream |  |  |  |  | 30 → 0 ▼ (0.00) |
 
@@ -322,20 +326,20 @@ Unmeasured: Star Chart (10): its worth is the Auguries it pays for; Stargazer's 
 
 | Feature | 1: price → implied (credit/round) | 5: price → implied (credit/round) | 10: price → implied (credit/round) | 15: price → implied (credit/round) | 20: price → implied (credit/round) |
 | --- | --- | --- | --- | --- | --- |
-| Fortune's Thread | 70 → 20 ▼ (0.20) | 120 → 57 ▼ (1.00) | 130 → 107 (4.52) | 130 → 95 (4.32) | 200 → 151 (7.96) |
-| Chart the Course | 70 → 44 (0.42) | 70 → 46 (0.81) | 70 → 47 (1.98) | 70 → 112 (5.10) | 70 → 106 (5.55) |
-| Night Vigil | 50 → 3 ▼ (0.03) | 50 → 3 ▼ (0.05) | 50 → 1 ▼ (0.06) | 100 → 2 ▼ (0.11) | 100 → 6 ▼ (0.33) |
-| Portent | 30 → 122 ▲ (1.18) | 30 → 183 ▲ (3.24) | 30 → 98 ▲ (4.12) | 30 → 117 ▲ (5.31) | 30 → 75 ▲ (3.93) |
-| Death Foretold | 30 → 61 ▲ (0.59) | 30 → 84 ▲ (1.50) | 30 → 176 ▲ (7.40) | 30 → 329 ▲ (14.98) | 30 → 388 ▲ (20.43) |
-| The Last Thing You See |  | 70 → 5 ▼ (0.08) | 70 → 10 ▼ (0.44) | 70 → 10 ▼ (0.45) | 70 → 11 ▼ (0.58) |
-| Guiding Star |  | 30 → 23 (0.40) | 30 → 15 ▼ (0.63) | 30 → 6 ▼ (0.28) | 30 → 70 ▲ (3.70) |
+| Fortune's Thread | 70 → 26 ▼ (0.27) | 120 → 51 ▼ (1.02) | 130 → 102 (4.16) | 130 → 78 (3.70) | 200 → 124 (6.29) |
+| Chart the Course | 70 → 39 (0.41) | 70 → 33 ▼ (0.67) | 70 → 28 ▼ (1.13) | 70 → 147 ▲ (6.93) | 70 → 93 (4.69) |
+| Night Vigil | 50 → 4 ▼ (0.04) | 50 → 3 ▼ (0.07) | 50 → 3 ▼ (0.14) | 100 → 9 ▼ (0.43) | 100 → 24 ▼ (1.20) |
+| Portent | 30 → 160 ▲ (1.71) | 30 → 237 ▲ (4.77) | 30 → 151 ▲ (6.19) | 30 → 203 ▲ (9.54) | 30 → 118 ▲ (5.99) |
+| Death Foretold | 30 → 21 (0.22) | 30 → 26 (0.51) | 30 → 74 ▲ (3.03) | 30 → 110 ▲ (5.19) | 30 → 171 ▲ (8.65) |
+| The Last Thing You See |  | 70 → 1 ▼ (0.02) | 70 → 13 ▼ (0.54) | 70 → 20 ▼ (0.92) | 70 → 34 ▼ (1.73) |
+| Guiding Star |  | 30 → 49 (0.98) | 30 → 88 ▲ (3.60) | 30 → 33 (1.55) | 30 → 124 ▲ (6.29) |
 | Perfect Ledger |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| The Hour Is Not Come |  |  | 30 → 16 (0.67) | 30 → 20 (0.89) | 30 → 18 (0.97) |
-| Twin Fates |  |  |  | 70 → 30 ▼ (1.39) | 70 → 37 (1.96) |
-| Written Down |  |  |  | 70 → 6 ▼ (0.28) | 70 → 7 ▼ (0.38) |
+| The Hour Is Not Come |  |  | 30 → 11 ▼ (0.44) | 30 → 16 (0.78) | 30 → 35 (1.75) |
+| Twin Fates |  |  |  | 70 → 68 (3.23) | 70 → 82 (4.16) |
+| Written Down |  |  |  | 70 → 12 ▼ (0.57) | 70 → 29 ▼ (1.49) |
 | Borrowed Second |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| Iron Auspice |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| Shell of Hours |  |  |  | 30 → 24 (1.08) | 30 → 10 ▼ (0.52) |
+| Iron Auspice |  |  |  | 30 → 12 ▼ (0.59) | 30 → 4 ▼ (0.20) |
+| Shell of Hours |  |  |  | 30 → 40 (1.91) | 30 → 41 (2.08) |
 | Alms of Fate |  |  |  |  | 30 → 0 ▼ (0.00) |
 | Deep Dream |  |  |  |  | 30 → 0 ▼ (0.00) |
 
@@ -345,19 +349,19 @@ Unmeasured: Star Chart (10): its worth is the Auguries it pays for; Stargazer's 
 
 | Feature | 1: price → implied (credit/round) | 5: price → implied (credit/round) | 10: price → implied (credit/round) | 15: price → implied (credit/round) | 20: price → implied (credit/round) |
 | --- | --- | --- | --- | --- | --- |
-| Fortune's Thread | 70 → 19 ▼ (0.19) | 120 → 53 ▼ (0.99) | 130 → 113 (4.65) | 130 → 100 (5.07) | 200 → 150 (9.14) |
-| Chart the Course | 70 → 44 (0.44) | 70 → 44 (0.83) | 70 → 49 (2.04) | 70 → 99 (5.01) | 70 → 91 (5.52) |
-| Night Vigil | 50 → 3 ▼ (0.03) | 50 → 3 ▼ (0.06) | 50 → 2 ▼ (0.06) | 100 → 2 ▼ (0.10) | 100 → 5 ▼ (0.30) |
-| Portent | 30 → 119 ▲ (1.19) | 30 → 176 ▲ (3.30) | 30 → 100 ▲ (4.12) | 30 → 108 ▲ (5.48) | 30 → 66 ▲ (4.02) |
-| Deja Vu | 50 → 55 (0.55) | 80 → 97 (1.81) | 80 → 47 (1.95) | 80 → 54 (2.77) | 80 → 57 (3.47) |
-| Death Foretold | 30 → 59 (0.59) | 30 → 82 ▲ (1.54) | 30 → 170 ▲ (7.01) | 30 → 301 ▲ (15.30) | 30 → 359 ▲ (21.82) |
-| The Last Thing You See |  | 70 → 4 ▼ (0.07) | 70 → 10 ▼ (0.42) | 70 → 8 ▼ (0.42) | 70 → 9 ▼ (0.56) |
-| Guiding Star |  | 30 → 21 (0.39) | 30 → 13 ▼ (0.52) | 30 → 6 ▼ (0.29) | 30 → 65 ▲ (3.95) |
-| Shell of Hours |  |  | 30 → 31 (1.27) | 30 → 22 (1.14) | 30 → 11 ▼ (0.66) |
-| The Hour Is Not Come |  |  | 30 → 15 ▼ (0.62) | 30 → 18 (0.93) | 30 → 19 (1.16) |
-| Twin Fates |  |  |  | 70 → 41 (2.11) | 70 → 59 (3.57) |
+| Fortune's Thread | 70 → 25 ▼ (0.28) | 120 → 52 ▼ (1.04) | 130 → 108 (4.38) | 130 → 84 (4.29) | 200 → 117 (6.38) |
+| Chart the Course | 70 → 34 ▼ (0.38) | 70 → 33 ▼ (0.66) | 70 → 30 ▼ (1.22) | 70 → 130 (6.65) | 70 → 83 (4.52) |
+| Night Vigil | 50 → 3 ▼ (0.04) | 50 → 4 ▼ (0.08) | 50 → 4 ▼ (0.15) | 100 → 8 ▼ (0.42) | 100 → 21 ▼ (1.12) |
+| Portent | 30 → 160 ▲ (1.78) | 30 → 239 ▲ (4.82) | 30 → 154 ▲ (6.25) | 30 → 188 ▲ (9.67) | 30 → 110 ▲ (5.97) |
+| Deja Vu | 50 → 59 (0.66) | 80 → 76 (1.52) | 80 → 43 (1.74) | 80 → 64 (3.28) | 80 → 67 (3.65) |
+| Death Foretold | 30 → 18 (0.20) | 30 → 25 (0.50) | 30 → 71 ▲ (2.88) | 30 → 104 ▲ (5.36) | 30 → 165 ▲ (8.99) |
+| The Last Thing You See |  | 70 → 1 ▼ (0.02) | 70 → 13 ▼ (0.52) | 70 → 19 ▼ (0.95) | 70 → 32 ▼ (1.74) |
+| Guiding Star |  | 30 → 51 (1.02) | 30 → 82 ▲ (3.31) | 30 → 26 (1.35) | 30 → 111 ▲ (6.02) |
+| Shell of Hours |  |  | 30 → 35 (1.41) | 30 → 36 (1.83) | 30 → 37 (2.03) |
+| The Hour Is Not Come |  |  | 30 → 10 ▼ (0.40) | 30 → 17 (0.86) | 30 → 34 (1.88) |
+| Twin Fates |  |  |  | 70 → 73 (3.74) | 70 → 109 (5.94) |
 | Borrowed Second |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
-| Iron Auspice |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
+| Iron Auspice |  |  |  | 30 → 12 ▼ (0.59) | 30 → 4 ▼ (0.23) |
 | Two Roads |  |  |  | 30 → 0 ▼ (0.00) | 30 → 0 ▼ (0.00) |
 | Alms of Fate |  |  |  |  | 30 → 0 ▼ (0.00) |
 | Deep Dream |  |  |  |  | 30 → 0 ▼ (0.00) |
@@ -368,155 +372,154 @@ Unmeasured: Star Chart (10): its worth is the Auguries it pays for; Stargazer's 
 
 | Path | Level | Feature | Price | Implied | |
 | --- | --- | --- | --- | --- | --- |
-| broken-thread | 1 | Portent | 30 | 119 | ▲ under-priced |
-| broken-thread | 1 | Fortune's Thread | 70 | 19 | ▼ over-priced |
+| broken-thread | 1 | Portent | 30 | 160 | ▲ under-priced |
+| broken-thread | 1 | Chart the Course | 70 | 34 | ▼ over-priced |
+| broken-thread | 1 | Fortune's Thread | 70 | 25 | ▼ over-priced |
 | broken-thread | 1 | Night Vigil | 50 | 3 | ▼ over-priced |
-| broken-thread | 5 | Portent | 30 | 176 | ▲ under-priced |
-| broken-thread | 5 | Death Foretold | 30 | 82 | ▲ under-priced |
-| broken-thread | 5 | Fortune's Thread | 120 | 53 | ▼ over-priced |
-| broken-thread | 5 | Night Vigil | 50 | 3 | ▼ over-priced |
-| broken-thread | 5 | The Last Thing You See | 70 | 4 | ▼ over-priced |
-| broken-thread | 10 | Death Foretold | 30 | 170 | ▲ under-priced |
-| broken-thread | 10 | Portent | 30 | 100 | ▲ under-priced |
-| broken-thread | 10 | The Hour Is Not Come | 30 | 15 | ▼ over-priced |
-| broken-thread | 10 | Guiding Star | 30 | 13 | ▼ over-priced |
-| broken-thread | 10 | The Last Thing You See | 70 | 10 | ▼ over-priced |
-| broken-thread | 10 | Night Vigil | 50 | 2 | ▼ over-priced |
-| broken-thread | 15 | Death Foretold | 30 | 301 | ▲ under-priced |
-| broken-thread | 15 | Portent | 30 | 108 | ▲ under-priced |
-| broken-thread | 15 | Guiding Star | 30 | 6 | ▼ over-priced |
-| broken-thread | 15 | The Last Thing You See | 70 | 8 | ▼ over-priced |
-| broken-thread | 15 | Night Vigil | 100 | 2 | ▼ over-priced |
+| broken-thread | 5 | Portent | 30 | 239 | ▲ under-priced |
+| broken-thread | 5 | Chart the Course | 70 | 33 | ▼ over-priced |
+| broken-thread | 5 | Fortune's Thread | 120 | 52 | ▼ over-priced |
+| broken-thread | 5 | Night Vigil | 50 | 4 | ▼ over-priced |
+| broken-thread | 5 | The Last Thing You See | 70 | 1 | ▼ over-priced |
+| broken-thread | 10 | Portent | 30 | 154 | ▲ under-priced |
+| broken-thread | 10 | Guiding Star | 30 | 82 | ▲ under-priced |
+| broken-thread | 10 | Death Foretold | 30 | 71 | ▲ under-priced |
+| broken-thread | 10 | Chart the Course | 70 | 30 | ▼ over-priced |
+| broken-thread | 10 | The Hour Is Not Come | 30 | 10 | ▼ over-priced |
+| broken-thread | 10 | The Last Thing You See | 70 | 13 | ▼ over-priced |
+| broken-thread | 10 | Night Vigil | 50 | 4 | ▼ over-priced |
+| broken-thread | 15 | Portent | 30 | 188 | ▲ under-priced |
+| broken-thread | 15 | Death Foretold | 30 | 104 | ▲ under-priced |
+| broken-thread | 15 | Iron Auspice | 30 | 12 | ▼ over-priced |
+| broken-thread | 15 | The Last Thing You See | 70 | 19 | ▼ over-priced |
+| broken-thread | 15 | Night Vigil | 100 | 8 | ▼ over-priced |
 | broken-thread | 15 | Borrowed Second | 30 | 0 | ▼ over-priced |
-| broken-thread | 15 | Iron Auspice | 30 | 0 | ▼ over-priced |
 | broken-thread | 15 | Two Roads | 30 | 0 | ▼ over-priced |
-| broken-thread | 20 | Death Foretold | 30 | 359 | ▲ under-priced |
-| broken-thread | 20 | Portent | 30 | 66 | ▲ under-priced |
-| broken-thread | 20 | Guiding Star | 30 | 65 | ▲ under-priced |
-| broken-thread | 20 | Shell of Hours | 30 | 11 | ▼ over-priced |
-| broken-thread | 20 | The Last Thing You See | 70 | 9 | ▼ over-priced |
-| broken-thread | 20 | Night Vigil | 100 | 5 | ▼ over-priced |
+| broken-thread | 20 | Death Foretold | 30 | 165 | ▲ under-priced |
+| broken-thread | 20 | Guiding Star | 30 | 111 | ▲ under-priced |
+| broken-thread | 20 | Portent | 30 | 110 | ▲ under-priced |
+| broken-thread | 20 | The Last Thing You See | 70 | 32 | ▼ over-priced |
+| broken-thread | 20 | Night Vigil | 100 | 21 | ▼ over-priced |
+| broken-thread | 20 | Iron Auspice | 30 | 4 | ▼ over-priced |
 | broken-thread | 20 | Alms of Fate | 30 | 0 | ▼ over-priced |
 | broken-thread | 20 | Borrowed Second | 30 | 0 | ▼ over-priced |
 | broken-thread | 20 | Deep Dream | 30 | 0 | ▼ over-priced |
-| broken-thread | 20 | Iron Auspice | 30 | 0 | ▼ over-priced |
 | broken-thread | 20 | Two Roads | 30 | 0 | ▼ over-priced |
-| ephemeris | 1 | Portent | 30 | 122 | ▲ under-priced |
-| ephemeris | 1 | Death Foretold | 30 | 61 | ▲ under-priced |
-| ephemeris | 1 | Fortune's Thread | 70 | 20 | ▼ over-priced |
-| ephemeris | 1 | Night Vigil | 50 | 3 | ▼ over-priced |
-| ephemeris | 5 | Portent | 30 | 183 | ▲ under-priced |
-| ephemeris | 5 | Death Foretold | 30 | 84 | ▲ under-priced |
-| ephemeris | 5 | Fortune's Thread | 120 | 57 | ▼ over-priced |
-| ephemeris | 5 | The Last Thing You See | 70 | 5 | ▼ over-priced |
+| ephemeris | 1 | Portent | 30 | 160 | ▲ under-priced |
+| ephemeris | 1 | Fortune's Thread | 70 | 26 | ▼ over-priced |
+| ephemeris | 1 | Night Vigil | 50 | 4 | ▼ over-priced |
+| ephemeris | 5 | Portent | 30 | 237 | ▲ under-priced |
+| ephemeris | 5 | Chart the Course | 70 | 33 | ▼ over-priced |
+| ephemeris | 5 | Fortune's Thread | 120 | 51 | ▼ over-priced |
 | ephemeris | 5 | Night Vigil | 50 | 3 | ▼ over-priced |
-| ephemeris | 10 | Death Foretold | 30 | 176 | ▲ under-priced |
-| ephemeris | 10 | Portent | 30 | 98 | ▲ under-priced |
-| ephemeris | 10 | Guiding Star | 30 | 15 | ▼ over-priced |
-| ephemeris | 10 | The Last Thing You See | 70 | 10 | ▼ over-priced |
-| ephemeris | 10 | Night Vigil | 50 | 1 | ▼ over-priced |
+| ephemeris | 5 | The Last Thing You See | 70 | 1 | ▼ over-priced |
+| ephemeris | 10 | Portent | 30 | 151 | ▲ under-priced |
+| ephemeris | 10 | Guiding Star | 30 | 88 | ▲ under-priced |
+| ephemeris | 10 | Death Foretold | 30 | 74 | ▲ under-priced |
+| ephemeris | 10 | Chart the Course | 70 | 28 | ▼ over-priced |
+| ephemeris | 10 | The Hour Is Not Come | 30 | 11 | ▼ over-priced |
+| ephemeris | 10 | The Last Thing You See | 70 | 13 | ▼ over-priced |
+| ephemeris | 10 | Night Vigil | 50 | 3 | ▼ over-priced |
 | ephemeris | 10 | Perfect Ledger | 30 | 0 | ▼ over-priced |
-| ephemeris | 15 | Death Foretold | 30 | 329 | ▲ under-priced |
-| ephemeris | 15 | Portent | 30 | 117 | ▲ under-priced |
-| ephemeris | 15 | Twin Fates | 70 | 30 | ▼ over-priced |
-| ephemeris | 15 | Guiding Star | 30 | 6 | ▼ over-priced |
-| ephemeris | 15 | The Last Thing You See | 70 | 10 | ▼ over-priced |
-| ephemeris | 15 | Written Down | 70 | 6 | ▼ over-priced |
-| ephemeris | 15 | Night Vigil | 100 | 2 | ▼ over-priced |
+| ephemeris | 15 | Portent | 30 | 203 | ▲ under-priced |
+| ephemeris | 15 | Death Foretold | 30 | 110 | ▲ under-priced |
+| ephemeris | 15 | Chart the Course | 70 | 147 | ▲ under-priced |
+| ephemeris | 15 | Iron Auspice | 30 | 12 | ▼ over-priced |
+| ephemeris | 15 | The Last Thing You See | 70 | 20 | ▼ over-priced |
+| ephemeris | 15 | Written Down | 70 | 12 | ▼ over-priced |
+| ephemeris | 15 | Night Vigil | 100 | 9 | ▼ over-priced |
 | ephemeris | 15 | Borrowed Second | 30 | 0 | ▼ over-priced |
-| ephemeris | 15 | Iron Auspice | 30 | 0 | ▼ over-priced |
 | ephemeris | 15 | Perfect Ledger | 30 | 0 | ▼ over-priced |
-| ephemeris | 20 | Death Foretold | 30 | 388 | ▲ under-priced |
-| ephemeris | 20 | Portent | 30 | 75 | ▲ under-priced |
-| ephemeris | 20 | Guiding Star | 30 | 70 | ▲ under-priced |
-| ephemeris | 20 | Shell of Hours | 30 | 10 | ▼ over-priced |
-| ephemeris | 20 | The Last Thing You See | 70 | 11 | ▼ over-priced |
-| ephemeris | 20 | Written Down | 70 | 7 | ▼ over-priced |
-| ephemeris | 20 | Night Vigil | 100 | 6 | ▼ over-priced |
+| ephemeris | 20 | Death Foretold | 30 | 171 | ▲ under-priced |
+| ephemeris | 20 | Guiding Star | 30 | 124 | ▲ under-priced |
+| ephemeris | 20 | Portent | 30 | 118 | ▲ under-priced |
+| ephemeris | 20 | The Last Thing You See | 70 | 34 | ▼ over-priced |
+| ephemeris | 20 | Written Down | 70 | 29 | ▼ over-priced |
+| ephemeris | 20 | Night Vigil | 100 | 24 | ▼ over-priced |
+| ephemeris | 20 | Iron Auspice | 30 | 4 | ▼ over-priced |
 | ephemeris | 20 | Alms of Fate | 30 | 0 | ▼ over-priced |
 | ephemeris | 20 | Borrowed Second | 30 | 0 | ▼ over-priced |
 | ephemeris | 20 | Deep Dream | 30 | 0 | ▼ over-priced |
-| ephemeris | 20 | Iron Auspice | 30 | 0 | ▼ over-priced |
 | ephemeris | 20 | Perfect Ledger | 30 | 0 | ▼ over-priced |
-| herald | 1 | Portent | 30 | 140 | ▲ under-priced |
-| herald | 1 | Death Foretold | 30 | 71 | ▲ under-priced |
-| herald | 1 | Fortune's Thread | 70 | 23 | ▼ over-priced |
-| herald | 1 | Herald's Omen | 50 | 10 | ▼ over-priced |
-| herald | 1 | Night Vigil | 50 | 3 | ▼ over-priced |
-| herald | 5 | Portent | 30 | 175 | ▲ under-priced |
-| herald | 5 | Death Foretold | 30 | 85 | ▲ under-priced |
-| herald | 5 | The Announcement | 30 | 84 | ▲ under-priced |
-| herald | 5 | Herald's Omen | 50 | 21 | ▼ over-priced |
-| herald | 5 | Chart the Course | 70 | 22 | ▼ over-priced |
-| herald | 5 | Night Vigil | 50 | 3 | ▼ over-priced |
-| herald | 5 | The Last Thing You See | 70 | 4 | ▼ over-priced |
-| herald | 10 | Death Foretold | 30 | 166 | ▲ under-priced |
-| herald | 10 | Portent | 30 | 93 | ▲ under-priced |
-| herald | 10 | The Announcement | 30 | 71 | ▲ under-priced |
-| herald | 10 | The Hour Is Not Come | 30 | 15 | ▼ over-priced |
-| herald | 10 | Guiding Star | 30 | 14 | ▼ over-priced |
-| herald | 10 | The Last Thing You See | 70 | 10 | ▼ over-priced |
-| herald | 10 | Night Vigil | 50 | 1 | ▼ over-priced |
+| herald | 1 | Portent | 30 | 195 | ▲ under-priced |
+| herald | 1 | Fortune's Thread | 70 | 31 | ▼ over-priced |
+| herald | 1 | Night Vigil | 50 | 5 | ▼ over-priced |
+| herald | 1 | Herald's Omen | 50 | 4 | ▼ over-priced |
+| herald | 5 | Portent | 30 | 245 | ▲ under-priced |
+| herald | 5 | The Announcement | 30 | 64 | ▲ under-priced |
+| herald | 5 | Herald's Omen | 50 | 13 | ▼ over-priced |
+| herald | 5 | Chart the Course | 70 | 16 | ▼ over-priced |
+| herald | 5 | Night Vigil | 50 | 4 | ▼ over-priced |
+| herald | 5 | The Last Thing You See | 70 | 1 | ▼ over-priced |
+| herald | 10 | Portent | 30 | 152 | ▲ under-priced |
+| herald | 10 | Guiding Star | 30 | 88 | ▲ under-priced |
+| herald | 10 | Death Foretold | 30 | 75 | ▲ under-priced |
+| herald | 10 | Herald's Omen | 50 | 20 | ▼ over-priced |
+| herald | 10 | Chart the Course | 70 | 27 | ▼ over-priced |
+| herald | 10 | The Hour Is Not Come | 30 | 10 | ▼ over-priced |
+| herald | 10 | The Last Thing You See | 70 | 13 | ▼ over-priced |
+| herald | 10 | Night Vigil | 50 | 4 | ▼ over-priced |
 | herald | 10 | Hunted by the Sky | 30 | 0 | ▼ over-priced |
-| herald | 15 | Death Foretold | 30 | 298 | ▲ under-priced |
-| herald | 15 | Portent | 30 | 110 | ▲ under-priced |
-| herald | 15 | The Announcement | 30 | 87 | ▲ under-priced |
-| herald | 15 | Guiding Star | 30 | 5 | ▼ over-priced |
-| herald | 15 | The Last Thing You See | 70 | 9 | ▼ over-priced |
-| herald | 15 | Night Vigil | 100 | 2 | ▼ over-priced |
-| herald | 15 | Hunted by the Sky | 30 | 0 | ▼ over-priced |
+| herald | 15 | Portent | 30 | 204 | ▲ under-priced |
+| herald | 15 | Death Foretold | 30 | 104 | ▲ under-priced |
+| herald | 15 | The Announcement | 30 | 64 | ▲ under-priced |
+| herald | 15 | Chart the Course | 70 | 143 | ▲ under-priced |
+| herald | 15 | Herald's Omen | 50 | 21 | ▼ over-priced |
+| herald | 15 | Iron Auspice | 30 | 10 | ▼ over-priced |
+| herald | 15 | The Last Thing You See | 70 | 19 | ▼ over-priced |
+| herald | 15 | Night Vigil | 100 | 8 | ▼ over-priced |
+| herald | 15 | Hunted by the Sky | 30 | 1 | ▼ over-priced |
 | herald | 15 | Sentence Passed | 70 | 0 | ▼ over-priced |
 | herald | 15 | Borrowed Second | 30 | 0 | ▼ over-priced |
-| herald | 15 | Iron Auspice | 30 | 0 | ▼ over-priced |
-| herald | 20 | Death Foretold | 30 | 377 | ▲ under-priced |
-| herald | 20 | The Announcement | 30 | 94 | ▲ under-priced |
-| herald | 20 | Portent | 30 | 71 | ▲ under-priced |
-| herald | 20 | Guiding Star | 30 | 68 | ▲ under-priced |
-| herald | 20 | Shell of Hours | 30 | 11 | ▼ over-priced |
-| herald | 20 | The Last Thing You See | 70 | 10 | ▼ over-priced |
-| herald | 20 | Night Vigil | 100 | 5 | ▼ over-priced |
-| herald | 20 | Foregone Conclusion | 70 | 0 | ▼ over-priced |
+| herald | 20 | Death Foretold | 30 | 181 | ▲ under-priced |
+| herald | 20 | Guiding Star | 30 | 128 | ▲ under-priced |
+| herald | 20 | Portent | 30 | 122 | ▲ under-priced |
+| herald | 20 | The Announcement | 30 | 91 | ▲ under-priced |
+| herald | 20 | Herald's Omen | 50 | 19 | ▼ over-priced |
+| herald | 20 | Night Vigil | 100 | 22 | ▼ over-priced |
+| herald | 20 | Iron Auspice | 30 | 5 | ▼ over-priced |
+| herald | 20 | Foregone Conclusion | 70 | 3 | ▼ over-priced |
+| herald | 20 | Hunted by the Sky | 30 | 0 | ▼ over-priced |
 | herald | 20 | Sentence Passed | 70 | 0 | ▼ over-priced |
 | herald | 20 | Alms of Fate | 30 | 0 | ▼ over-priced |
 | herald | 20 | Borrowed Second | 30 | 0 | ▼ over-priced |
 | herald | 20 | Deep Dream | 30 | 0 | ▼ over-priced |
-| herald | 20 | Hunted by the Sky | 30 | 0 | ▼ over-priced |
-| herald | 20 | Iron Auspice | 30 | 0 | ▼ over-priced |
-| weaver | 1 | Portent | 30 | 157 | ▲ under-priced |
-| weaver | 1 | Fortune's Thread | 70 | 24 | ▼ over-priced |
-| weaver | 1 | Knotted Thread | 50 | 16 | ▼ over-priced |
-| weaver | 1 | Night Vigil | 50 | 4 | ▼ over-priced |
-| weaver | 5 | Portent | 30 | 199 | ▲ under-priced |
-| weaver | 5 | Death Foretold | 30 | 99 | ▲ under-priced |
-| weaver | 5 | Fortune's Thread | 120 | 49 | ▼ over-priced |
-| weaver | 5 | Knotted Thread | 50 | 11 | ▼ over-priced |
-| weaver | 5 | Night Vigil | 50 | 3 | ▼ over-priced |
-| weaver | 5 | The Last Thing You See | 70 | 5 | ▼ over-priced |
-| weaver | 10 | Death Foretold | 30 | 180 | ▲ under-priced |
-| weaver | 10 | Portent | 30 | 102 | ▲ under-priced |
-| weaver | 10 | Guiding Star | 30 | 8 | ▼ over-priced |
-| weaver | 10 | The Last Thing You See | 70 | 11 | ▼ over-priced |
-| weaver | 10 | Knotted Thread | 50 | 6 | ▼ over-priced |
-| weaver | 10 | Night Vigil | 50 | 2 | ▼ over-priced |
-| weaver | 15 | Death Foretold | 30 | 320 | ▲ under-priced |
-| weaver | 15 | Portent | 30 | 124 | ▲ under-priced |
-| weaver | 15 | Knotted Thread | 50 | 9 | ▼ over-priced |
-| weaver | 15 | The Last Thing You See | 70 | 10 | ▼ over-priced |
-| weaver | 15 | Guiding Star | 30 | 4 | ▼ over-priced |
-| weaver | 15 | Night Vigil | 100 | 3 | ▼ over-priced |
+| weaver | 1 | Portent | 30 | 180 | ▲ under-priced |
+| weaver | 1 | Guiding Star | 30 | 61 | ▲ under-priced |
+| weaver | 1 | Chart the Course | 70 | 26 | ▼ over-priced |
+| weaver | 1 | Fortune's Thread | 70 | 18 | ▼ over-priced |
+| weaver | 1 | Knotted Thread | 50 | 9 | ▼ over-priced |
+| weaver | 1 | Night Vigil | 50 | 5 | ▼ over-priced |
+| weaver | 5 | Portent | 30 | 261 | ▲ under-priced |
+| weaver | 5 | Fortune's Thread | 120 | 56 | ▼ over-priced |
+| weaver | 5 | Knotted Thread | 50 | 6 | ▼ over-priced |
+| weaver | 5 | Night Vigil | 50 | 4 | ▼ over-priced |
+| weaver | 5 | The Last Thing You See | 70 | 1 | ▼ over-priced |
+| weaver | 10 | Portent | 30 | 158 | ▲ under-priced |
+| weaver | 10 | Death Foretold | 30 | 79 | ▲ under-priced |
+| weaver | 10 | The Hour Is Not Come | 30 | 9 | ▼ over-priced |
+| weaver | 10 | The Last Thing You See | 70 | 17 | ▼ over-priced |
+| weaver | 10 | Knotted Thread | 50 | 7 | ▼ over-priced |
+| weaver | 10 | Night Vigil | 50 | 3 | ▼ over-priced |
+| weaver | 15 | Portent | 30 | 207 | ▲ under-priced |
+| weaver | 15 | Death Foretold | 30 | 114 | ▲ under-priced |
+| weaver | 15 | Chart the Course | 100 | 223 | ▲ under-priced |
+| weaver | 15 | The Hour Is Not Come | 30 | 14 | ▼ over-priced |
+| weaver | 15 | Iron Auspice | 30 | 14 | ▼ over-priced |
+| weaver | 15 | Fortune's Thread | 200 | 88 | ▼ over-priced |
+| weaver | 15 | The Last Thing You See | 70 | 23 | ▼ over-priced |
+| weaver | 15 | Knotted Thread | 50 | 12 | ▼ over-priced |
+| weaver | 15 | Night Vigil | 100 | 9 | ▼ over-priced |
 | weaver | 15 | Alms of Fate | 30 | 0 | ▼ over-priced |
 | weaver | 15 | Borrowed Second | 30 | 0 | ▼ over-priced |
-| weaver | 15 | Iron Auspice | 30 | 0 | ▼ over-priced |
-| weaver | 20 | Death Foretold | 30 | 403 | ▲ under-priced |
-| weaver | 20 | Portent | 30 | 84 | ▲ under-priced |
-| weaver | 20 | Guiding Star | 30 | 83 | ▲ under-priced |
-| weaver | 20 | Shell of Hours | 30 | 8 | ▼ over-priced |
-| weaver | 20 | Knotted Thread | 50 | 11 | ▼ over-priced |
-| weaver | 20 | The Last Thing You See | 70 | 13 | ▼ over-priced |
-| weaver | 20 | Night Vigil | 100 | 7 | ▼ over-priced |
+| weaver | 20 | Death Foretold | 30 | 192 | ▲ under-priced |
+| weaver | 20 | Portent | 30 | 133 | ▲ under-priced |
+| weaver | 20 | Guiding Star | 30 | 128 | ▲ under-priced |
+| weaver | 20 | Knotted Thread | 50 | 23 | ▼ over-priced |
+| weaver | 20 | Night Vigil | 100 | 23 | ▼ over-priced |
+| weaver | 20 | Iron Auspice | 30 | 6 | ▼ over-priced |
 | weaver | 20 | Tapestry | 70 | 0 | ▼ over-priced |
 | weaver | 20 | Alms of Fate | 30 | 0 | ▼ over-priced |
 | weaver | 20 | Borrowed Second | 30 | 0 | ▼ over-priced |
 | weaver | 20 | Deep Dream | 30 | 0 | ▼ over-priced |
-| weaver | 20 | Iron Auspice | 30 | 0 | ▼ over-priced |
 | weaver | 20 | Two Roads | 30 | 0 | ▼ over-priced |
