@@ -2,9 +2,9 @@
 
 2000 trials per cell. Each Subclass sits in the fourth seat beside the Reference party
 (named at the end of this report); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three
-fights with 10-minute rests, a Severe cell one fight with the day's budget.
+fights with a rest between them, a Severe cell one fight with the day's budget.
 
-Band: `sim/data/band.json` (2000 trials, generated 2026-12-15). ▲ above the Band's max, ▼ below its min, unmarked inside.
+Band: `sim/data/band.json` (1000 trials, generated 2026-12-18). ▲ above the Band's max, ▼ below its min, unmarked inside.
 
 ## Band position
 
@@ -12,106 +12,106 @@ Band: `sim/data/band.json` (2000 trials, generated 2026-12-15). ▲ above the Ba
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 3.3 | 6.7 | 0.6 | 1.5 | 1.0 | 0.7 |
-| senbonzakura | 4.1 | 6.6 | 0.8 | 1.2 | 1.0 | 2.3 |
-| hyorinmaru | 3.4 | 6.3 | 0.6 | 1.6 | 0.9 | 1.1 |
-| ryujin-jakka | 1.4 | 5.4 | -0.4 | 1.4 | -0.4 | 1.0 |
-| kyoka-suigetsu | 2.2 | 6.9 | 0.5 | 1.8 | 0.5 | 0.9 |
-| pantera | 3.4 | 0.5 | 2.3 | 1.7 | 2.0 | 2.2 |
-| murcielago | 0.5 | -2.2 | 0.0 | -0.0 | 0.1 | 0.2 |
-| arrogante | 2.5 | 3.5 | 1.6 | 2.1 | 2.3 | 1.8 |
-| los-lobos | -2.9 | -7.0 | 4.1 | 5.0 ▲ | 4.5 ▲ | 6.8 ▲ |
-| tiburon | 3.3 | 0.6 | 1.0 | 2.0 | 1.6 | 2.2 |
-| antithesis | -1.7 | -6.1 | 0.1 | -0.3 | -0.8 | 0.3 |
-| the-heat | -6.3 | -11.2 | 1.3 | 0.6 | 0.6 | 1.1 |
-| the-balance | 0.2 | -0.5 | -0.9 | -0.6 | -1.8 | -1.1 |
-| the-thunderbolt | 0.8 | -0.7 | -0.6 | -0.1 | -1.0 | -1.1 |
-| the-miracle | 2.2 | 2.6 | -0.4 | 0.7 | -0.6 | -0.2 |
-| *Band* | *-9.5 – 11.4* | *-14.7 – 11.1* | *-6.1 – 4.7* | *-6.1 – 2.2* | *-9.4 – 3.1* | *-7.5 – 2.4* |
+| zangetsu | 9.0 | 8.7 | 3.0 | 2.8 | 2.5 | 3.7 |
+| senbonzakura | 10.1 | 10.0 | 3.5 | 3.4 | 3.5 | 4.7 |
+| hyorinmaru | 9.2 | 9.3 | 2.7 | 3.3 | 2.3 | 3.4 |
+| ryujin-jakka | 9.5 | 8.9 | 2.1 | 3.5 | 2.4 | 3.3 |
+| kyoka-suigetsu | 7.5 | 9.3 | 3.3 | 2.8 | 2.6 | 3.2 |
+| pantera | 7.1 | 4.9 | 4.2 | 4.0 | 3.8 | 4.9 |
+| murcielago | 5.8 | 3.7 | 2.1 | 1.6 | 0.7 | 2.0 |
+| arrogante | 10.0 | 5.7 | 4.5 | 4.4 | 4.0 | 3.9 |
+| los-lobos | 6.0 | -0.5 | 7.9 ▲ | 8.4 ▲ | 7.7 ▲ | 10.7 ▲ |
+| tiburon | 8.0 | 3.6 | 4.4 | 4.2 | 3.3 | 4.4 |
+| antithesis | 5.7 | 4.1 | 5.1 ▲ | 3.9 | 5.2 ▲ | 5.1 |
+| the-heat | 1.9 | -3.7 | 4.6 | 3.3 | 4.2 | 4.2 |
+| the-balance | 7.4 | 3.0 | 1.3 | 0.2 | 0.5 | -0.0 |
+| the-thunderbolt | 4.9 | 0.9 | 0.6 | -0.1 | 0.5 | 1.0 |
+| the-miracle | 7.0 | 4.4 | 1.5 | 1.6 | 0.6 | 0.4 |
+| *Band* | *-3.2 – 14.1* | *-10.3 – 14.4* | *-4.8 – 4.8* | *-5.6 – 4.9* | *-4.3 – 4.4* | *-5.3 – 5.3* |
 
 ### Level 5
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 9.1 | 10.3 | 5.5 | 4.4 | 3.2 | 3.5 |
-| senbonzakura | 8.9 | 7.2 | 3.1 | 4.6 | 3.5 | 4.2 |
-| hyorinmaru | 7.0 | 6.8 | 4.2 | 3.9 | 2.3 | 3.2 |
-| ryujin-jakka | 5.3 | 8.5 | 4.8 | 5.9 | 4.1 | 5.3 |
-| kyoka-suigetsu | 7.3 | 7.6 | 4.6 | 4.4 | 2.4 | 3.0 |
-| pantera | 3.3 | 1.4 | 2.9 | 4.1 | 5.1 ▲ | 4.1 |
-| murcielago | 3.1 | -1.3 | 2.0 | 3.2 | 2.5 | 3.0 |
-| arrogante | 5.6 | 7.2 | 5.6 | 8.4 | 7.1 ▲ | 8.2 ▲ |
-| los-lobos | -6.9 | -8.3 | 4.2 | 9.4 | 9.0 ▲ | 9.8 ▲ |
-| tiburon | 2.8 | 2.4 | 3.8 | 5.1 | 5.3 ▲ | 4.8 |
-| antithesis | 4.2 | 0.6 | 4.2 | 4.4 | 3.6 | 3.6 |
-| the-heat | -8.0 | -9.4 | 2.2 | 4.0 | 3.1 | 4.7 |
-| the-balance | 4.9 | 4.0 | -0.2 | 1.8 | 2.2 | 0.3 |
-| the-thunderbolt | 1.0 | -0.4 | 2.4 | 1.4 | 3.7 | 1.8 |
-| the-miracle | 8.2 | 8.6 | 3.9 | 5.8 | 3.0 | 1.5 |
-| *Band* | *-10.3 – 13.2* | *-12.8 – 12.0* | *-5.7 – 7.7* | *-9.7 – 10.1* | *-4.7 – 4.2* | *-7.2 – 6.2* |
+| zangetsu | 9.4 | 8.3 | 4.2 | 4.5 | 0.1 | 1.2 |
+| senbonzakura | 6.1 | 4.4 | 2.6 | 4.2 | 0.0 | 0.7 |
+| hyorinmaru | 5.6 | 5.4 | 2.4 | 3.9 | -0.8 | 0.1 |
+| ryujin-jakka | 5.9 | 5.1 | 4.4 | 5.3 | 1.4 | 3.7 |
+| kyoka-suigetsu | 6.0 | 5.3 | 2.3 | 2.5 | -0.7 | 0.1 |
+| pantera | 8.5 | 8.8 | 3.4 | 5.8 | 2.3 | 3.8 |
+| murcielago | 4.9 | 2.7 | 3.2 | 5.4 | 0.7 | 1.3 |
+| arrogante | 11.9 | 12.1 | 6.6 | 10.3 | 5.3 ▲ | 6.6 ▲ |
+| los-lobos | -1.7 | -2.2 | 6.5 | 12.1 ▲ | 7.7 ▲ | 9.9 ▲ |
+| tiburon | 10.0 | 6.1 | 4.6 | 8.1 | 2.9 | 3.8 |
+| antithesis | 10.2 | 7.8 | 6.8 | 12.9 ▲ | 5.0 ▲ | 6.8 ▲ |
+| the-heat | -3.5 | -2.9 | 5.2 | 8.3 | 3.7 ▲ | 5.7 ▲ |
+| the-balance | 17.2 ▲ | 15.5 | 2.7 | 4.8 | 0.3 | 0.7 |
+| the-thunderbolt | 6.4 | 6.9 | 3.0 | 5.2 | 0.7 | 2.1 |
+| the-miracle | 14.7 | 13.4 | 4.9 | 7.2 | 0.6 | 1.6 |
+| *Band* | *-8.9 – 16.3* | *-9.5 – 17.7* | *-3.3 – 7.1* | *-4.6 – 11.8* | *-6.3 – 3.0* | *-8.2 – 5.4* |
 
 ### Level 10
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 7.2 | 5.6 | 6.0 | 5.5 | 3.8 | 4.3 |
-| senbonzakura | 5.4 | 6.2 | 7.4 | 8.9 | 7.3 | 9.8 |
-| hyorinmaru | 7.1 | 8.3 | 5.4 | 5.0 | 4.3 | 3.7 |
-| ryujin-jakka | 6.3 | 8.9 | 7.4 | 7.3 | 8.2 | 10.9 |
-| kyoka-suigetsu | 5.7 | 5.6 | 5.9 | 5.8 | 4.4 | 5.1 |
-| pantera | 4.1 | 5.5 | 5.7 | 7.3 | 6.6 | 11.4 |
-| murcielago | 0.6 | 1.9 | 4.5 | 4.8 | 6.2 | 7.3 |
-| arrogante | 7.7 | 5.1 | 11.9 | 16.5 | 19.1 ▲ | 25.2 ▲ |
-| los-lobos | -3.0 | 0.2 | 5.8 | 11.4 | 20.2 ▲ | 24.0 ▲ |
-| tiburon | 3.4 | 2.5 | 9.6 | 13.7 | 11.3 | 15.3 |
-| antithesis | 0.9 | 4.3 | 2.9 | 4.0 | 7.2 | 11.9 |
-| the-heat | -1.4 | 0.7 | 2.8 | 4.4 | 11.9 | 15.3 |
-| the-balance | 7.8 | 9.0 | 5.2 | 5.6 | 4.1 | 7.2 |
-| the-thunderbolt | 4.5 | 2.4 | 5.6 | 5.2 | 6.1 | 8.2 |
-| the-miracle | 5.1 | 6.9 | 4.8 | 5.2 | 5.1 | 7.9 |
-| *Band* | *-6.6 – 20.3* | *-4.1 – 19.1* | *-1.6 – 15.9* | *-3.0 – 18.9* | *-1.1 – 13.7* | *-1.6 – 18.7* |
+| zangetsu | 7.3 | 5.6 | 7.6 | 6.9 | 10.2 | 11.7 |
+| senbonzakura | 6.4 | 2.8 | 10.7 | 11.7 | 21.1 | 21.0 |
+| hyorinmaru | 5.0 | 3.9 | 7.2 | 6.6 | 9.3 | 11.2 |
+| ryujin-jakka | 6.1 | 5.2 | 8.5 | 9.5 | 17.4 | 18.6 |
+| kyoka-suigetsu | 5.5 | 4.4 | 7.8 | 7.0 | 12.0 | 15.4 |
+| pantera | 11.6 | 11.0 | 13.8 | 14.2 | 22.4 | 21.6 |
+| murcielago | 6.4 | 7.1 | 10.7 | 11.7 | 19.6 | 21.1 |
+| arrogante | 12.6 | 9.6 | 17.1 | 21.4 ▲ | 29.4 | 30.4 ▲ |
+| los-lobos | -1.5 | 0.9 | 15.7 | 20.1 ▲ | 28.9 | 33.1 ▲ |
+| tiburon | 7.7 | 6.4 | 15.8 | 16.8 | 30.4 | 30.9 ▲ |
+| antithesis | 7.5 | 6.8 | 18.8 | 22.1 ▲ | 25.6 | 28.0 |
+| the-heat | -2.1 | -2.0 | 9.9 | 15.4 | 22.6 | 25.3 |
+| the-balance | 15.3 | 13.4 | 15.7 | 16.0 | 17.6 | 20.0 |
+| the-thunderbolt | 4.7 | 2.7 | 10.8 | 11.3 | 19.4 | 19.5 |
+| the-miracle | 14.4 | 10.4 | 16.4 | 15.1 | 20.6 | 18.7 |
+| *Band* | *-8.0 – 16.3* | *-8.5 – 17.8* | *-2.9 – 21.3* | *-2.5 – 19.5* | *0.6 – 33.0* | *2.8 – 29.8* |
 
 ### Level 15
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 10.5 | 12.0 | 9.5 | 6.9 | 7.0 | -3.8 |
-| senbonzakura | 12.1 | 14.1 | 10.0 | 11.3 | 13.3 | 5.1 |
-| hyorinmaru | 11.1 | 10.6 | 8.3 | 6.2 | 9.3 | -2.3 |
-| ryujin-jakka | 10.1 | 12.7 | 7.2 | 8.1 | 11.7 | 3.8 |
-| kyoka-suigetsu | 11.1 | 11.6 | 7.5 | 5.9 | 6.8 | -4.3 |
-| pantera | 9.5 | 10.3 | 6.9 | 6.2 | 10.7 | -0.8 |
-| murcielago | 6.0 | 8.2 | 4.1 | 1.3 | 7.3 | -5.6 |
-| arrogante | 7.9 | 11.4 | 9.6 | 9.7 | 15.3 | 15.4 ▲ |
-| los-lobos | -1.9 ▼ | -2.5 | 5.4 | 5.0 | 13.2 | 3.3 |
-| tiburon | 6.0 | 13.1 | 8.5 | 9.6 | 10.0 | -0.9 |
-| antithesis | 8.0 | 8.7 | 4.9 | 13.8 ▲ | 8.4 | 6.4 |
-| the-heat | -0.2 ▼ | 4.2 | 3.8 | 7.8 | 11.2 | 6.1 |
-| the-balance | 15.0 | 22.6 ▲ | 7.4 | 8.9 | 6.0 | -5.4 |
-| the-thunderbolt | 0.1 ▼ | 5.8 | 5.5 | 3.2 | 7.4 | -3.6 |
-| the-miracle | 10.7 | 11.6 | 6.3 | 1.9 | 5.9 | -7.8 |
-| *Band* | *0.2 – 21.8* | *-5.0 – 20.5* | *-0.1 – 12.8* | *-7.2 – 13.4* | *-0.4 – 17.7* | *-18.6 – 9.5* |
+| zangetsu | 9.8 | 12.4 | 17.7 | 22.2 | 21.4 | 25.7 |
+| senbonzakura | 9.2 | 13.3 | 20.0 | 26.5 | 25.0 | 32.4 |
+| hyorinmaru | 6.1 | 10.0 | 17.8 | 19.3 | 19.2 | 23.2 |
+| ryujin-jakka | 9.8 | 14.3 | 15.6 | 24.4 | 21.0 | 29.6 |
+| kyoka-suigetsu | 9.6 | 11.8 | 16.7 | 21.3 | 18.7 | 22.7 |
+| pantera | 8.3 | 9.8 | 18.2 | 23.6 | 21.2 | 26.6 |
+| murcielago | 5.9 | 9.2 | 15.8 | 18.7 | 16.0 | 22.2 |
+| arrogante | 9.3 | 12.2 | 19.1 | 24.0 | 24.0 | 33.3 ▲ |
+| los-lobos | 3.7 | 1.2 | 17.6 | 18.1 | 23.5 | 25.0 |
+| tiburon | 7.6 | 10.8 | 18.3 | 22.9 | 25.2 | 26.5 |
+| antithesis | 12.0 | 10.0 | 22.5 | 28.1 ▲ | 29.8 | 31.7 |
+| the-heat | 4.7 | 4.0 | 14.4 | 20.3 | 16.6 | 27.2 |
+| the-balance | 11.0 | 19.7 ▲ | 19.4 | 29.5 ▲ | 14.3 | 28.8 |
+| the-thunderbolt | 3.8 | 8.3 | 15.9 | 18.8 | 20.4 | 25.6 |
+| the-miracle | 8.4 | 9.0 | 18.7 | 20.4 | 16.3 | 22.8 |
+| *Band* | *-4.3 – 15.2* | *-1.0 – 18.1* | *8.0 – 23.8* | *8.7 – 27.9* | *1.6 – 33.6* | *6.0 – 32.9* |
 
 ### Level 20
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 13.0 | 0.9 | 10.0 | 0.6 | 4.4 | -2.9 |
-| senbonzakura | 7.1 | 2.4 | 10.0 | 5.1 | 8.0 | -1.3 |
-| hyorinmaru | 5.3 | -0.2 | 8.8 | 4.2 | 7.1 | -2.0 |
-| ryujin-jakka | 4.4 | -1.2 | 8.8 | 1.6 | 6.4 | -1.3 |
-| kyoka-suigetsu | 7.0 | -0.0 | 8.5 | 1.7 | 1.6 | -2.7 |
-| pantera | 6.8 | -1.4 | 14.5 | 6.2 | 10.2 | -2.5 |
-| murcielago | 2.3 | -3.2 | 8.1 | 2.4 | 3.9 | -4.7 |
-| arrogante | 5.8 | 0.3 | 15.9 | 6.9 | 8.7 | -3.8 |
-| los-lobos | 8.7 | -7.1 | 14.6 | -1.4 | 18.5 ▲ | -3.7 |
-| tiburon | 5.5 | -2.7 | 14.4 | 6.9 | 10.0 | -2.2 |
-| antithesis | 10.2 | 1.6 | 13.8 | 5.9 | 10.0 | 1.8 |
-| the-heat | 0.0 | -4.5 | 13.1 | 0.5 | 13.9 ▲ | -2.6 |
-| the-balance | 11.6 | 4.9 | 12.1 | 1.4 | 5.1 | -5.9 |
-| the-thunderbolt | 4.3 | -0.4 | 9.9 | 2.0 | 5.6 | -3.8 |
-| the-miracle | 2.9 | 0.1 | 6.9 | 1.9 | 3.8 | -4.7 |
-| *Band* | *-2.2 – 13.0* | *-9.4 – 7.1* | *-0.5 – 17.6* | *-5.0 – 13.7* | *-1.1 – 13.2* | *-15.2 – 22.3* |
+| zangetsu | 12.7 | 8.1 | 16.8 | 14.4 | 23.3 | 24.8 |
+| senbonzakura | 10.3 | 8.9 | 17.0 | 12.9 | 22.4 | 23.4 |
+| hyorinmaru | 14.4 | 5.7 | 15.4 | 9.9 | 15.3 | 18.3 |
+| ryujin-jakka | 7.4 | 6.4 | 16.3 | 12.1 | 19.8 | 23.7 |
+| kyoka-suigetsu | 13.4 | 4.8 | 16.2 | 15.3 | 20.2 | 23.6 |
+| pantera | 14.6 | 9.7 | 21.3 | 13.8 | 26.5 | 25.3 |
+| murcielago | 11.5 | 7.9 | 17.9 | 11.4 | 20.0 | 23.8 |
+| arrogante | 16.5 | 10.1 | 22.9 | 14.6 | 25.9 | 31.6 |
+| los-lobos | 6.1 | -0.0 | 20.2 | 10.1 | 30.2 | 24.8 |
+| tiburon | 12.3 | 7.1 | 22.4 | 17.0 | 29.0 | 29.3 |
+| antithesis | 17.0 | 10.1 | 24.6 | 20.2 | 28.5 | 31.4 |
+| the-heat | 0.1 | 4.0 | 19.6 | 12.7 | 25.6 | 27.3 |
+| the-balance | 29.6 ▲ | 14.5 ▲ | 26.7 | 20.8 | 23.9 | 27.9 |
+| the-thunderbolt | 9.7 | 7.3 | 16.3 | 13.0 | 24.0 | 23.7 |
+| the-miracle | 16.4 | 7.9 | 19.1 | 13.3 | 20.2 | 22.4 |
+| *Band* | *-4.2 – 24.6* | *-4.6 – 14.3* | *6.4 – 32.2* | *2.8 – 28.6* | *7.7 – 40.8* | *8.8 – 38.3* |
 
 ## Sibling spread
 
@@ -120,21 +120,26 @@ sibling tolerance). ⚠ marks a spread wider than the tolerance, naming the two 
 
 | Level | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 10.4 / 18.6 | 18.1 / 25.8 | 5.0 / 6.5 | 5.6 / 6.0 | 6.2 / 8.1 | ⚠ 8.0 / 6.9 |
-| 5 | 17.1 / 20.9 | 19.6 / 25.3 | 5.8 / 8.7 | 8.0 / 11.4 | 6.7 / 7.5 | ⚠ 9.5 / 7.8 |
-| 10 | 10.8 / 17.9 | 8.8 / 19.7 | 9.1 / 13.0 | 12.4 / 16.8 | ⚠ 16.4 / 11.6 | 21.6 / 22.2 |
-| 15 | ⚠ 16.9 / 16.0 | ⚠ 25.2 / 13.9 | 6.1 / 11.7 | 12.5 / 13.4 | 9.4 / 15.0 | ⚠ 23.2 / 15.6 |
-| 20 | 13.0 / 20.8 | 12.0 / 16.5 | 9.0 / 15.1 | 8.3 / 16.4 | ⚠ 17.0 / 14.3 | 7.7 / 25.8 |
+| 1 | 8.2 / 12.1 | 13.8 / 16.8 | 7.3 / 11.3 | ⚠ 8.4 / 7.2 | ⚠ 7.2 / 5.8 | ⚠ 10.7 / 7.3 |
+| 5 | ⚠ 20.7 / 18.8 | 18.3 / 19.7 | 4.5 / 9.1 | ⚠ 10.4 / 10.0 | ⚠ 8.5 / 7.0 | ⚠ 9.8 / 9.6 |
+| 10 | ⚠ 17.4 / 17.3 | 15.4 / 15.6 | 11.6 / 17.9 | 15.6 / 16.6 | 21.1 / 22.0 | ⚠ 21.9 / 20.3 |
+| 15 | 8.2 / 15.2 | ⚠ 18.4 / 11.3 | 8.2 / 13.9 | 11.4 / 11.8 | 15.5 / 22.6 | 11.1 / 18.5 |
+| 20 | ⚠ 29.5 / 19.6 | ⚠ 14.6 / 11.4 | 11.3 / 22.8 | 10.9 / 15.9 | 14.9 / 34.4 | 13.3 / 32.4 |
 
 Wider than the tolerance:
 
-- **1 swarm-severe**: los-lobos 6.8 to the-thunderbolt -1.1 (spread 8.0, tolerance 6.9)
-- **5 swarm-severe**: los-lobos 9.8 to the-balance 0.3 (spread 9.5, tolerance 7.8)
-- **10 swarm-moderate**: los-lobos 20.2 to zangetsu 3.8 (spread 16.4, tolerance 11.6)
-- **15 boss-moderate**: the-balance 15.0 to los-lobos -1.9 (spread 16.9, tolerance 16.0)
-- **15 boss-severe**: the-balance 22.6 to los-lobos -2.5 (spread 25.2, tolerance 13.9)
-- **15 swarm-severe**: arrogante 15.4 to the-miracle -7.8 (spread 23.2, tolerance 15.6)
-- **20 swarm-moderate**: los-lobos 18.5 to kyoka-suigetsu 1.6 (spread 17.0, tolerance 14.3)
+- **1 squad-severe**: los-lobos 8.4 to the-thunderbolt -0.1 (spread 8.4, tolerance 7.2)
+- **1 swarm-moderate**: los-lobos 7.7 to the-balance 0.5 (spread 7.2, tolerance 5.8)
+- **1 swarm-severe**: los-lobos 10.7 to the-balance -0.0 (spread 10.7, tolerance 7.3)
+- **5 boss-moderate**: the-balance 17.2 to the-heat -3.5 (spread 20.7, tolerance 18.8)
+- **5 squad-severe**: antithesis 12.9 to kyoka-suigetsu 2.5 (spread 10.4, tolerance 10.0)
+- **5 swarm-moderate**: los-lobos 7.7 to hyorinmaru -0.8 (spread 8.5, tolerance 7.0)
+- **5 swarm-severe**: los-lobos 9.9 to kyoka-suigetsu 0.1 (spread 9.8, tolerance 9.6)
+- **10 boss-moderate**: the-balance 15.3 to the-heat -2.1 (spread 17.4, tolerance 17.3)
+- **10 swarm-severe**: los-lobos 33.1 to hyorinmaru 11.2 (spread 21.9, tolerance 20.3)
+- **15 boss-severe**: the-balance 19.7 to los-lobos 1.2 (spread 18.4, tolerance 11.3)
+- **20 boss-moderate**: the-balance 29.6 to the-heat 0.1 (spread 29.5, tolerance 19.6)
+- **20 boss-severe**: the-balance 14.5 to los-lobos -0.0 (spread 14.6, tolerance 11.4)
 
 ## Coverage
 
@@ -168,101 +173,101 @@ value of the actions it denied.
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 6.3 | 0.2 | 0.0 | 0.0 | 0.0 | 2.07 | 31% |
-| senbonzakura | 6.6 | 0.2 | 0.0 | 0.0 | 0.0 | 2.06 | 31% |
-| hyorinmaru | 6.2 | 0.2 | 0.0 | 0.0 | 0.0 | 2.08 | 31% |
-| ryujin-jakka | 5.8 | 0.2 | 0.0 | 0.0 | 0.0 | 2.11 | 31% |
-| kyoka-suigetsu | 6.1 | 0.2 | 0.1 | 0.0 | 0.0 | 2.09 | 31% |
-| pantera | 6.4 | 0.4 | 0.1 | 0.0 | 0.0 | 2.11 | 30% |
-| murcielago | 4.7 | 0.3 | 0.1 | 0.0 | 0.0 | 2.22 | 31% |
-| arrogante | 6.3 | 0.3 | 0.1 | 0.0 | 0.0 | 2.08 | 31% |
-| los-lobos | 10.0 | 0.0 | 0.1 | 0.0 | 0.0 | 2.14 | 32% |
-| tiburon | 6.3 | 0.3 | 0.1 | 0.0 | 0.3 | 2.12 | 30% |
-| antithesis | 5.7 | 0.0 | 0.4 | 0.0 | 0.1 | 2.32 | 32% |
-| the-heat | 6.2 | 0.0 | 0.1 | 0.0 | 0.0 | 2.35 | 33% |
-| the-balance | 3.7 | 0.4 | 0.2 | 0.0 | 0.6 | 2.24 | 32% |
-| the-thunderbolt | 4.1 | 0.4 | 0.1 | 0.0 | 0.4 | 2.23 | 31% |
-| the-miracle | 4.1 | 0.4 | 0.2 | 0.0 | 0.5 | 2.18 | 31% |
+| zangetsu | 7.0 | 0.1 | 0.0 | 0.1 | 0.1 | 2.30 | 33% |
+| senbonzakura | 7.4 | 0.1 | 0.0 | 0.1 | 0.1 | 2.26 | 32% |
+| hyorinmaru | 7.0 | 0.1 | 0.0 | 0.1 | 0.1 | 2.30 | 33% |
+| ryujin-jakka | 6.9 | 0.1 | 0.0 | 0.1 | 0.1 | 2.30 | 33% |
+| kyoka-suigetsu | 6.9 | 0.1 | 0.2 | 0.1 | 0.1 | 2.32 | 33% |
+| pantera | 7.1 | 0.2 | 0.1 | 0.2 | 0.0 | 2.33 | 33% |
+| murcielago | 5.1 | 0.2 | 0.1 | 0.2 | 0.0 | 2.46 | 33% |
+| arrogante | 7.0 | 0.2 | 0.1 | 0.2 | 0.0 | 2.29 | 32% |
+| los-lobos | 10.1 | 0.0 | 0.1 | 0.1 | 0.0 | 2.25 | 32% |
+| tiburon | 7.1 | 0.2 | 0.1 | 0.2 | 0.2 | 2.34 | 32% |
+| antithesis | 6.1 | 0.0 | 0.4 | 0.1 | 0.0 | 2.37 | 32% |
+| the-heat | 5.9 | 0.0 | 0.1 | 0.1 | 0.0 | 2.49 | 34% |
+| the-balance | 4.6 | 0.3 | 0.2 | 0.2 | 0.0 | 2.46 | 34% |
+| the-thunderbolt | 4.5 | 0.3 | 0.1 | 0.2 | 0.1 | 2.51 | 34% |
+| the-miracle | 4.6 | 0.3 | 0.2 | 0.2 | 0.0 | 2.45 | 33% |
 
 ### Level 5
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 20.3 | 1.0 | 0.9 | 0.0 | 0.1 | 2.85 | 27% |
-| senbonzakura | 20.4 | 0.8 | 0.4 | 0.0 | 0.2 | 2.89 | 28% |
-| hyorinmaru | 18.7 | 1.0 | 0.9 | 0.0 | 0.2 | 2.91 | 28% |
-| ryujin-jakka | 20.1 | 1.1 | 0.9 | 0.0 | 0.1 | 2.85 | 27% |
-| kyoka-suigetsu | 19.1 | 1.0 | 1.8 | 0.0 | 0.1 | 2.91 | 28% |
-| pantera | 18.9 | 1.2 | 1.5 | 0.7 | 0.0 | 2.99 | 29% |
-| murcielago | 16.0 | 1.0 | 1.5 | 0.7 | 0.0 | 3.12 | 29% |
-| arrogante | 24.1 | 1.1 | 2.2 | 0.7 | 0.0 | 2.80 | 26% |
-| los-lobos | 27.4 | 0.0 | 0.4 | 0.2 | 0.0 | 3.02 | 31% |
-| tiburon | 20.1 | 1.1 | 1.6 | 0.7 | 1.2 | 2.97 | 28% |
-| antithesis | 17.5 | 0.1 | 2.0 | 0.0 | 0.4 | 3.09 | 29% |
-| the-heat | 18.4 | 0.0 | 0.4 | 0.0 | 0.1 | 3.24 | 33% |
-| the-balance | 12.1 | 1.3 | 3.0 | 0.0 | 1.2 | 3.15 | 29% |
-| the-thunderbolt | 14.1 | 1.3 | 1.8 | 0.0 | 1.5 | 3.13 | 29% |
-| the-miracle | 14.8 | 1.2 | 2.9 | 0.0 | 0.6 | 3.00 | 25% |
+| zangetsu | 15.8 | 0.8 | 1.1 | 0.5 | 0.2 | 3.35 | 25% |
+| senbonzakura | 14.5 | 0.5 | 0.7 | 0.4 | 0.3 | 3.45 | 26% |
+| hyorinmaru | 13.6 | 0.9 | 1.1 | 0.5 | 0.2 | 3.48 | 26% |
+| ryujin-jakka | 17.0 | 0.8 | 1.1 | 0.5 | 0.1 | 3.36 | 26% |
+| kyoka-suigetsu | 13.2 | 0.9 | 1.9 | 0.5 | 0.2 | 3.50 | 26% |
+| pantera | 16.4 | 0.9 | 1.7 | 1.1 | 0.0 | 3.35 | 23% |
+| murcielago | 13.1 | 0.7 | 1.5 | 1.0 | 0.0 | 3.52 | 25% |
+| arrogante | 20.8 | 0.9 | 2.1 | 1.0 | 0.0 | 3.13 | 21% |
+| los-lobos | 24.1 | 0.0 | 0.3 | 0.4 | 0.0 | 3.34 | 26% |
+| tiburon | 17.9 | 0.9 | 1.8 | 1.1 | 0.5 | 3.31 | 23% |
+| antithesis | 19.2 | 0.1 | 2.8 | 0.2 | 0.0 | 3.23 | 23% |
+| the-heat | 17.7 | 0.0 | 0.4 | 0.2 | 0.0 | 3.51 | 28% |
+| the-balance | 14.2 | 1.2 | 3.1 | 0.5 | 0.0 | 3.32 | 21% |
+| the-thunderbolt | 14.0 | 0.9 | 2.1 | 0.5 | 0.7 | 3.45 | 25% |
+| the-miracle | 15.1 | 0.9 | 2.6 | 0.4 | 0.0 | 3.31 | 20% |
 
 ### Level 10
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 22.4 | 1.2 | 2.2 | 0.0 | 0.1 | 5.45 | 87% |
-| senbonzakura | 29.9 | 1.1 | 1.6 | 0.0 | 0.2 | 5.29 | 85% |
-| hyorinmaru | 22.1 | 1.2 | 2.2 | 0.0 | 0.1 | 5.45 | 86% |
-| ryujin-jakka | 29.2 | 1.2 | 2.9 | 0.0 | 0.1 | 5.22 | 84% |
-| kyoka-suigetsu | 21.4 | 1.2 | 7.6 | 0.0 | 0.1 | 5.54 | 85% |
-| pantera | 27.5 | 1.8 | 6.5 | 0.9 | 0.0 | 5.45 | 85% |
-| murcielago | 24.1 | 1.2 | 5.3 | 1.0 | 0.0 | 5.64 | 86% |
-| arrogante | 43.8 | 1.9 | 9.9 | 1.0 | 0.0 | 4.91 | 78% |
-| los-lobos | 42.9 | 0.1 | 4.5 | 0.9 | 0.0 | 5.42 | 80% |
-| tiburon | 30.2 | 1.7 | 6.8 | 1.0 | 5.5 | 5.42 | 80% |
-| antithesis | 28.7 | 0.2 | 6.9 | 0.0 | 0.2 | 5.95 | 84% |
-| the-heat | 35.1 | 0.0 | 5.2 | 0.0 | 0.1 | 5.77 | 85% |
-| the-balance | 20.2 | 2.8 | 10.6 | 0.0 | 5.6 | 5.70 | 84% |
-| the-thunderbolt | 18.0 | 1.5 | 6.6 | 0.0 | 5.7 | 5.68 | 84% |
-| the-miracle | 19.3 | 1.7 | 9.2 | 0.0 | 4.2 | 5.72 | 84% |
+| zangetsu | 32.0 | 1.7 | 4.0 | 1.1 | 0.2 | 4.64 | 62% |
+| senbonzakura | 40.0 | 1.3 | 3.1 | 1.0 | 0.2 | 4.44 | 55% |
+| hyorinmaru | 30.0 | 1.7 | 4.0 | 1.2 | 0.2 | 4.69 | 63% |
+| ryujin-jakka | 37.0 | 1.7 | 4.4 | 1.1 | 0.1 | 4.48 | 58% |
+| kyoka-suigetsu | 28.5 | 1.7 | 8.4 | 1.1 | 0.1 | 4.72 | 59% |
+| pantera | 38.3 | 2.1 | 7.1 | 2.2 | 0.0 | 4.41 | 48% |
+| murcielago | 33.8 | 1.6 | 6.0 | 2.4 | 0.0 | 4.56 | 52% |
+| arrogante | 47.4 | 2.1 | 8.1 | 1.9 | 0.0 | 4.10 | 43% |
+| los-lobos | 50.8 | 0.1 | 1.8 | 1.1 | 0.0 | 4.21 | 52% |
+| tiburon | 40.3 | 2.2 | 7.9 | 2.2 | 5.0 | 4.42 | 42% |
+| antithesis | 40.5 | 0.3 | 7.0 | 0.9 | 0.0 | 4.29 | 47% |
+| the-heat | 37.9 | 0.1 | 2.8 | 1.0 | 0.0 | 4.55 | 57% |
+| the-balance | 32.1 | 3.3 | 11.1 | 1.4 | 0.1 | 4.47 | 48% |
+| the-thunderbolt | 27.5 | 1.7 | 8.2 | 1.2 | 6.0 | 4.75 | 52% |
+| the-miracle | 32.9 | 2.0 | 10.2 | 1.3 | 0.0 | 4.51 | 47% |
 
 ### Level 15
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 42.0 | 2.9 | 5.5 | 0.0 | 0.0 | 5.18 | 82% |
-| senbonzakura | 68.3 | 2.6 | 4.3 | 0.0 | 0.0 | 4.89 | 79% |
-| hyorinmaru | 42.0 | 3.5 | 6.5 | 0.0 | 15.2 | 5.36 | 81% |
-| ryujin-jakka | 58.2 | 3.1 | 9.1 | 0.0 | 0.0 | 5.05 | 81% |
-| kyoka-suigetsu | 41.2 | 3.1 | 14.1 | 0.0 | 2.7 | 5.31 | 82% |
-| pantera | 57.6 | 3.8 | 10.7 | 2.3 | 0.0 | 5.28 | 82% |
-| murcielago | 47.1 | 3.2 | 10.9 | 3.7 | 0.0 | 5.56 | 84% |
-| arrogante | 78.3 | 3.8 | 14.2 | 2.3 | 0.0 | 5.02 | 78% |
-| los-lobos | 71.0 | 0.6 | 8.7 | 2.1 | 0.0 | 5.70 | 84% |
-| tiburon | 59.8 | 3.4 | 9.9 | 2.3 | 6.4 | 5.29 | 80% |
-| antithesis | 63.8 | 1.0 | 14.0 | 0.0 | 0.5 | 5.60 | 78% |
-| the-heat | 64.3 | 0.7 | 10.5 | 0.0 | 0.3 | 5.65 | 83% |
-| the-balance | 36.0 | 6.6 | 28.4 | 0.0 | 4.5 | 5.76 | 75% |
-| the-thunderbolt | 34.9 | 3.1 | 10.7 | 0.0 | 7.5 | 5.60 | 85% |
-| the-miracle | 36.5 | 4.2 | 16.6 | 1.5 | 3.3 | 5.68 | 82% |
+| zangetsu | 55.4 | 3.8 | 6.4 | 1.7 | 0.0 | 4.46 | 35% |
+| senbonzakura | 72.4 | 2.9 | 4.3 | 1.5 | 0.0 | 4.23 | 33% |
+| hyorinmaru | 49.1 | 3.5 | 6.4 | 1.8 | 1.0 | 4.66 | 38% |
+| ryujin-jakka | 57.7 | 3.8 | 8.7 | 1.6 | 0.0 | 4.43 | 35% |
+| kyoka-suigetsu | 44.1 | 3.9 | 9.2 | 1.5 | 6.6 | 4.69 | 36% |
+| pantera | 58.9 | 4.0 | 6.7 | 4.1 | 0.0 | 4.54 | 35% |
+| murcielago | 45.8 | 3.6 | 7.5 | 5.9 | 0.0 | 4.81 | 38% |
+| arrogante | 64.6 | 4.1 | 7.7 | 3.9 | 0.0 | 4.39 | 33% |
+| los-lobos | 65.9 | 0.8 | 3.3 | 3.2 | 0.0 | 4.66 | 42% |
+| tiburon | 65.4 | 3.3 | 6.3 | 3.5 | 5.7 | 4.52 | 34% |
+| antithesis | 71.2 | 1.3 | 13.0 | 2.0 | 0.0 | 4.37 | 31% |
+| the-heat | 61.0 | 0.9 | 4.6 | 2.3 | 0.0 | 4.68 | 43% |
+| the-balance | 40.9 | 7.4 | 22.0 | 2.9 | 0.0 | 4.68 | 31% |
+| the-thunderbolt | 43.5 | 3.7 | 8.7 | 2.6 | 6.8 | 4.78 | 36% |
+| the-miracle | 41.6 | 4.1 | 10.3 | 4.2 | 0.0 | 4.83 | 36% |
 
 ### Level 20
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| zangetsu | 47.0 | 3.4 | 10.2 | 0.0 | 0.0 | 5.53 | 97% |
-| senbonzakura | 63.0 | 3.5 | 8.7 | 0.0 | 0.1 | 5.50 | 96% |
-| hyorinmaru | 37.9 | 5.0 | 11.6 | 0.0 | 42.7 | 6.06 | 94% |
-| ryujin-jakka | 51.6 | 3.4 | 19.2 | 0.0 | 0.1 | 5.64 | 97% |
-| kyoka-suigetsu | 37.5 | 4.1 | 28.7 | 0.0 | 10.6 | 5.80 | 96% |
-| pantera | 74.2 | 4.1 | 20.9 | 3.1 | 0.0 | 5.62 | 94% |
-| murcielago | 46.2 | 4.6 | 25.1 | 5.3 | 0.0 | 5.98 | 96% |
-| arrogante | 65.2 | 4.8 | 26.8 | 3.2 | 0.0 | 5.76 | 92% |
-| los-lobos | 99.0 | 1.5 | 19.2 | 3.5 | 1.4 | 5.92 | 94% |
-| tiburon | 77.2 | 4.2 | 21.0 | 3.3 | 9.8 | 5.66 | 94% |
-| antithesis | 87.6 | 1.7 | 22.3 | 0.0 | 5.3 | 5.93 | 90% |
-| the-heat | 83.9 | 1.6 | 23.0 | 0.0 | 0.4 | 6.11 | 94% |
-| the-balance | 35.9 | 8.1 | 43.3 | 0.0 | 7.4 | 6.07 | 93% |
-| the-thunderbolt | 42.7 | 3.5 | 20.5 | 0.0 | 12.1 | 5.89 | 95% |
-| the-miracle | 31.8 | 5.5 | 30.1 | 1.2 | 4.7 | 6.02 | 96% |
+| zangetsu | 62.8 | 4.6 | 15.0 | 1.8 | 0.0 | 4.77 | 54% |
+| senbonzakura | 64.6 | 4.0 | 13.1 | 2.2 | 0.1 | 4.79 | 55% |
+| hyorinmaru | 40.7 | 4.8 | 16.4 | 2.3 | 2.3 | 5.09 | 57% |
+| ryujin-jakka | 48.8 | 5.0 | 20.8 | 2.4 | 0.0 | 5.01 | 55% |
+| kyoka-suigetsu | 36.6 | 5.5 | 22.1 | 2.2 | 14.6 | 5.10 | 51% |
+| pantera | 70.2 | 5.2 | 18.8 | 5.6 | 0.0 | 4.78 | 49% |
+| murcielago | 44.9 | 5.4 | 21.6 | 9.1 | 0.0 | 5.09 | 51% |
+| arrogante | 68.2 | 5.6 | 20.8 | 6.1 | 0.0 | 4.75 | 46% |
+| los-lobos | 85.1 | 1.7 | 10.9 | 6.0 | 0.5 | 4.98 | 55% |
+| tiburon | 77.7 | 4.6 | 18.6 | 5.2 | 6.6 | 4.73 | 48% |
+| antithesis | 89.1 | 1.9 | 20.9 | 2.8 | 0.1 | 4.65 | 47% |
+| the-heat | 72.8 | 1.7 | 14.0 | 3.3 | 0.0 | 5.08 | 54% |
+| the-balance | 50.8 | 11.7 | 42.2 | 3.1 | 0.1 | 4.79 | 41% |
+| the-thunderbolt | 46.1 | 5.3 | 21.1 | 2.8 | 8.4 | 5.02 | 52% |
+| the-miracle | 43.6 | 5.6 | 25.9 | 4.4 | 0.0 | 5.09 | 49% |
 
 ## Top features by Counterfactual credit
 
@@ -272,151 +277,151 @@ Credit per round (damage dealt, rolls moved, damage prevented, healing, denial),
 
 | Level | Top features |
 | --- | --- |
-| 1 | Shakkahō — Crimson Bloom 2.4 · Zangetsu (released) 1.7 · Shō — Thrust 1.4 · Getsuga Tenshō 0.4 · flanking 0.2 · Byakurai — Pale Lightning 0.2 |
-| 5 | Sōkotsu 9.1 · Shakkahō — Crimson Bloom 6.2 · Zangetsu (released) 2.3 · Getsuga Tenshō 1.2 · flanking 0.9 · Reiatsu Barrier 0.7 |
-| 10 | Sōren Sōkatsui — Twin Wave 9.2 · Shakkahō — Crimson Bloom 4.0 · Zangetsu (released) 2.7 · Sōkotsu 2.4 · Getsuga Tenshō 1.7 · Reiatsu Barrier 1.4 |
-| 15 | Sōren Sōkatsui — Twin Wave 11.5 · Sōkotsu 10.0 · Getsuga Tenshō (Tensa) 8.1 · Shakkahō — Crimson Bloom 6.5 · Reiatsu Barrier 3.1 · Full Release (pressure) 2.8 |
-| 20 | Getsuga Tenshō (Tensa) 30.8 · Full Release (pressure) 6.0 · Reiatsu Barrier 5.1 · Kurohitsugi — Black Coffin 4.2 · Sōkotsu 3.4 · Mugetsu 2.9 |
+| 1 | Shō — Thrust 3.0 · Shakkahō — Crimson Bloom 1.7 · Zangetsu (released) 1.4 · Byakurai — Pale Lightning 0.5 · healing potion 0.1 · flanking 0.1 |
+| 5 | Zangetsu (released) 7.3 · Sōkotsu 4.3 · Shakkahō — Crimson Bloom 1.3 · Reiatsu Barrier 0.9 · Shō — Thrust 0.8 · Byakurai — Pale Lightning 0.8 |
+| 10 | Zangetsu (released) 10.8 · Sōren Sōkatsui — Twin Wave 10.0 · Sōkotsu 4.9 · Reiatsu Barrier 1.9 · flanking 1.4 · Shakkahō — Crimson Bloom 1.3 |
+| 15 | Getsuga Tenshō (Tensa) 20.8 · Sōkotsu 14.4 · Zangetsu (released) 5.7 · Tensa Zangetsu (full) 5.7 · Sōren Sōkatsui — Twin Wave 4.1 · Reiatsu Barrier 3.0 |
+| 20 | Getsuga Tenshō (Tensa) 41.6 · Reiatsu Barrier 6.5 · Full Release (pressure) 5.5 · Tensa Zangetsu (full) 3.5 · resistances 3.4 · Zangetsu (released) 2.8 |
 
 ### senbonzakura
 
 | Level | Top features |
 | --- | --- |
-| 1 | Shakkahō — Crimson Bloom 2.8 · Shō — Thrust 1.8 · Senbonzakura (released) 1.5 · Senbonzakura 0.3 · Byakurai — Pale Lightning 0.2 · flanking 0.2 |
-| 5 | Sōkotsu 7.0 · Shakkahō — Crimson Bloom 6.6 · Senbonzakura 2.8 · Senbonzakura (released) 2.1 · flanking 0.7 · Shō — Thrust 0.7 |
-| 10 | Senbonzakura 12.0 · Sōren Sōkatsui — Twin Wave 6.1 · Senbonzakura (released) 4.1 · Shō — Thrust 1.8 · Shakkahō — Crimson Bloom 1.8 · Sōkotsu 1.7 |
-| 15 | Senbonzakura 22.0 · Senbonzakura Kageyoshi 15.5 · Sōkotsu 12.0 · Sōren Sōkatsui — Twin Wave 5.7 · Senbonzakura (full) 4.3 · Senbonzakura (released) 2.9 |
-| 20 | Senbonzakura 29.5 · Senbonzakura Kageyoshi 14.1 · Full Release (pressure) 5.8 · Sōkotsu 4.9 · Reiatsu Barrier 4.3 · Senbonzakura (full) 3.9 |
+| 1 | Shō — Thrust 3.3 · Shakkahō — Crimson Bloom 1.6 · Senbonzakura (released) 1.5 · Byakurai — Pale Lightning 0.5 · Senbonzakura 0.2 · flanking 0.1 |
+| 5 | Senbonzakura (released) 5.8 · Shō — Thrust 2.1 · Shakkahō — Crimson Bloom 1.8 · Sōkotsu 1.6 · Senbonzakura 1.4 · Byakurai — Pale Lightning 1.2 |
+| 10 | Senbonzakura (released) 12.6 · Senbonzakura 11.7 · Sōren Sōkatsui — Twin Wave 6.7 · Sōkotsu 3.5 · Shō — Thrust 1.8 · Reiatsu Barrier 1.4 |
+| 15 | Sōkotsu 20.7 · Senbonzakura Kageyoshi 13.6 · Senbonzakura 12.5 · Senbonzakura (full) 8.6 · Senbonzakura (released) 6.8 · Sōren Sōkatsui — Twin Wave 5.8 |
+| 20 | Senbonzakura 19.5 · Senbonzakura Kageyoshi 14.6 · Senbonzakura (full) 9.6 · Full Release (pressure) 5.2 · Reiatsu Barrier 5.2 · Sōkotsu 5.1 |
 
 ### hyorinmaru
 
 | Level | Top features |
 | --- | --- |
-| 1 | Shakkahō — Crimson Bloom 2.7 · Hyōrinmaru (released) 1.6 · Shō — Thrust 1.4 · Ryūsenka 0.2 · flanking 0.2 · Byakurai — Pale Lightning 0.2 |
-| 5 | Shakkahō — Crimson Bloom 7.7 · Sōkotsu 6.8 · Hyōrinmaru (released) 2.2 · flanking 0.9 · Reiatsu Barrier 0.7 · Shō — Thrust 0.6 |
-| 10 | Sōren Sōkatsui — Twin Wave 8.9 · Shakkahō — Crimson Bloom 4.0 · Hyōrinmaru (released) 2.2 · Sōkotsu 2.2 · Ryūsenka 2.1 · Reiatsu Barrier 1.4 |
-| 15 | Sennen Hyōrō 29.4 · Sōkotsu 9.7 · Sōren Sōkatsui — Twin Wave 5.6 · Shakkahō — Crimson Bloom 4.0 · Daiguren Hyōrinmaru (full) 3.5 · Reiatsu Barrier 2.8 |
-| 20 | Sennen Hyōrō 53.1 · Hyōten Hyakkasō 19.2 · Full Release (pressure) 5.4 · Sōkotsu 4.5 · Reiatsu Barrier 3.9 · Zanhyō Ningyō 3.4 |
+| 1 | Shō — Thrust 3.0 · Shakkahō — Crimson Bloom 1.8 · Hyōrinmaru (released) 1.3 · Byakurai — Pale Lightning 0.5 · flanking 0.1 · healing potion 0.1 |
+| 5 | Hyōrinmaru (released) 6.8 · Sōkotsu 2.2 · Shakkahō — Crimson Bloom 1.7 · Shō — Thrust 1.1 · Byakurai — Pale Lightning 1.0 · Reiatsu Barrier 0.9 |
+| 10 | Hyōrinmaru (released) 10.4 · Sōren Sōkatsui — Twin Wave 10.2 · Sōkotsu 3.2 · Reiatsu Barrier 1.8 · flanking 1.4 · Shō — Thrust 1.3 |
+| 15 | Sōkotsu 17.2 · Sennen Hyōrō 10.5 · Daiguren Hyōrinmaru (full) 6.9 · Sōren Sōkatsui — Twin Wave 5.8 · Hyōrinmaru (released) 4.8 · Reiatsu Barrier 2.4 |
+| 20 | Sennen Hyōrō 12.3 · Sōkotsu 7.4 · Daiguren Hyōrinmaru (full) 6.4 · Reiatsu Barrier 5.1 · Full Release (pressure) 5.0 · Hyōten Hyakkasō 3.9 |
 
 ### ryujin-jakka
 
 | Level | Top features |
 | --- | --- |
-| 1 | Shakkahō — Crimson Bloom 2.4 · Shō — Thrust 1.1 · Ryūjin Jakka (released) 1.0 · Ennetsu Jigoku 1.0 · flanking 0.2 · Byakurai — Pale Lightning 0.1 |
-| 5 | Ennetsu Jigoku 8.9 · Sōkotsu 3.7 · Shakkahō — Crimson Bloom 3.3 · Ryūjin Jakka (released) 2.2 · flanking 1.0 · Shō — Thrust 0.7 |
-| 10 | Ennetsu Jigoku 17.1 · Sōren Sōkatsui — Twin Wave 3.6 · Ryūjin Jakka (released) 2.4 · Reiatsu Barrier 1.9 · Sōkotsu 1.6 · Shakkahō — Crimson Bloom 1.3 |
-| 15 | Ennetsu Jigoku 32.1 · Sōkotsu 6.4 · Effect: Nishi 6.3 · Sōren Sōkatsui — Twin Wave 3.9 · Reiatsu Barrier 3.7 · Zanka no Tachi (full) 3.5 |
-| 20 | Ennetsu Jigoku 32.9 · Effect: Nishi 9.5 · Full Release (pressure) 6.4 · Reiatsu Barrier 5.7 · Zanka no Tachi (heat) 3.2 · Sōkotsu 2.8 |
+| 1 | Shō — Thrust 2.8 · Shakkahō — Crimson Bloom 1.6 · Ryūjin Jakka (released) 1.2 · Ennetsu Jigoku 0.5 · Byakurai — Pale Lightning 0.5 · flanking 0.1 |
+| 5 | Ennetsu Jigoku 7.2 · Ryūjin Jakka (released) 5.3 · Sōkotsu 1.3 · Shō — Thrust 0.9 · Byakurai — Pale Lightning 0.9 · Reiatsu Barrier 0.9 |
+| 10 | Ennetsu Jigoku 16.3 · Ryūjin Jakka (released) 8.8 · Sōren Sōkatsui — Twin Wave 4.4 · Sōkotsu 2.9 · Reiatsu Barrier 2.4 · flanking 1.4 |
+| 15 | Ennetsu Jigoku 16.7 · Sōkotsu 14.9 · Zanka no Tachi (full) 7.3 · Effect: Nishi 6.1 · Ryūjin Jakka (released) 4.6 · Sōren Sōkatsui — Twin Wave 4.0 |
+| 20 | Ennetsu Jigoku 18.7 · Effect: Nishi 9.0 · Reiatsu Barrier 6.4 · Full Release (pressure) 5.7 · Zanka no Tachi (full) 5.5 · Sōkotsu 5.5 |
 
 ### kyoka-suigetsu
 
 | Level | Top features |
 | --- | --- |
-| 1 | Shakkahō — Crimson Bloom 2.8 · Kyōka Suigetsu (released) 1.6 · Shō — Thrust 1.5 · flanking 0.2 · Byakurai — Pale Lightning 0.2 · Kanzen Saimin 0.1 |
-| 5 | Sōkotsu 7.9 · Shakkahō — Crimson Bloom 7.4 · Kyōka Suigetsu (released) 2.1 · flanking 0.9 · Kanzen Saimin 0.9 · Reiatsu Barrier 0.6 |
-| 10 | Sōren Sōkatsui — Twin Wave 9.2 · Kanzen Saimin 4.3 · Shakkahō — Crimson Bloom 4.0 · Kyōka Suigetsu (released) 2.8 · Sōkotsu 2.0 · Shikake 1.5 |
-| 15 | Sōkotsu 13.4 · Sōren Sōkatsui — Twin Wave 11.5 · Shakkahō — Crimson Bloom 8.3 · Kanzen Saimin 8.2 · Kyōka Suigetsu (full) 3.7 · Kanzen Saimin — Sustain 3.2 |
-| 20 | Kanzen Saimin 18.1 · Kanzen Saimin: Owari 17.4 · Sōkotsu 9.1 · Kurohitsugi — Black Coffin 7.3 · Full Release (pressure) 6.4 · Sōren Sōkatsui — Twin Wave 5.9 |
+| 1 | Shō — Thrust 3.0 · Shakkahō — Crimson Bloom 1.8 · Kyōka Suigetsu (released) 1.3 · Byakurai — Pale Lightning 0.5 · Kanzen Saimin 0.2 · healing potion 0.1 |
+| 5 | Kyōka Suigetsu (released) 6.8 · Sōkotsu 2.2 · Shakkahō — Crimson Bloom 1.5 · Shō — Thrust 1.0 · Byakurai — Pale Lightning 0.9 · Reiatsu Barrier 0.8 |
+| 10 | Kyōka Suigetsu (released) 10.3 · Sōren Sōkatsui — Twin Wave 9.2 · Kanzen Saimin 3.3 · Sōkotsu 3.2 · Shikake 2.0 · Reiatsu Barrier 1.8 |
+| 15 | Sōkotsu 18.5 · Kanzen Saimin — Sustain 8.3 · Kyōka Suigetsu (full) 8.2 · Sōren Sōkatsui — Twin Wave 6.4 · Kyōka Suigetsu (released) 4.9 · Kanzen Saimin 3.7 |
+| 20 | Kanzen Saimin — Sustain 13.8 · Kanzen Saimin 8.7 · Kanzen Saimin: Owari 8.4 · Kyōka Suigetsu (full) 8.3 · Sōkotsu 6.9 · Full Release (pressure) 5.6 |
 
 ### pantera
 
 | Level | Top features |
 | --- | --- |
-| 1 | Garra de la Pantera 3.1 · Pantera — Claws (released) 2.1 · Cero 0.4 · Bala 0.4 · flanking 0.3 · resistances 0.1 |
-| 5 | Garra de la Pantera 11.0 · Pantera — Claws (released) 5.4 · Cero 1.6 · flanking 1.0 · resistances 0.9 · Regeneración 0.7 |
-| 10 | Garra de la Pantera 16.1 · Pantera — Claws (released) 6.9 · resistances 3.9 · Cero 2.0 · Reiatsu Barrier 1.7 · flanking 1.5 |
-| 15 | Garra de la Pantera (Segunda Etapa) 29.2 · Pantera — Claws (Segunda Etapa) (full) 11.0 · Garra de la Pantera 8.8 · resistances 5.4 · Pantera — Claws (released) 4.7 · Reiatsu Barrier 3.1 |
-| 20 | Garra de la Pantera (Segunda Etapa) 46.2 · resistances 11.1 · Desgarrón 9.5 · Full Release (pressure) 6.7 · Pantera — Claws (Segunda Etapa) (full) 5.7 · Spirit Weapon (Blade) (sealed) 4.3 |
+| 1 | Garra de la Pantera 2.6 · Pantera — Claws (released) 2.5 · Bala 1.2 · Cero 0.3 · flanking 0.2 · healing potion 0.2 |
+| 5 | Pantera — Claws (released) 8.8 · Garra de la Pantera 5.2 · Cero 1.4 · flanking 0.8 · Reiatsu Barrier 0.8 · resistances 0.7 |
+| 10 | Pantera — Claws (released) 20.8 · Garra de la Pantera 11.9 · resistances 3.7 · Cero 3.1 · Reiatsu Barrier 2.0 · flanking 1.7 |
+| 15 | Garra de la Pantera (Segunda Etapa) 18.5 · Pantera — Claws (Segunda Etapa) (full) 17.3 · Pantera — Claws (released) 12.3 · Garra de la Pantera 5.1 · resistances 3.8 · flanking 2.3 |
+| 20 | Garra de la Pantera (Segunda Etapa) 28.2 · Pantera — Claws (Segunda Etapa) (full) 13.5 · resistances 10.9 · Garra de la Pantera 5.9 · Spirit Weapon (Blade) (sealed) 5.6 · Pantera — Claws (released) 5.0 |
 
 ### murcielago
 
 | Level | Top features |
 | --- | --- |
-| 1 | Cero Oscuras 2.0 · Luz de la Luna (released) 1.5 · Cero 0.8 · flanking 0.3 · Bala 0.2 · resistances 0.1 |
-| 5 | Cero 7.5 · Luz de la Luna (released) 6.3 · Cero Oscuras 1.3 · flanking 0.8 · resistances 0.8 · Regeneración 0.7 |
-| 10 | Cero 12.0 · Luz de la Luna (released) 7.6 · resistances 3.6 · Cero Oscuras 2.6 · Regeneración 1.0 · Reiatsu Barrier 0.9 |
-| 15 | Lanza del Relámpago (burst) 13.8 · Luz de la Luna (full) 12.1 · Cero 9.6 · Luz de la Luna (released) 6.0 · resistances 5.4 · Regeneración 3.8 |
-| 20 | Lanza del Relámpago (burst) 13.5 · resistances 12.0 · Luz de la Luna (full) 9.6 · Full Release (pressure) 7.4 · Regeneración 5.2 · Lanza del Relámpago 4.1 |
+| 1 | Luz de la Luna (released) 2.6 · Bala 1.1 · Cero 0.7 · Cero Oscuras 0.3 · healing potion 0.2 · flanking 0.2 |
+| 5 | Luz de la Luna (released) 8.7 · Cero 3.1 · Reiatsu Barrier 0.6 · resistances 0.6 · flanking 0.6 · Regeneración 0.6 |
+| 10 | Luz de la Luna (released) 22.0 · Cero 9.2 · resistances 3.2 · healing potion 1.4 · Reiatsu Barrier 1.3 · flanking 1.2 |
+| 15 | Luz de la Luna (full) 18.8 · Luz de la Luna (released) 12.5 · Cero 8.8 · resistances 3.9 · Lanza del Relámpago (burst) 3.3 · Regeneración 3.1 |
+| 20 | Luz de la Luna (full) 18.0 · resistances 11.2 · Luz de la Luna (released) 7.7 · Regeneración 6.1 · Full Release (pressure) 5.5 · Luz de la Luna (severance) 5.0 |
 
 ### arrogante
 
 | Level | Top features |
 | --- | --- |
-| 1 | Respira 2.4 · Gran Caída (released) 1.6 · Cero 1.1 · Respira (lingering miasma) 0.6 · Bala 0.4 · flanking 0.3 |
-| 5 | Respira 9.7 · Gran Caída (released) 5.8 · Respira (lingering miasma) 4.3 · Cero 3.3 · resistances 1.1 · flanking 1.0 |
-| 10 | Respira 20.1 · Respira (lingering miasma) 11.1 · Gran Caída (released) 7.0 · Cero 4.7 · resistances 4.6 · Reiatsu Barrier 1.7 |
-| 15 | Respira 31.9 · Respira (lingering miasma) 16.7 · Gran Caída (full) 10.3 · Respira Absoluta 8.4 · Cero 6.3 · resistances 6.2 |
-| 20 | Respira 24.7 · resistances 11.3 · La Hora Final 9.5 · Respira (lingering miasma) 9.3 · Gran Caída (full) 7.7 · Respira Absoluta 7.2 |
+| 1 | Gran Caída (released) 2.4 · Respira 2.2 · Bala 0.8 · Cero 0.6 · Respira (lingering miasma) 0.6 · flanking 0.2 |
+| 5 | Gran Caída (released) 9.2 · Respira 6.6 · Respira (lingering miasma) 2.5 · Cero 1.5 · resistances 0.9 · flanking 0.8 |
+| 10 | Gran Caída (released) 19.4 · Respira 16.3 · Respira (lingering miasma) 7.3 · resistances 4.0 · Cero 3.3 · Reiatsu Barrier 1.8 |
+| 15 | Gran Caída (full) 17.9 · Respira 16.0 · Gran Caída (released) 12.0 · Respira (lingering miasma) 7.0 · Respira Absoluta 6.2 · resistances 4.4 |
+| 20 | Respira 19.0 · Gran Caída (full) 16.7 · resistances 11.7 · Respira Absoluta 6.9 · Gran Caída (released) 5.8 · Spirit Weapon (Blade) (sealed) 5.3 |
 
 ### los-lobos
 
 | Level | Top features |
 | --- | --- |
-| 1 | Cero Metralleta 6.1 · Bala 2.9 · Los Lobos — Pistols (released) 0.2 · kiting 0.1 · Cero Metralleta (line) 0.1 |
-| 5 | Cero Metralleta 20.7 · Los Lobos — Pistols (released) 3.4 · Bala 1.5 · Cero Metralleta (line) 0.4 · kiting 0.3 · Regeneración 0.2 |
-| 10 | Cero Metralleta 31.5 · Cero Metralleta (Sustained) 4.2 · Bala 4.2 · resistances 2.5 · kiting 1.1 · Regeneración 0.9 |
-| 15 | Cero Metralleta 53.6 · Colmillo — Fang 9.3 · resistances 4.0 · Los Lobos — Pistols (released) 2.9 · Los Lobos — Pistols (full) 2.3 · Reiatsu Barrier 2.3 |
-| 20 | Cero Metralleta 68.1 · Aullido 14.3 · Colmillo — Fang 10.0 · resistances 8.8 · Full Release (pressure) 4.5 · Bala 3.7 |
+| 1 | Cero Metralleta 6.1 · Bala 2.6 · Los Lobos — Pistols (released) 0.2 · Cero Metralleta (line) 0.2 · kiting 0.1 · healing potion 0.1 |
+| 5 | Cero Metralleta 17.8 · Los Lobos — Pistols (released) 3.3 · Bala 1.6 · Cero Metralleta (line) 0.4 · healing potion 0.3 · kiting 0.3 |
+| 10 | Cero Metralleta 37.4 · Los Lobos — Pistols (released) 10.3 · resistances 1.0 · Bala 0.7 · healing potion 0.7 · Regeneración 0.6 |
+| 15 | Cero Metralleta 41.6 · Colmillo — Fang 8.8 · Los Lobos — Pistols (full) 7.3 · Los Lobos — Pistols (released) 5.6 · healing potion 2.1 · resistances 1.9 |
+| 20 | Cero Metralleta 55.6 · Colmillo — Fang 7.8 · Aullido 7.6 · resistances 6.3 · Los Lobos — Pistols (full) 3.5 · healing potion 3.2 |
 
 ### tiburon
 
 | Level | Top features |
 | --- | --- |
-| 1 | La Gota 3.6 · Tiburón — Hollow-Edged Blade (released) 1.9 · Bala 0.4 · Cero 0.4 · flanking 0.3 · resistances 0.1 |
-| 5 | La Gota 12.6 · Tiburón — Hollow-Edged Blade (released) 6.3 · Cero 1.3 · flanking 1.0 · resistances 0.9 · Regeneración 0.7 |
-| 10 | La Gota 25.8 · Tiburón — Hollow-Edged Blade (released) 6.1 · resistances 4.1 · Reiatsu Barrier 1.9 · Bala 1.4 · flanking 1.3 |
-| 15 | La Gota 34.8 · Trident 18.3 · resistances 5.2 · Tiburón — Hollow-Edged Blade (released) 4.8 · Tiburón — Hollow-Edged Blade (full) 4.5 · Reiatsu Barrier 2.6 |
-| 20 | La Gota 59.7 · Trident 14.0 · resistances 10.9 · Full Release (pressure) 7.0 · Reiatsu Barrier 4.5 · Tiburón — Hollow-Edged Blade (full) 3.6 |
+| 1 | La Gota 3.1 · Tiburón — Hollow-Edged Blade (released) 2.2 · Bala 1.2 · Cero 0.3 · healing potion 0.2 · flanking 0.2 |
+| 5 | Tiburón — Hollow-Edged Blade (released) 9.5 · La Gota 7.1 · Reiatsu Barrier 0.8 · flanking 0.8 · resistances 0.8 · Cero 0.8 |
+| 10 | La Gota 28.3 · Tiburón — Hollow-Edged Blade (released) 14.2 · resistances 4.4 · Reiatsu Barrier 2.2 · flanking 1.6 · Regeneración 1.2 |
+| 15 | La Gota 29.1 · Trident 15.0 · Tiburón — Hollow-Edged Blade (released) 9.7 · Tiburón — Hollow-Edged Blade (full) 7.9 · Hirviendo — Boil 4.5 · resistances 3.9 |
+| 20 | La Gota 41.7 · Trident 16.3 · resistances 10.8 · Tiburón — Hollow-Edged Blade (full) 6.3 · Full Release (pressure) 4.5 · Reiatsu Barrier 4.1 |
 
 ### antithesis
 
 | Level | Top features |
 | --- | --- |
-| 1 | Heilig Bogen (Antithesis) (released) 3.8 · Antithesis 1.7 · Gritz 0.2 · kiting 0.1 · Heizen 0.1 |
-| 5 | Heilig Bogen (Antithesis) (released) 13.1 · Antithesis 5.1 · Gritz 0.5 · kiting 0.3 · Heizen 0.2 · Blut (Vene) 0.1 |
-| 10 | Heilig Bogen (Antithesis) (released) 10.8 · Licht Regen 9.5 · Antithesis 7.3 · Heizen 3.0 · Blut (Vene) 2.2 · kiting 1.5 |
-| 15 | Licht Regen (Letzt Stil) 28.8 · Antithesis 17.9 · Heilig Bogen (Antithesis) (released) 9.6 · Licht Regen 7.8 · Heilig Bogen (Letzt Stil) (full) 6.1 · Blut (Vene) 3.1 |
-| 20 | Antithesis 26.8 · Licht Regen (Letzt Stil) 24.7 · Licht Regen 18.6 · Sprenger 15.8 · Heilig Bogen (Antithesis) (released) 8.3 · Blut (Vene) 6.2 |
+| 1 | Heilig Bogen (Antithesis) (released) 3.7 · Antithesis 2.2 · Heizen 0.2 · kiting 0.1 · healing potion 0.1 |
+| 5 | Heilig Bogen (Antithesis) (released) 12.8 · Antithesis 7.3 · Heizen 1.0 · healing potion 0.2 · kiting 0.2 · Pressure Flare 0.1 |
+| 10 | Heilig Bogen (Antithesis) (released) 19.1 · Antithesis 12.2 · Licht Regen 12.1 · Heizen 1.1 · healing potion 1.0 · Blut (Vene) 0.9 |
+| 15 | Licht Regen (Letzt Stil) 29.5 · Antithesis 22.0 · Heilig Bogen (Letzt Stil) (full) 11.8 · Heilig Bogen (Antithesis) (released) 9.6 · Licht Regen 6.5 · healing potion 2.2 |
+| 20 | Antithesis 34.0 · Licht Regen (Letzt Stil) 30.0 · Licht Regen 12.3 · Heilig Bogen (Antithesis) (released) 9.3 · Sprenger 4.6 · Blut (Vene) 3.5 |
 
 ### the-heat
 
 | Level | Top features |
 | --- | --- |
-| 1 | Burner Finger (Two) 2.9 · Heilig Bogen (The Heat) (released) 1.6 · Burner Finger (One) 1.1 · Burner Finger (Five) 0.2 · kiting 0.2 · Heizen 0.1 |
-| 5 | Burner Finger (Two) 8.6 · Heilig Bogen (The Heat) (released) 5.0 · Burner Finger (One) 1.6 · Burner Finger (Five) 1.4 · Burner Finger (Four) 0.4 · kiting 0.4 |
-| 10 | Burner Finger (Two) 9.2 · Burner Finger (Four) 6.8 · Heilig Bogen (The Heat) (released) 6.4 · Burner Finger (Five) 5.3 · Burner Finger (One) 2.8 · Blut (Vene) 2.3 |
-| 15 | Burner Finger (Five, Deus Ex Machina) 28.6 · Burner Finger (Four) 9.0 · Heilig Bogen (The Heat) (full) 6.4 · Burner Finger (Two) 4.1 · Heilig Bogen (The Heat) (released) 3.7 · Blut (Vene) 3.5 |
-| 20 | Burner Finger (Five, Deus Ex Machina) 46.5 · Burning Full Fingers 11.3 · Blut (Vene) 7.0 · Full Release (pressure) 5.0 · Reiatsu Barrier 4.9 · kiting 4.3 |
+| 1 | Burner Finger (Two) 2.8 · Heilig Bogen (The Heat) (released) 1.4 · Burner Finger (One) 0.9 · Heizen 0.2 · Burner Finger (Four) 0.1 · Burner Finger (Five) 0.1 |
+| 5 | Heilig Bogen (The Heat) (released) 6.3 · Burner Finger (Two) 5.5 · Burner Finger (Four) 2.1 · Burner Finger (Five) 2.0 · Burner Finger (Three) 0.5 · Heizen 0.4 |
+| 10 | Heilig Bogen (The Heat) (released) 11.9 · Burner Finger (Five) 8.8 · Burner Finger (Two) 8.0 · Burner Finger (Four) 3.9 · Burner Finger (One) 1.5 · Burner Finger (Three) 1.4 |
+| 15 | Burner Finger (Five, Deus Ex Machina) 25.1 · Heilig Bogen (The Heat) (full) 10.3 · Heilig Bogen (The Heat) (released) 7.7 · Burner Finger (Five) 4.4 · Burner Finger (Four) 3.9 · Deus Ex Machina 2.9 |
+| 20 | Burner Finger (Five, Deus Ex Machina) 37.4 · Burning Full Fingers 6.0 · Heilig Bogen (The Heat) (full) 4.9 · Blut (Vene) 4.1 · Reiatsu Barrier 4.0 · Burner Finger (Two) 3.7 |
 
 ### the-balance
 
 | Level | Top features |
 | --- | --- |
-| 1 | Freund Schild (released) 3.0 · Gritz 0.7 · The Balance — Reaction 0.4 · flanking 0.3 · Heizen 0.2 · Blut (Vene) 0.1 |
-| 5 | Freund Schild (released) 8.5 · The Balance — Reaction 4.3 · Gritz 1.3 · Heizen 1.0 · flanking 1.0 · Blut (Vene) 0.4 |
-| 10 | The Balance — Reaction 12.3 · Heizen 7.5 · Freund Schild (released) 7.2 · Gritz 6.5 · Blut (Vene) 2.8 · flanking 1.0 |
-| 15 | The Balance — Reaction 20.3 · Freund Schild (full) 15.7 · The Balance, at Night 10.3 · Heizen 6.9 · Freund Schild (released) 6.0 · Gritz 5.2 |
-| 20 | The Balance — Reaction 31.9 · The Balance, at Night 10.9 · Freund Schild (full) 9.7 · Gritz 8.6 · Full Release (pressure) 8.1 · Blut (Vene) 7.0 |
+| 1 | Freund Schild (released) 3.4 · The Balance — Reaction 0.6 · Heizen 0.5 · healing potion 0.2 · flanking 0.2 · Blut (Vene) 0.1 |
+| 5 | Freund Schild (released) 9.8 · The Balance — Reaction 4.8 · Heizen 1.6 · flanking 0.8 · healing potion 0.5 · Blut (Vene) 0.4 |
+| 10 | Freund Schild (released) 21.7 · The Balance — Reaction 13.3 · Heizen 4.3 · Blut (Vene) 2.1 · healing potion 1.4 · flanking 1.3 |
+| 15 | Freund Schild (full) 19.2 · The Balance — Reaction 14.8 · Freund Schild (released) 12.2 · The Balance, at Night 9.7 · Heizen 3.1 · healing potion 3.1 |
+| 20 | The Balance — Reaction 34.4 · Freund Schild (full) 16.4 · The Balance, at Night 13.1 · Freund Schild (released) 6.5 · Freund Schild (severance) 6.2 · Full Release (pressure) 5.9 |
 
 ### the-thunderbolt
 
 | Level | Top features |
 | --- | --- |
-| 1 | Arcing Sword (released) 2.3 · Galvano Blast 1.7 · Gritz 0.3 · flanking 0.3 · Heizen 0.2 · Blut (Vene) 0.1 |
-| 5 | Galvano Blast 8.9 · Arcing Sword (released) 5.3 · flanking 1.0 · Blut (Vene) 0.8 · Reiatsu Barrier 0.8 · Gritz 0.7 |
-| 10 | Galvano Blast 13.0 · Galvano Javelin 3.9 · Blut (Vene) 3.5 · Arcing Sword (released) 3.4 · Heizen 2.4 · Reiatsu Barrier 2.0 |
-| 15 | Galvano Blast 23.6 · Thunderbolt Form (current) 5.4 · Arcing Sword (full) 5.2 · Blut (Vene) 4.4 · Galvano Javelin 3.5 · Reiatsu Barrier 3.5 |
-| 20 | Galvano Blast 26.1 · Electrocution 10.8 · Blut (Vene) 8.2 · Full Release (pressure) 6.7 · Reiatsu Barrier 5.4 · Galvano Javelin 5.2 |
+| 1 | Arcing Sword (released) 2.4 · Galvano Blast 1.6 · Heizen 0.3 · healing potion 0.2 · flanking 0.2 · Blut (Vene) 0.1 |
+| 5 | Arcing Sword (released) 7.7 · Galvano Blast 5.7 · Reiatsu Barrier 1.1 · Heizen 0.8 · flanking 0.8 · Blut (Vene) 0.7 |
+| 10 | Galvano Blast 16.4 · Arcing Sword (released) 10.9 · Blut (Vene) 3.7 · Galvano Javelin 3.2 · Reiatsu Barrier 2.6 · flanking 1.4 |
+| 15 | Galvano Blast 21.3 · Arcing Sword (full) 11.9 · Arcing Sword (released) 7.7 · Thunderbolt Form (current) 4.1 · Blut (Vene) 3.3 · healing potion 2.7 |
+| 20 | Galvano Blast 21.0 · Arcing Sword (full) 8.8 · Blut (Vene) 7.2 · Reiatsu Barrier 5.9 · Electrocution 5.6 · Full Release (pressure) 5.5 |
 
 ### the-miracle
 
 | Level | Top features |
 | --- | --- |
-| 1 | Sword and Shield (released) 3.7 · Gritz 0.6 · flanking 0.3 · Heizen 0.2 · Blut (Vene) 0.1 · The Miracle — Growth 0.1 |
-| 5 | Sword and Shield (released) 13.4 · flanking 1.0 · Reiatsu Barrier 0.9 · Blut (Vene) 0.8 · Heizen 0.7 · Gritz 0.7 |
-| 10 | Sword and Shield (released) 13.9 · Gritz 4.8 · Heizen 4.7 · Blut (Vene) 3.6 · The Miracle — Growth 2.5 · Reiatsu Barrier 1.6 |
-| 15 | Sword and Shield (full) 22.2 · Sword and Shield (released) 8.8 · Blut (Vene) 5.3 · Heizen 5.3 · Reiatsu Barrier 3.9 · Gritz 3.7 |
-| 20 | Sword and Shield (full) 14.6 · Blut (Vene) 10.1 · Apotheosis 8.8 · Full Release (pressure) 8.2 · Reiatsu Barrier 5.5 · Gritz 5.4 |
+| 1 | Sword and Shield (released) 3.9 · Heizen 0.3 · flanking 0.3 · healing potion 0.2 · The Miracle — Growth 0.1 · Blut (Vene) 0.1 |
+| 5 | Sword and Shield (released) 13.6 · Reiatsu Barrier 1.1 · flanking 0.8 · Heizen 0.8 · Blut (Vene) 0.7 · The Miracle — Growth 0.5 |
+| 10 | Sword and Shield (released) 28.6 · Blut (Vene) 3.4 · Heizen 2.8 · Reiatsu Barrier 2.4 · The Miracle — Growth 2.1 · flanking 1.6 |
+| 15 | Sword and Shield (full) 22.4 · Sword and Shield (released) 15.6 · healing potion 3.2 · Blut (Vene) 3.0 · Reiatsu Barrier 2.6 · Full Release (pressure) 2.3 |
+| 20 | Sword and Shield (full) 19.5 · Sword and Shield (released) 7.9 · Blut (Vene) 7.2 · Apotheosis 6.5 · Spirit Weapon (Blade) (sealed) 5.9 · Reiatsu Barrier 5.8 |
 
 ## Unmodelled
 
@@ -608,16 +613,17 @@ What each Build carries that the Simulator does not play, from the level it firs
 ## Catalogue
 
 Every class feat and class feature the class can take, marked modelled (by the spec's code), compiled (from its rule
-elements), Inert (nothing to play in these fights), partly modelled, or Unmodelled.
+elements), Inert (nothing to play in these fights), Outside combat (skills, exploration, downtime: left out of the Coverage),
+partly modelled, or Unmodelled. Coverage counts what can be used in combat.
 
-| Modelled | Compiled | Inert | Partly | Unmodelled |
-| --- | --- | --- | --- | --- |
-| 121 | 0 | 16 | 0 | 1 |
+| Modelled | Compiled | Inert | Outside combat | Partly | Unmodelled |
+| --- | --- | --- | --- | --- | --- |
+| 121 | 0 | 15 | 1 | 0 | 1 |
 
 | Level | 1 | 5 | 10 | 15 | 20 |
 | --- | --- | --- | --- | --- | --- |
 | Catalogue coverage | 98% | 99% | 99% | 99% | 99% |
 
-_Reference party: two fighters and a champion who Treats Wounds between fights (`--party no-healer`). Roster: real creatures from Monster Core and the Bestiaries (`--roster bestiary`). Targeting: focus and protection by Priority (`--targeting priority`)._
+_Reference party: fighter, redemption champion (who Treats Wounds between fights) and battle magic wizard, each a whole Build (`--party full`). Roster: real creatures from Monster Core and the Bestiaries (`--roster bestiary`). Targeting: focus and protection by Priority (`--targeting priority`). Gear: runes, potions and the rest a character of that level is expected to own (`--gear standard`). Between fights: treated until healed, an hour at most (`--rest healed`)._
 
-_Roster coverage: 52% of the abilities in these encounters' creatures are played (senses and utility spells left out); the most common left out: Swallow Whole (156), Draconic Momentum (124), Rend (112), spell: Charm (105), spell: Suggestion (95), Trample (86)._
+_Roster coverage: 72% of the abilities in these encounters' creatures are played (senses and utility spells left out); the most common left out: spell: Clear Mind (50), Camouflage (47), Reawaken! (41), Risen Commander (41), Siphon Life (41), Information Network (41)._

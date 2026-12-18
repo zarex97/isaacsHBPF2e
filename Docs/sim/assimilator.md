@@ -2,9 +2,9 @@
 
 2000 trials per cell. Each Subclass sits in the fourth seat beside the Reference party
 (named at the end of this report); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three
-fights with 10-minute rests, a Severe cell one fight with the day's budget.
+fights with a rest between them, a Severe cell one fight with the day's budget.
 
-Band: `sim/data/band.json` (2000 trials, generated 2026-12-15). ▲ above the Band's max, ▼ below its min, unmarked inside.
+Band: `sim/data/band.json` (1000 trials, generated 2026-12-18). ▲ above the Band's max, ▼ below its min, unmarked inside.
 
 ## Band position
 
@@ -12,76 +12,76 @@ Band: `sim/data/band.json` (2000 trials, generated 2026-12-15). ▲ above the Ba
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| red | 4.3 | 2.9 | 1.5 | 1.9 | 1.7 | 1.3 |
-| gold | 2.3 | -1.0 | 0.2 | 0.6 | 0.2 | 0.5 |
-| orange | 3.2 | 1.3 | 1.7 | 1.3 | 2.1 | 1.1 |
-| blue | -0.2 | 2.0 | 0.8 | 0.1 | -0.4 | 0.5 |
-| purple | 1.2 | -1.3 | -0.1 | -0.0 | 0.1 | 0.6 |
-| green | 2.4 | -0.7 | 0.5 | 0.2 | 0.7 | 0.6 |
-| black | 1.2 | -1.3 | -0.1 | -0.0 | 0.1 | 0.6 |
-| white | 2.9 | -0.4 | 0.7 | 0.1 | 0.4 | 0.6 |
-| gray | 3.4 | 2.2 | 0.9 | 1.1 | 0.8 | 0.3 |
-| *Band* | *-9.5 – 11.4* | *-14.7 – 11.1* | *-6.1 – 4.7* | *-6.1 – 2.2* | *-9.4 – 3.1* | *-7.5 – 2.4* |
+| red | 5.4 | 1.9 | 2.5 | 1.2 | 1.1 | 1.4 |
+| gold | 2.4 | 0.1 | 1.4 | -0.1 | 0.3 | 0.3 |
+| orange | 4.0 | 0.5 | 2.4 | 0.9 | 2.2 | 2.1 |
+| blue | 1.7 | 3.5 | 0.9 | -0.7 | 0.4 | 1.3 |
+| purple | 1.3 | -0.6 | 0.9 | 0.1 | 0.5 | 0.5 |
+| green | 2.4 | 0.1 | 1.4 | 0.4 | 0.6 | 0.5 |
+| black | 1.3 | -0.6 | 0.9 | 0.1 | 0.5 | 0.5 |
+| white | 2.1 | 0.8 | 1.2 | 0.4 | 0.6 | 0.6 |
+| gray | 3.1 | 1.8 | 1.3 | 0.0 | 0.8 | -0.0 |
+| *Band* | *-3.2 – 14.1* | *-10.3 – 14.4* | *-4.8 – 4.8* | *-5.6 – 4.9* | *-4.3 – 4.4* | *-5.3 – 5.3* |
 
 ### Level 5
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| red | 14.4 ▲ | 13.4 ▲ | 9.2 ▲ | 10.8 ▲ | 8.8 ▲ | 6.8 ▲ |
-| gold | 1.9 | 1.8 | 1.9 | 1.8 | 3.5 | 1.2 |
-| orange | 5.8 | 5.0 | 4.9 | 5.1 | 6.0 ▲ | 3.2 |
-| blue | 12.0 | 7.1 | 1.4 | 2.8 | 5.4 ▲ | 1.3 |
-| purple | 3.3 | 3.6 | 2.5 | 3.3 | 4.9 ▲ | 1.9 |
-| green | 0.6 | 0.8 | 1.8 | 2.4 | 3.2 | 1.0 |
-| black | 4.0 | 5.6 | 2.6 | 3.3 | 4.4 ▲ | 1.7 |
-| white | 4.7 | 4.6 | 4.2 | 3.8 | 1.7 | 2.6 |
-| gray | 3.9 | 2.9 | 2.8 | 3.8 | 4.2 ▲ | 1.9 |
-| *Band* | *-10.3 – 13.2* | *-12.8 – 12.0* | *-5.7 – 7.7* | *-9.7 – 10.1* | *-4.7 – 4.2* | *-7.2 – 6.2* |
+| red | 16.9 ▲ | 17.5 | 8.3 ▲ | 13.1 ▲ | 4.9 ▲ | 6.8 ▲ |
+| gold | 3.7 | 3.2 | 2.1 | 2.8 | 0.7 | 1.4 |
+| orange | 8.8 | 9.2 | 4.3 | 7.1 | 2.6 | 3.1 |
+| blue | 13.8 | 7.2 | 3.5 | 6.0 | 2.1 | 2.0 |
+| purple | 5.3 | 5.8 | 3.1 | 4.1 | 1.4 | 2.1 |
+| green | 4.9 | 4.9 | 1.7 | 2.8 | 0.5 | 0.9 |
+| black | 7.5 | 8.0 | 3.6 | 5.3 | 1.4 | 2.1 |
+| white | 7.7 | 6.1 | 3.5 | 5.3 | 1.3 | 2.2 |
+| gray | 7.2 | 6.8 | 2.9 | 4.7 | 0.7 | 1.4 |
+| *Band* | *-8.9 – 16.3* | *-9.5 – 17.7* | *-3.3 – 7.1* | *-4.6 – 11.8* | *-6.3 – 3.0* | *-8.2 – 5.4* |
 
 ### Level 10
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| red | 14.8 | 19.1 ▲ | 14.3 | 15.1 | 11.7 | 14.9 |
-| gold | 4.9 | 8.2 | 5.3 | 4.7 | 6.4 | 5.3 |
-| orange | 10.3 | 16.5 | 10.5 | 9.9 | 8.6 | 9.0 |
-| blue | 16.7 | 19.4 ▲ | 9.9 | 11.5 | 8.9 | 9.8 |
-| purple | 10.3 | 13.9 | 9.7 | 9.5 | 9.5 | 9.2 |
-| green | 6.6 | 10.4 | 6.4 | 4.4 | 5.5 | 4.1 |
-| black | 9.4 | 13.2 | 8.2 | 7.9 | 7.5 | 6.2 |
-| white | 4.8 | 9.3 | 5.8 | 4.3 | 5.2 | 3.7 |
-| gray | 2.7 | 6.9 | 3.8 | 2.8 | 4.4 | 2.5 |
-| *Band* | *-6.6 – 20.3* | *-4.1 – 19.1* | *-1.6 – 15.9* | *-3.0 – 18.9* | *-1.1 – 13.7* | *-1.6 – 18.7* |
+| red | 14.4 | 15.2 | 21.6 ▲ | 22.3 ▲ | 18.7 | 21.6 |
+| gold | 4.2 | 6.2 | 10.6 | 14.6 | 12.4 | 15.2 |
+| orange | 12.3 | 12.9 | 18.3 | 18.4 | 15.4 | 18.7 |
+| blue | 13.4 | 10.5 | 17.3 | 17.6 | 17.3 | 19.4 |
+| purple | 9.8 | 10.0 | 15.9 | 16.7 | 15.9 | 18.4 |
+| green | 8.4 | 8.8 | 13.2 | 14.0 | 12.2 | 14.5 |
+| black | 9.0 | 9.7 | 14.5 | 16.4 | 13.7 | 16.6 |
+| white | 6.9 | 8.9 | 13.3 | 12.8 | 11.6 | 13.5 |
+| gray | 4.3 | 7.6 | 10.8 | 10.1 | 7.1 | 11.1 |
+| *Band* | *-8.0 – 16.3* | *-8.5 – 17.8* | *-2.9 – 21.3* | *-2.5 – 19.5* | *0.6 – 33.0* | *2.8 – 29.8* |
 
 ### Level 15
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| red | 15.6 | 14.9 | 10.8 | 6.8 | 9.2 | -4.4 |
-| gold | 6.9 | 4.7 | 5.4 | 2.1 | 6.5 | -5.8 |
-| orange | 16.3 | 14.1 | 10.5 | 5.0 | 9.0 | -5.5 |
-| blue | 18.6 | 14.4 | 9.9 | 6.7 | 9.2 | -5.5 |
-| purple | 14.8 | 12.9 | 10.7 | 7.4 | 10.6 | -4.3 |
-| green | 11.7 | 8.8 | 7.7 | 2.1 | 6.8 | -9.2 |
-| black | 12.6 | 11.4 | 8.2 | 3.2 | 8.2 | -6.6 |
-| white | 8.0 | 6.7 | 7.2 | 2.4 | 6.2 | -7.5 |
-| gray | 7.6 | 7.7 | 5.3 | 0.4 | 6.4 | -8.7 |
-| *Band* | *0.2 – 21.8* | *-5.0 – 20.5* | *-0.1 – 12.8* | *-7.2 – 13.4* | *-0.4 – 17.7* | *-18.6 – 9.5* |
+| red | 11.9 | 13.4 | 20.3 | 17.2 | 18.7 | 18.4 |
+| gold | 6.1 | 6.5 | 14.3 | 11.1 | 11.8 | 15.7 |
+| orange | 11.8 | 13.4 | 19.1 | 17.2 | 17.3 | 18.2 |
+| blue | 8.2 | 9.3 | 20.3 | 18.4 | 17.5 | 17.9 |
+| purple | 10.9 | 10.5 | 20.9 | 19.2 | 21.1 | 19.8 |
+| green | 9.1 | 9.3 | 17.1 | 13.6 | 14.3 | 13.6 |
+| black | 9.8 | 9.6 | 17.3 | 15.5 | 15.3 | 14.7 |
+| white | 8.5 | 9.2 | 16.8 | 12.7 | 13.6 | 15.3 |
+| gray | 8.5 | 7.4 | 15.1 | 10.4 | 10.2 | 12.9 |
+| *Band* | *-4.3 – 15.2* | *-1.0 – 18.1* | *8.0 – 23.8* | *8.7 – 27.9* | *1.6 – 33.6* | *6.0 – 32.9* |
 
 ### Level 20
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| red | 27.0 ▲ | 17.7 ▲ | 16.7 | 5.4 | 18.3 ▲ | 12.7 |
-| gold | 24.3 ▲ | 15.9 ▲ | 17.3 | 5.5 | 17.5 ▲ | 7.4 |
-| orange | 24.2 ▲ | 15.7 ▲ | 17.8 ▲ | 4.9 | 17.6 ▲ | 5.9 |
-| blue | 25.2 ▲ | 17.2 ▲ | 13.2 | 3.4 | 17.5 ▲ | 7.1 |
-| purple | 24.4 ▲ | 16.8 ▲ | 17.4 | 6.0 | 17.9 ▲ | 9.1 |
-| green | 25.7 ▲ | 16.2 ▲ | 16.4 | 3.5 | 15.0 ▲ | 7.7 |
-| black | 24.6 ▲ | 16.9 ▲ | 16.3 | 4.0 | 16.1 ▲ | 6.5 |
-| white | 19.7 ▲ | 8.5 ▲ | 11.9 | 0.4 | 14.2 ▲ | -0.6 |
-| gray | 19.9 ▲ | 8.1 ▲ | 12.1 | -0.1 | 13.9 ▲ | -1.6 |
-| *Band* | *-2.2 – 13.0* | *-9.4 – 7.1* | *-0.5 – 17.6* | *-5.0 – 13.7* | *-1.1 – 13.2* | *-15.2 – 22.3* |
+| red | 28.6 ▲ | 14.9 ▲ | 30.6 | 25.0 | 28.7 | 33.4 |
+| gold | 27.0 ▲ | 14.9 ▲ | 29.1 | 24.0 | 29.4 | 31.7 |
+| orange | 30.1 ▲ | 15.6 ▲ | 30.4 | 25.3 | 30.0 | 32.0 |
+| blue | 29.9 ▲ | 17.1 ▲ | 30.5 | 25.6 | 29.0 | 32.0 |
+| purple | 27.1 ▲ | 15.5 ▲ | 31.3 | 25.1 | 30.5 | 31.7 |
+| green | 26.9 ▲ | 14.9 ▲ | 30.4 | 22.7 | 28.5 | 32.6 |
+| black | 27.3 ▲ | 15.5 ▲ | 30.7 | 24.0 | 27.7 | 31.7 |
+| white | 20.2 | 11.8 | 26.0 | 18.0 | 25.0 | 29.6 |
+| gray | 19.4 | 11.9 | 26.5 | 19.6 | 24.0 | 28.3 |
+| *Band* | *-4.2 – 24.6* | *-4.6 – 14.3* | *6.4 – 32.2* | *2.8 – 28.6* | *7.7 – 40.8* | *8.8 – 38.3* |
 
 ## Sibling spread
 
@@ -90,11 +90,15 @@ sibling tolerance). ⚠ marks a spread wider than the tolerance, naming the two 
 
 | Level | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 4.5 / 18.6 | 4.2 / 25.8 | 1.8 / 6.5 | 1.9 / 6.0 | 2.4 / 8.1 | 1.0 / 6.9 |
-| 5 | 13.9 / 20.9 | 12.6 / 25.3 | 7.8 / 8.7 | 9.0 / 11.4 | 7.1 / 7.5 | 5.7 / 7.8 |
-| 10 | 13.9 / 17.9 | 12.5 / 19.7 | 10.5 / 13.0 | 12.3 / 16.8 | 7.3 / 11.6 | 12.4 / 22.2 |
-| 15 | 11.7 / 16.0 | 10.2 / 13.9 | 5.4 / 11.7 | 7.0 / 13.4 | 4.4 / 15.0 | 4.9 / 15.6 |
-| 20 | 7.4 / 20.8 | 9.7 / 16.5 | 5.9 / 15.1 | 6.1 / 16.4 | 4.4 / 14.3 | 14.3 / 25.8 |
+| 1 | 4.2 / 12.1 | 4.1 / 16.8 | 1.7 / 11.3 | 2.0 / 7.2 | 1.9 / 5.8 | 2.1 / 7.3 |
+| 5 | 13.2 / 18.8 | 14.3 / 19.7 | 6.5 / 9.1 | ⚠ 10.3 / 10.0 | 4.4 / 7.0 | 5.8 / 9.6 |
+| 10 | 10.2 / 17.3 | 9.0 / 15.6 | 11.0 / 17.9 | 12.2 / 16.6 | 11.6 / 22.0 | 10.5 / 20.3 |
+| 15 | 5.8 / 15.2 | 6.9 / 11.3 | 6.6 / 13.9 | 8.9 / 11.8 | 10.8 / 22.6 | 6.9 / 18.5 |
+| 20 | 10.8 / 19.6 | 5.3 / 11.4 | 5.4 / 22.8 | 7.6 / 15.9 | 6.6 / 34.4 | 5.1 / 32.4 |
+
+Wider than the tolerance:
+
+- **5 squad-severe**: red 13.1 to green 2.8 (spread 10.3, tolerance 10.0)
 
 ## Coverage
 
@@ -122,71 +126,71 @@ value of the actions it denied.
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| red | 5.2 | 0.4 | 0.2 | 0.0 | 0.0 | 2.09 | 31% |
-| gold | 4.5 | 0.4 | 0.2 | 0.0 | 0.0 | 2.18 | 31% |
-| orange | 5.1 | 0.4 | 0.2 | 0.0 | 0.0 | 2.13 | 30% |
-| blue | 4.1 | 0.4 | 0.3 | 0.0 | 0.0 | 2.18 | 31% |
-| purple | 4.4 | 0.4 | 0.2 | 0.0 | 0.0 | 2.19 | 31% |
-| green | 4.4 | 0.4 | 0.3 | 0.2 | 0.0 | 2.19 | 31% |
-| black | 4.4 | 0.4 | 0.2 | 0.0 | 0.0 | 2.19 | 31% |
-| white | 4.4 | 0.4 | 0.3 | 0.0 | 0.0 | 2.18 | 31% |
-| gray | 4.7 | 0.4 | 0.3 | 0.0 | 0.0 | 2.15 | 30% |
+| red | 4.7 | 0.3 | 0.2 | 0.2 | 0.0 | 2.44 | 34% |
+| gold | 4.0 | 0.3 | 0.2 | 0.2 | 0.0 | 2.53 | 35% |
+| orange | 4.4 | 0.3 | 0.2 | 0.2 | 0.0 | 2.48 | 33% |
+| blue | 3.5 | 0.3 | 0.4 | 0.2 | 0.0 | 2.53 | 34% |
+| purple | 4.0 | 0.3 | 0.2 | 0.2 | 0.0 | 2.53 | 35% |
+| green | 4.0 | 0.3 | 0.3 | 0.5 | 0.0 | 2.53 | 34% |
+| black | 4.0 | 0.3 | 0.2 | 0.2 | 0.0 | 2.53 | 35% |
+| white | 3.9 | 0.3 | 0.3 | 0.2 | 0.0 | 2.53 | 34% |
+| gray | 4.2 | 0.3 | 0.4 | 0.2 | 0.0 | 2.51 | 34% |
 
 ### Level 5
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| red | 24.1 | 0.8 | 1.1 | 0.0 | 0.0 | 2.61 | 23% |
-| gold | 13.3 | 1.0 | 0.3 | 0.0 | 0.1 | 3.07 | 30% |
-| orange | 16.9 | 1.0 | 1.1 | 0.0 | 0.0 | 2.93 | 28% |
-| blue | 14.3 | 1.0 | 0.6 | 0.0 | 1.6 | 2.99 | 26% |
-| purple | 14.8 | 0.9 | 0.5 | 0.0 | 0.0 | 3.00 | 29% |
-| green | 13.0 | 0.9 | 1.1 | 0.6 | 0.0 | 3.11 | 30% |
-| black | 15.0 | 1.5 | 0.6 | 0.0 | 0.0 | 2.97 | 30% |
-| white | 14.4 | 1.0 | 1.4 | 0.0 | 0.0 | 3.04 | 28% |
-| gray | 14.4 | 1.0 | 1.1 | 0.0 | 0.0 | 3.03 | 29% |
+| red | 22.9 | 0.5 | 0.8 | 0.4 | 0.0 | 2.95 | 20% |
+| gold | 11.7 | 0.7 | 0.4 | 0.7 | 0.1 | 3.52 | 26% |
+| orange | 14.9 | 0.8 | 1.1 | 0.6 | 0.0 | 3.34 | 23% |
+| blue | 14.1 | 0.6 | 0.7 | 0.7 | 1.4 | 3.39 | 21% |
+| purple | 13.4 | 0.7 | 0.5 | 0.7 | 0.0 | 3.43 | 25% |
+| green | 11.5 | 0.7 | 1.1 | 1.2 | 0.0 | 3.52 | 26% |
+| black | 13.7 | 1.0 | 0.6 | 0.7 | 0.0 | 3.37 | 25% |
+| white | 12.7 | 0.7 | 1.3 | 0.6 | 0.0 | 3.43 | 24% |
+| gray | 12.7 | 0.7 | 1.1 | 0.7 | 0.0 | 3.45 | 24% |
 
 ### Level 10
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| red | 45.4 | 2.3 | 2.9 | 0.0 | 0.6 | 4.84 | 80% |
-| gold | 31.0 | 1.2 | 1.9 | 0.0 | 0.5 | 5.44 | 88% |
-| orange | 37.3 | 1.7 | 4.2 | 0.0 | 0.7 | 5.23 | 83% |
-| blue | 36.1 | 1.3 | 2.2 | 0.0 | 4.5 | 5.13 | 79% |
-| purple | 38.9 | 1.6 | 2.2 | 0.0 | 0.6 | 5.12 | 85% |
-| green | 31.7 | 1.6 | 2.7 | 2.7 | 0.7 | 5.51 | 87% |
-| black | 34.3 | 2.3 | 3.3 | 0.0 | 0.6 | 5.30 | 86% |
-| white | 27.3 | 1.6 | 4.8 | 0.0 | 0.6 | 5.69 | 87% |
-| gray | 25.0 | 1.7 | 5.1 | 0.5 | 0.7 | 5.77 | 88% |
+| red | 49.7 | 2.2 | 2.2 | 1.4 | 0.4 | 4.06 | 48% |
+| gold | 35.6 | 1.1 | 3.9 | 1.7 | 0.4 | 4.49 | 60% |
+| orange | 43.3 | 1.8 | 3.3 | 1.6 | 0.5 | 4.26 | 52% |
+| blue | 43.3 | 0.9 | 2.3 | 1.2 | 3.3 | 4.32 | 50% |
+| purple | 43.4 | 1.3 | 2.9 | 1.6 | 0.5 | 4.28 | 55% |
+| green | 36.3 | 1.4 | 2.7 | 4.1 | 0.5 | 4.50 | 56% |
+| black | 39.1 | 2.2 | 3.0 | 1.7 | 0.4 | 4.38 | 56% |
+| white | 32.0 | 1.7 | 4.1 | 1.8 | 0.4 | 4.61 | 57% |
+| gray | 29.2 | 1.7 | 4.1 | 2.4 | 0.5 | 4.74 | 60% |
 
 ### Level 15
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| red | 57.3 | 3.8 | 5.5 | 0.0 | 1.0 | 5.12 | 82% |
-| gold | 39.3 | 2.1 | 4.7 | 0.0 | 0.5 | 5.35 | 87% |
-| orange | 55.5 | 3.0 | 7.9 | 0.0 | 0.6 | 5.24 | 82% |
-| blue | 50.2 | 2.1 | 4.3 | 0.0 | 7.8 | 5.21 | 79% |
-| purple | 55.8 | 2.8 | 6.1 | 0.0 | 11.4 | 5.17 | 82% |
-| green | 52.5 | 2.8 | 8.6 | 6.1 | 0.7 | 5.47 | 84% |
-| black | 51.4 | 3.9 | 7.3 | 2.5 | 1.0 | 5.29 | 84% |
-| white | 43.0 | 3.0 | 10.9 | 0.0 | 0.7 | 5.54 | 86% |
-| gray | 40.6 | 2.8 | 15.0 | 0.6 | 0.7 | 5.65 | 86% |
+| red | 61.1 | 3.4 | 4.9 | 3.7 | 0.7 | 4.58 | 39% |
+| gold | 43.4 | 1.8 | 7.1 | 4.1 | 0.4 | 4.94 | 45% |
+| orange | 58.4 | 2.6 | 7.2 | 3.8 | 0.5 | 4.63 | 40% |
+| blue | 57.1 | 1.4 | 4.7 | 2.8 | 5.7 | 4.68 | 40% |
+| purple | 57.8 | 2.1 | 7.2 | 3.9 | 10.2 | 4.61 | 37% |
+| green | 49.2 | 2.0 | 6.9 | 9.3 | 0.5 | 4.90 | 42% |
+| black | 52.7 | 3.0 | 7.1 | 6.4 | 0.7 | 4.79 | 42% |
+| white | 42.3 | 3.1 | 8.7 | 4.0 | 0.5 | 4.95 | 42% |
+| gray | 39.0 | 2.4 | 11.7 | 4.9 | 0.6 | 5.11 | 44% |
 
 ### Level 20
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| red | 142.7 | 4.3 | 42.4 | 9.7 | 21.6 | 5.21 | 85% |
-| gold | 133.4 | 3.3 | 43.0 | 9.7 | 22.8 | 5.29 | 86% |
-| orange | 132.1 | 3.3 | 42.8 | 9.6 | 22.7 | 5.31 | 87% |
-| blue | 128.1 | 2.7 | 46.2 | 9.7 | 24.6 | 5.37 | 87% |
-| purple | 135.5 | 3.3 | 43.3 | 9.6 | 22.4 | 5.25 | 86% |
-| green | 129.6 | 3.6 | 42.3 | 12.9 | 23.7 | 5.37 | 87% |
-| black | 130.5 | 4.2 | 44.2 | 9.7 | 21.3 | 5.36 | 87% |
-| white | 106.0 | 3.6 | 45.4 | 9.6 | 23.4 | 5.79 | 91% |
-| gray | 105.7 | 3.6 | 44.5 | 9.6 | 23.6 | 5.79 | 91% |
+| red | 115.9 | 3.9 | 34.9 | 8.8 | 20.6 | 4.22 | 44% |
+| gold | 111.5 | 2.9 | 34.7 | 8.8 | 21.5 | 4.30 | 44% |
+| orange | 112.5 | 3.5 | 34.9 | 8.9 | 21.5 | 4.23 | 43% |
+| blue | 108.5 | 2.3 | 38.6 | 8.9 | 22.7 | 4.31 | 41% |
+| purple | 113.3 | 2.9 | 35.1 | 8.8 | 21.1 | 4.26 | 43% |
+| green | 108.5 | 2.9 | 35.0 | 11.0 | 21.0 | 4.34 | 44% |
+| black | 111.0 | 4.0 | 34.4 | 8.7 | 20.4 | 4.28 | 45% |
+| white | 87.8 | 3.4 | 35.8 | 9.5 | 22.4 | 4.65 | 48% |
+| gray | 86.8 | 3.3 | 34.8 | 9.5 | 21.9 | 4.67 | 49% |
 
 ## Top features by Counterfactual credit
 
@@ -196,91 +200,91 @@ Credit per round (damage dealt, rolls moved, damage prevented, healing, denial),
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.2 · Instinct (Red) 0.4 · flanking 0.4 · Iron 0.3 · Carapace Block 0.2 |
-| 5 | Instinct (Red) 6.8 · Carapace Strike 5.3 · Spit 4.7 · Ruby 2.4 · Garnet 2.2 · Molten Carapace 1.3 |
-| 10 | Carapace Strike 12.7 · Instinct (Red) 7.6 · Ruby 4.9 · Spit 4.9 · Symbiotic Reflex 3.9 · Garnet 3.9 |
-| 15 | Carapace Strike 16.3 · Instinct (Red) 11.4 · Symbiotic Reflex 5.6 · Ruby 5.4 · Spit 5.0 · Amethyst 4.3 |
-| 20 | Instinct (Red) 28.3 · Cobalt (Arcane Channel) 24.1 · Amethyst 21.8 · Ruby 13.1 · Carapace Strike 13.0 · Sapphire 11.8 |
+| 1 | Carapace Strike 3.7 · Instinct (Red) 0.3 · flanking 0.2 · healing potion 0.2 · Iron 0.2 · Carapace Block 0.2 |
+| 5 | Instinct (Red) 6.4 · Carapace Strike 5.3 · Spit 4.5 · Ruby 2.2 · Garnet 2.0 · Molten Carapace 0.9 |
+| 10 | Carapace Strike 17.9 · Spit 8.2 · Instinct (Red) 6.9 · Ruby 4.2 · Symbiotic Reflex 3.5 · Garnet 3.2 |
+| 15 | Carapace Strike 21.4 · Instinct (Red) 10.5 · Spit 8.4 · Symbiotic Reflex 4.5 · Ruby 4.5 · Amethyst 4.0 |
+| 20 | Cobalt (Arcane Channel) 25.2 · Amethyst 20.3 · Instinct (Red) 20.1 · Carapace Strike 15.1 · Ruby 8.5 · Sapphire 8.0 |
 
 ### gold
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.2 · flanking 0.4 · Carapace Block 0.2 |
-| 5 | Carapace Strike 11.8 · flanking 0.9 · Spit 0.6 · Topaz 0.4 · Barbed Growth 0.4 · Carapace Block 0.3 |
-| 10 | Carapace Strike 8.1 · Ruby 5.9 · Instinct (Red) 4.6 · Spit 4.0 · Symbiotic Reflex 3.2 · Molten Carapace 2.4 |
-| 15 | Carapace Strike 12.6 · Instinct (Red) 5.6 · Ruby 5.5 · Symbiotic Reflex 5.0 · Spit 4.1 · Molten Carapace 3.0 |
-| 20 | Instinct (Red) 28.2 · Cobalt (Arcane Channel) 24.1 · Amethyst 22.1 · Carapace Strike 13.1 · Sapphire 11.7 · Diamond 11.5 |
+| 1 | Carapace Strike 3.7 · healing potion 0.3 · flanking 0.3 · Carapace Block 0.2 |
+| 5 | Carapace Strike 10.3 · healing potion 0.8 · flanking 0.7 · Spit 0.6 · Topaz 0.3 · Carapace Block 0.2 |
+| 10 | Carapace Strike 11.8 · Spit 8.0 · Ruby 4.7 · Instinct (Red) 4.2 · Symbiotic Reflex 3.3 · resistances 2.1 |
+| 15 | Carapace Strike 16.8 · Spit 7.3 · Instinct (Red) 5.3 · Ruby 4.7 · Symbiotic Reflex 4.4 · healing potion 4.1 |
+| 20 | Cobalt (Arcane Channel) 26.1 · Amethyst 20.5 · Instinct (Red) 20.4 · Carapace Strike 14.8 · Sapphire 8.2 · Diamond 6.9 |
 
 ### orange
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.8 · flanking 0.4 · Carapace Block 0.2 |
-| 5 | Carapace Strike 12.5 · Carnelian 1.3 · Spit 1.2 · Instinct (Orange) 1.0 · Mercury 1.0 · flanking 0.9 |
-| 10 | Carapace Strike 12.9 · Instinct (Red) 5.8 · Symbiotic Reflex 4.4 · Ruby 4.2 · Spit 4.1 · Mercury 2.9 |
-| 15 | Carapace Strike 14.8 · Instinct (Red) 8.4 · Ruby 5.6 · Hammerform 4.6 · Symbiotic Reflex 4.3 · Mercury (Pass Through) 3.7 |
-| 20 | Instinct (Red) 27.7 · Cobalt (Arcane Channel) 23.3 · Amethyst 22.1 · Carapace Strike 13.0 · Sapphire 11.8 · Diamond 11.3 |
+| 1 | Carapace Strike 4.1 · flanking 0.3 · healing potion 0.3 · Carapace Block 0.2 |
+| 5 | Carapace Strike 10.8 · Spit 1.4 · Carnelian 1.1 · Instinct (Orange) 0.9 · Mercury 0.9 · flanking 0.7 |
+| 10 | Carapace Strike 18.4 · Spit 6.8 · Instinct (Red) 5.2 · Symbiotic Reflex 4.0 · Ruby 3.3 · flanking 1.7 |
+| 15 | Carapace Strike 17.3 · Instinct (Red) 7.9 · Hammerform 7.9 · Spit 5.6 · Ruby 4.4 · healing potion 3.8 |
+| 20 | Cobalt (Arcane Channel) 24.7 · Amethyst 21.0 · Instinct (Red) 20.5 · Carapace Strike 15.8 · Sapphire 8.3 · Diamond 6.8 |
 
 ### blue
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 3.8 · flanking 0.4 · Carapace Block 0.2 · Cobalt (Arcane Channel) 0.1 · Instinct (Blue) 0.1 |
-| 5 | Cobalt (Arcane Channel) 5.8 · Carapace Strike 5.7 · Sapphire 1.9 · Cold Reading 1.6 · flanking 1.0 · Barbed Growth 0.5 |
-| 10 | Cobalt (Arcane Channel) 8.4 · Carapace Strike 6.8 · Instinct (Red) 6.5 · Sapphire 4.8 · Symbiotic Reflex 3.8 · Cold Reading 3.6 |
-| 15 | Carapace Strike 10.7 · Instinct (Red) 10.0 · Cobalt (Arcane Channel) 8.3 · Cold Reading 5.7 · Sapphire 5.4 · Ruby 5.1 |
-| 20 | Instinct (Red) 25.4 · Cobalt (Arcane Channel) 22.9 · Amethyst 19.1 · Sapphire 12.6 · Carapace Strike 12.0 · Diamond 11.6 |
+| 1 | Carapace Strike 3.2 · flanking 0.3 · Carapace Block 0.2 · healing potion 0.2 · Cobalt (Arcane Channel) 0.1 · Instinct (Blue) 0.1 |
+| 5 | Cobalt (Arcane Channel) 6.0 · Carapace Strike 5.4 · Sapphire 1.8 · Cold Reading 1.3 · healing potion 0.7 · flanking 0.5 |
+| 10 | Cobalt (Arcane Channel) 14.8 · Carapace Strike 8.0 · Instinct (Red) 6.0 · Sapphire 4.5 · Symbiotic Reflex 4.2 · Ruby 3.1 |
+| 15 | Cobalt (Arcane Channel) 14.5 · Carapace Strike 12.4 · Instinct (Red) 9.7 · Sapphire 5.8 · Symbiotic Reflex 4.6 · Ruby 4.5 |
+| 20 | Cobalt (Arcane Channel) 26.8 · Instinct (Red) 18.9 · Amethyst 18.7 · Carapace Strike 12.5 · Sapphire 9.7 · Diamond 8.2 |
 
 ### purple
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.2 · flanking 0.4 · Carapace Block 0.2 |
-| 5 | Carapace Strike 10.1 · Amethyst 1.7 · Nickel (Aberrant Gland) 1.2 · Spit 1.1 · flanking 0.9 · Barbed Growth 0.4 |
-| 10 | Carapace Strike 10.2 · Instinct (Red) 6.4 · Spit 4.3 · Amethyst 4.1 · Symbiotic Reflex 3.7 · Ruby 3.5 |
-| 15 | Carapace Strike 17.2 · Amethyst 15.1 · Instinct (Red) 10.7 · Symbiotic Reflex 5.4 · Ruby 5.3 · Spit 5.0 |
-| 20 | Instinct (Red) 27.9 · Amethyst 26.9 · Cobalt (Arcane Channel) 24.3 · Carapace Strike 12.6 · Sapphire 11.6 · Diamond 11.6 |
+| 1 | Carapace Strike 3.7 · healing potion 0.3 · flanking 0.3 · Carapace Block 0.2 |
+| 5 | Carapace Strike 9.7 · Amethyst 1.6 · Spit 1.3 · healing potion 0.7 · flanking 0.6 · Carapace Block 0.3 |
+| 10 | Carapace Strike 14.3 · Spit 9.1 · Instinct (Red) 5.9 · Amethyst 4.1 · Symbiotic Reflex 3.3 · Ruby 3.0 |
+| 15 | Carapace Strike 20.6 · Amethyst 13.7 · Instinct (Red) 9.6 · Spit 8.9 · Symbiotic Reflex 4.5 · Ruby 4.2 |
+| 20 | Cobalt (Arcane Channel) 26.4 · Amethyst 24.3 · Instinct (Red) 20.1 · Carapace Strike 14.3 · Sapphire 8.2 · Quartz 7.5 |
 
 ### green
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.2 · flanking 0.3 · Instinct (Green) 0.2 · Carapace Block 0.2 · Chromium 0.2 |
-| 5 | Carapace Strike 11.8 · flanking 0.9 · Instinct (Green) 0.6 · Spit 0.6 · Chromium 0.5 · Barbed Growth 0.3 |
-| 10 | Carapace Strike 12.6 · Instinct (Red) 4.8 · Ruby 4.2 · Symbiotic Reflex 3.8 · Spit 3.6 · Emerald 1.9 |
-| 15 | Carapace Strike 20.8 · Instinct (Red) 7.6 · Emerald 6.3 · Ruby 6.2 · Symbiotic Reflex 6.0 · Garnet 3.9 |
-| 20 | Instinct (Red) 27.2 · Amethyst 22.8 · Cobalt (Arcane Channel) 19.7 · Carapace Strike 14.5 · Sapphire 12.3 · Emerald 11.5 |
+| 1 | Carapace Strike 3.8 · Instinct (Green) 0.3 · flanking 0.3 · healing potion 0.2 · Carapace Block 0.2 · Chromium 0.2 |
+| 5 | Carapace Strike 10.5 · healing potion 0.7 · flanking 0.7 · Spit 0.6 · Instinct (Green) 0.5 · Chromium 0.5 |
+| 10 | Carapace Strike 16.5 · Spit 6.9 · Instinct (Red) 4.0 · Symbiotic Reflex 3.4 · Ruby 3.2 · healing potion 1.9 |
+| 15 | Carapace Strike 22.7 · Instinct (Red) 6.1 · Spit 6.1 · Emerald 4.8 · Symbiotic Reflex 4.6 · Ruby 4.4 |
+| 20 | Cobalt (Arcane Channel) 22.4 · Amethyst 20.5 · Instinct (Red) 19.8 · Carapace Strike 16.1 · Sapphire 8.2 · Emerald 7.8 |
 
 ### black
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.2 · flanking 0.4 · Carapace Block 0.2 |
-| 5 | Carapace Strike 11.1 · Amethyst 1.9 · Spit 1.2 · Instinct (Black) 0.9 · flanking 0.6 · Barbed Growth 0.3 |
-| 10 | Carapace Strike 12.7 · Instinct (Red) 4.8 · Symbiotic Reflex 4.2 · Spit 4.0 · Amethyst 3.1 · Jet 2.9 |
-| 15 | Carapace Strike 16.3 · Instinct (Red) 9.5 · Symbiotic Reflex 6.2 · Spit 5.4 · Amethyst 4.7 · Ruby 4.5 |
-| 20 | Instinct (Red) 27.5 · Cobalt (Arcane Channel) 22.7 · Amethyst 21.4 · Carapace Strike 13.4 · Sapphire 11.7 · Diamond 11.0 |
+| 1 | Carapace Strike 3.7 · healing potion 0.3 · flanking 0.3 · Carapace Block 0.2 |
+| 5 | Carapace Strike 10.1 · Amethyst 1.7 · Spit 1.3 · healing potion 0.7 · Instinct (Black) 0.6 · flanking 0.4 |
+| 10 | Carapace Strike 17.1 · Spit 7.7 · Instinct (Red) 4.2 · Symbiotic Reflex 3.6 · Amethyst 2.8 · Jet 2.6 |
+| 15 | Carapace Strike 18.4 · Spit 9.7 · Instinct (Red) 8.1 · Symbiotic Reflex 4.5 · Amethyst 4.1 · healing potion 4.0 |
+| 20 | Cobalt (Arcane Channel) 24.4 · Instinct (Red) 20.4 · Amethyst 20.2 · Carapace Strike 15.8 · Sapphire 8.2 · Diamond 6.5 |
 
 ### white
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.3 · flanking 0.4 · Carapace Block 0.2 · Diamond 0.2 |
-| 5 | Carapace Strike 11.6 · Ruby 1.9 · flanking 0.9 · Instinct (White) 0.6 · Diamond 0.5 · Barbed Growth 0.4 |
-| 10 | Carapace Strike 16.9 · Symbiotic Reflex 3.9 · Ruby 3.5 · Diamond 2.1 · Barbed Growth 1.6 · flanking 1.5 |
-| 15 | Carapace Strike 23.9 · Symbiotic Reflex 5.9 · Ruby 5.6 · Diamond 5.6 · Garnet 3.7 · Molten Carapace 3.1 |
-| 20 | Amethyst 22.6 · Cobalt (Arcane Channel) 19.9 · Carapace Strike 17.9 · Diamond 11.7 · Sapphire 11.7 · Molten Carapace 8.6 |
+| 1 | Carapace Strike 3.7 · healing potion 0.3 · flanking 0.3 · Carapace Block 0.2 · Diamond 0.2 |
+| 5 | Carapace Strike 10.4 · Ruby 1.6 · flanking 0.7 · healing potion 0.7 · Diamond 0.5 · Instinct (White) 0.4 |
+| 10 | Carapace Strike 23.5 · Symbiotic Reflex 3.8 · Ruby 2.7 · Diamond 1.9 · healing potion 1.9 · flanking 1.6 |
+| 15 | Carapace Strike 28.5 · Symbiotic Reflex 5.0 · healing potion 4.1 · Ruby 4.0 · Diamond 3.9 · Garnet 2.7 |
+| 20 | Cobalt (Arcane Channel) 22.0 · Amethyst 21.6 · Carapace Strike 18.9 · Sapphire 8.0 · Diamond 7.1 · Emerald 5.6 |
 
 ### gray
 
 | Level | Top features |
 | --- | --- |
-| 1 | Carapace Strike 4.5 · flanking 0.4 · Carapace Block 0.1 · Diamond 0.1 · Instinct (Gray) 0.1 |
-| 5 | Carapace Strike 13.1 · flanking 0.9 · Spit 0.5 · Barbed Growth 0.4 · Diamond 0.3 · Steel 0.3 |
-| 10 | Carapace Strike 19.3 · Symbiotic Reflex 2.9 · Moonstone 2.2 · flanking 1.6 · Barbed Growth 1.6 · Hematite 1.5 |
-| 15 | Carapace Strike 24.8 · Ruby 6.6 · Symbiotic Reflex 4.2 · Diamond 3.9 · Moonstone 3.5 · Hematite 3.1 |
-| 20 | Amethyst 22.8 · Cobalt (Arcane Channel) 19.4 · Carapace Strike 18.1 · Sapphire 11.7 · Diamond 10.7 · Molten Carapace 8.5 |
+| 1 | Carapace Strike 4.0 · flanking 0.3 · healing potion 0.3 · Carapace Block 0.1 · Diamond 0.1 · Instinct (Gray) 0.1 |
+| 5 | Carapace Strike 11.6 · healing potion 0.7 · flanking 0.6 · Spit 0.5 · Diamond 0.3 · Steel 0.3 |
+| 10 | Carapace Strike 22.5 · Symbiotic Reflex 2.8 · Spit 2.7 · healing potion 2.0 · flanking 1.6 · Hematite 1.5 |
+| 15 | Carapace Strike 26.3 · Ruby 4.5 · healing potion 4.4 · Hematite 3.3 · Symbiotic Reflex 3.3 · Spit 3.3 |
+| 20 | Cobalt (Arcane Channel) 21.1 · Amethyst 21.1 · Carapace Strike 18.8 · Sapphire 8.1 · Diamond 6.4 · Hematite 6.0 |
 
 ## Unmodelled
 
@@ -578,16 +582,17 @@ What each Build carries that the Simulator does not play, from the level it firs
 ## Catalogue
 
 Every class feat and class feature the class can take, marked modelled (by the spec's code), compiled (from its rule
-elements), Inert (nothing to play in these fights), partly modelled, or Unmodelled.
+elements), Inert (nothing to play in these fights), Outside combat (skills, exploration, downtime: left out of the Coverage),
+partly modelled, or Unmodelled. Coverage counts what can be used in combat.
 
-| Modelled | Compiled | Inert | Partly | Unmodelled |
-| --- | --- | --- | --- | --- |
-| 113 | 0 | 36 | 0 | 21 |
+| Modelled | Compiled | Inert | Outside combat | Partly | Unmodelled |
+| --- | --- | --- | --- | --- | --- |
+| 113 | 0 | 36 | 0 | 0 | 21 |
 
 | Level | 1 | 5 | 10 | 15 | 20 |
 | --- | --- | --- | --- | --- | --- |
 | Catalogue coverage | 95% | 86% | 88% | 89% | 88% |
 
-_Reference party: two fighters and a champion who Treats Wounds between fights (`--party no-healer`). Roster: real creatures from Monster Core and the Bestiaries (`--roster bestiary`). Targeting: focus and protection by Priority (`--targeting priority`)._
+_Reference party: fighter, redemption champion (who Treats Wounds between fights) and battle magic wizard, each a whole Build (`--party full`). Roster: real creatures from Monster Core and the Bestiaries (`--roster bestiary`). Targeting: focus and protection by Priority (`--targeting priority`). Gear: runes, potions and the rest a character of that level is expected to own (`--gear standard`). Between fights: treated until healed, an hour at most (`--rest healed`)._
 
-_Roster coverage: 52% of the abilities in these encounters' creatures are played (senses and utility spells left out); the most common left out: Swallow Whole (156), Draconic Momentum (124), Rend (112), spell: Charm (105), spell: Suggestion (95), Trample (86)._
+_Roster coverage: 72% of the abilities in these encounters' creatures are played (senses and utility spells left out); the most common left out: spell: Clear Mind (50), Camouflage (47), Reawaken! (41), Risen Commander (41), Siphon Life (41), Information Network (41)._
