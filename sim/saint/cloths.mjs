@@ -99,6 +99,8 @@ function stepTo(id, feature, feet, extra = {}) {
 function negate(fight, owner, actor, action, choice, feature) {
     const est = choice.targets.length ? Math.max(0, E.scoreOf(fight, actor, { action, targets: [...choice.targets] }, actor)) : 0;
     choice.targets.splice(0);
+    // A creature's own ability (Swallow Whole, a Pounce) reads its target as it runs: with none left it is called off.
+    if (action.kind === "custom") choice.countered = true;
     fight.telemetry.add(owner.seat, "mitigated", est, feature);
 }
 

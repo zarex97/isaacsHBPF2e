@@ -85,6 +85,13 @@ for (const [name, file] of specs) {
     }
     for (const slug of Object.keys(meta.marks ?? {})) if (!seen.has(slug)) failures.push(`${name}: meta.marks names "${slug}", which is not in the Catalogue`);
 }
+// A negated creature ability is called off: run with no target, it would crash the fight (Swallow Whole, a Pounce).
+const { negate } = await import("../sim/saint/cloths.mjs");
+for (const [kind, off] of [["custom", true], ["strike", false]]) {
+    const choice = { targets: [] };
+    negate({ telemetry: { add() {} } }, { seat: "seat4" }, {}, { kind }, choice, "Sever");
+    if (Boolean(choice.countered) !== off) failures.push(`saint: a negated ${kind} action is ${off ? "not " : ""}called off`);
+}
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {
     console.error(`Simulator spec check failed (${failures.length}):\n  ${[...new Set(failures)].slice(0, 40).join("\n  ")}`);
