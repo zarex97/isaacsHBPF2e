@@ -936,6 +936,8 @@ export const spirits = {
                             // Turned on its own side, or on nobody, the blow your party would have taken is prevented.
                             if (!stand || stand === fellow) fight.telemetry.add(owner.seat, "mitigated", expected(fight, actor, action, owner), sk.name);
                             choice.targets = choice.targets.map((t) => (t === owner ? stand : t)).filter(Boolean);
+                            // Aimed at nobody, a creature's own ability (Swallow Whole, a Pounce) is called off.
+                            if (!choice.targets.length && action.kind === "custom") choice.countered = true;
                         }
                         if (!marked(actor, owner, HYP) || !choice.targets.includes(owner)) return;
                         const ev = expected(fight, actor, action, owner);
