@@ -11,9 +11,10 @@
  * Slot keys are levels. The 1st-level Kidō pair sits at 0.8 and 0.9 (a Slot key is a level, and 1 is the feat Slot);
  * the Zanjutsu technique, chosen at 5th beside a Kidō pick, at 4.9. Both are measured at 1st/5th and 5th/10th.
  */
-import { item, itemsIn, stated } from "../content.mjs";
+import { flatModifier, item, itemsIn, stated } from "../content.mjs";
 import * as E from "../engine.mjs";
-import { DEFAULT_LINE, stateOf, techniqueActions } from "./core.mjs";
+import { unhindered } from "../field.mjs";
+import { DEFAULT_LINE, flashMove, stateOf, techniqueActions } from "./core.mjs";
 import { ZANJUTSU_TECHNIQUES, shoActions } from "./soul-reaper.mjs";
 import { balaActions } from "./hollow.mjs";
 
@@ -31,8 +32,8 @@ const ref = (slug) => `soulbound-feats/${slug}`;
  * 60-foot line at 9th, a silence at 13th, the Black Coffin at 17th.
  */
 export const KIDO_SLOTS = { 0.8: "byakurai", 0.9: "shakkaho", 5: "sai", 9: "soren-sokatsui", 13: "kin", 17: "kurohitsugi" };
-/** The other kidō a Kidō Slot or Additional Kidō may take, in the order Additional Kidō takes them (Danku, a reaction the extractor cannot read, is left out). */
-export const OTHER_KIDO = ["sokatsui", "rikujokoro", "hainawa", "kaido"];
+/** The other kidō a Kidō Slot or Additional Kidō may take, in the order Additional Kidō takes them. */
+export const OTHER_KIDO = ["sokatsui", "rikujokoro", "hainawa", "kaido", "danku"];
 /** The Zanjutsu Slot: the free technique Zanjutsu grants at 5th (any of level 2 or lower). */
 export const ZANJUTSU_SLOT = 4.9;
 export const ZANJUTSU_FREE = ["sokotsu", "hitotsume-nadegiri"];
@@ -183,9 +184,9 @@ export function featActions(ctx, cfg) {
         actions.push({
             id: "pressure-crush", feature: item(r).name, kind: "save", cost: 2, dc: "class", save: "fortitude", resource: { focus: stated(r, 1, "Cost 1 Reiatsu Point") },
             area: { type: "emanation", size: stated(r, 20, "20-foot emanation") }, traits: ["concentrate", "reiatsu", "soulbound"],
-            effects: Object.fromEntries(["failure", "criticalFailure"].map((d) => [d, [{ type: "condition", slug: "clumsy", value: stated(r, 1, "clumsy 1"), duration: { turns: stated(r, 10, "for 1 minute"), phase: "end" } }]])),
+            effects: Object.fromEntries(["failure", "criticalFailure"].map((d) => [d, [{ type: "condition", slug: "clumsy", value: stated(r, 1, "clumsy 1"), duration: { turns: stated(r, 10, "for 1 minute"), phase: "end" } },
+                { type: "effect", effect: { slug: "pressure-crush", feature: item(r).name, slows: -flatModifier("soulbound-effects/effect-pressure-crush", "speed"), duration: { turns: 10, phase: "end" } } }]])),
         });
-        ctx.unmodelled.push({ item: item(r).name, what: "the 5-foot status penalty to Speeds (the engine's Speed is the spec's)" });
     }
 
     if (has("shunpo-strike") && ctx.level >= 3) {
@@ -203,8 +204,30 @@ export function featActions(ctx, cfg) {
             run: (fight, actor, choice) => {
                 const s = strikeNow(actor);
                 const t = choice.targets[0];
-                E.moveToward(fight, actor, t, actor.spec.speed ?? 25, s.reach ?? 5);
+                flashMove(cfg, fight, () => E.moveToward(fight, actor, t, actor.spec.speed ?? 25, s.reach ?? 5));
                 if (E.distance(actor, t) <= (s.reach ?? 5)) E.strike(fight, actor, { action: { ...s, feature: it.name }, targets: [t] });
+            },
+        });
+    }
+
+    if (has("descorrer")) {
+        const it = item(ref("descorrer"));
+        // A Garganta: you and up to 5 allies arrive beside the foe worth reaching. Taken when it is more than a Stride away.
+        const allies = stated(ref("descorrer"), 5, "up to 5 allies");
+        const far = stated(ref("descorrer"), 500, "up to 500 feet");
+        const walkers = (fight, actor, t) => [actor, ...E.alliesOf(fight, actor, false).filter((a) => E.isUp(a) && a.spec.formation !== "back")]
+            .filter((a) => E.distance(a, t) > cfg.reachOf(actor) + (a.spec.speed ?? 25) && !E.has(a, "grabbed") && !E.has(a, "restrained")).slice(0, allies + 1);
+        actions.push({
+            id: "descorrer", kind: "custom", cost: Number(it.system.actions.value), traits: it.system.traits.value, feature: it.name, frequency: { per: "encounter", max: it.system.frequency.max },
+            candidates: (fight, actor) => (cfg.holdsBack ? [] : E.foesOf(fight, actor).filter((f) => walkers(fight, actor, f).includes(actor)).map((f) => ({ targets: [f] }))),
+            // Each one that arrives keeps the actions the walk would have taken it (your own first move is a Flash Step's).
+            score: (fight, actor, cand) => walkers(fight, actor, cand.targets[0]).reduce((s, a) => {
+                const walk = Math.ceil((E.distance(a, cand.targets[0]) - (a === actor ? cfg.reachOf(actor) : 5)) / Math.max(5, a.spec.speed ?? 25));
+                return s + 1.2 * Math.min(3, walk) * Math.max(1, E.threatPerAction(fight, a));
+            }, 0),
+            run: (fight, actor, choice) => {
+                const [t] = choice.targets;
+                for (const a of walkers(fight, actor, t)) unhindered(fight, () => E.moveToward(fight, a, t, Math.min(far, 300), a === actor ? cfg.reachOf(actor) : 5));
             },
         });
     }
@@ -231,8 +254,7 @@ export function featActions(ctx, cfg) {
             const r = maskResist(mask.base.resist);
             if (r) out.iwr = { resistances: { bludgeoning: r, piercing: r, slashing: r } };
         }
-        if (mask && !second) out.unmodelled.push({ item: item(ASPECT.hollow).name, what: "the Speed bonus while the Face is on (the engine's Speed is the spec's)" });
-        if (mask && deeper) out.unmodelled.push({ item: item(ref("deeper-crossing")).name, what: "the Mask's extra 5 feet of Speed (the engine's Speed is the spec's)" });
+        if (mask) cfg.speeds.push((actor) => ({ status: faceOn(actor) ? mask[deeper ? "deep" : "base"].speed : 0 }));
         const uses = deeper ? item(ref("deeper-crossing")).system.rules.find((r) => r.key === "ItemAlteration" && r.property === "frequency-max").value : 1;
         actions.push({
             id: "don-the-other-face", kind: "custom", cost: 1, traits: ["concentrate", "reiatsu", "soulbound"], feature: item(FACE).name,
@@ -285,6 +307,12 @@ export function featTransforms(actions, ctx, extras = {}) {
 
     // Kidō Mastery: a destruction kidō deals one more die of its damage.
     if (has("kido-mastery")) out = out.map((a) => (isKido(a) && traitsHas(a, "destruction") ? oneMoreDie(a) : a));
+
+    // Cut the Cord: the spirit weapon's Strikes ignore the first 5 points of resistance to spirit.
+    if (has("cut-the-cord")) {
+        const amount = stated(ref("cut-the-cord"), 5, "first 5 points");
+        out = out.map((a) => (a.kind === "strike" && a.spiritWeapon ? { ...a, ignoresResistance: [...(a.ignoresResistance ?? []), { amount, types: ["spirit"] }] } : a));
+    }
 
     // Cero Doble: Cero may be a 30-foot cone, pushing 10 feet on a critical failure.
     if (has("cero-doble")) {
@@ -363,7 +391,8 @@ export function featPlugin(ctx, cfg, parts = {}) {
         types: ["undead", "spirit", "incorporeal"],
     } : null;
     if (guard) stated(ref("guard-the-threshold"), 2, "2 + your level");
-    const cord = has("cut-the-cord") ? stated(ref("cut-the-cord"), 5, "first 5 points") : 0;
+    const anchor = has("chain-anchor") ? item(ref("chain-anchor")).name : null;
+    const piel = has("segunda-piel-temprana") ? item(ref("segunda-piel-temprana")).name : null;
     const unbroken = has("unbroken-chain");
     const deepBreath = has("deep-breath") ? stated(ref("deep-breath"), 1, "2 Reiatsu Points instead of 1") : 0;
     const mask = parts.mask;
@@ -389,8 +418,16 @@ export function featPlugin(ctx, cfg, parts = {}) {
             turnEnd: ({ owner, actor }) => {
                 if (actor === owner) fs(owner).ownTurn = false;
             },
-            strike: ({ owner, actor, action }) => {
+            strike: ({ owner, actor, target, action, degree }) => {
                 if (actor === owner && action.spiritWeapon) fs(owner).strikes = (fs(owner).strikes ?? 0) + 1;
+                // Chain Anchor: a critical hit, and the creature can't Step away until the end of its next turn.
+                if (anchor && actor === owner && action.spiritWeapon && degree === E.CRITICAL_SUCCESS) {
+                    E.addEffect(target, { slug: "chain-anchor", feature: anchor, noStep: true, expiry: { of: target.id, phase: "end", turns: 1 } }, owner.id);
+                }
+                // Segunda Piel Temprana: critically hit, Hierro covers spirit damage for a round.
+                if (piel && target === owner && actor.side !== owner.side && degree === E.CRITICAL_SUCCESS) {
+                    E.addEffect(owner, { slug: "segunda-piel-temprana", feature: piel, resistances: { spirit: owner.spec.iwr?.resistances?.slashing ?? 0 }, expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
+                }
             },
             actionEnd: ({ fight, owner, actor, action, choice }) => {
                 if (actor !== owner) return;
@@ -405,13 +442,6 @@ export function featPlugin(ctx, cfg, parts = {}) {
                 owner.focus = Math.min(owner.focusMax, owner.focus + deepBreath);
             },
             beforeDamage: ({ fight, owner, actor, target, hit, physical }) => {
-                // Cut the Cord: the spirit weapon's spirit damage ignores the first 5 points of resistance to spirit.
-                if (cord && actor === owner && stateOf(owner).current?.spiritWeapon) {
-                    const res = target.spec.iwr?.resistances?.spirit ?? 0;
-                    const a = stateOf(owner).current;
-                    const spirit = a.type === "spirit" || (a.extra ?? []).some((x) => x.type === "spirit");
-                    if (res && spirit) hit.amount += Math.min(cord, res);
-                }
                 // Guard the Threshold: an ally within 15 feet hurt by an undead, spirit or incorporeal creature.
                 if (guard && target !== owner && target.side === owner.side && actor && actor.side !== owner.side && !owner.reactionUsed && E.isUp(owner)
                     && E.distance(owner, target) <= guard.within && (actor.spec.traits ?? []).some((t) => guard.types.includes(t))) {

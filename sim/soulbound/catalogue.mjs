@@ -20,6 +20,7 @@ export const PLAYED_FEATS = [
     "zanjutsu-hakuda", "zanjutsu-shitonegaeshi", "zanjutsu-sokotsu", "zanjutsu-hitotsume-nadegiri", "zanjutsu-nadegiri",
     "deeper-crossing", "kido-mastery", "zanjutsu-ikkotsu", "twin-pressure", "vollstandig-endurance", "zanjutsu-zanjutsu-kendo",
     "unbroken-chain", "second-nature",
+    "zanjutsu-footwork", "chain-anchor", "blut-discipline", "descorrer", "ghost-step", "segunda-piel-temprana", "reishi-mastery",
 ];
 
 /** A marks table, `{ status: { reason: [slugs] } }`, as `{ slug: { status, reason } }` (the first verdict holds). */
@@ -40,19 +41,10 @@ export const MARKS = marksOf({
     },
     inert: {
         "an exploration activity: nothing in a fight": ["konso"],
-        "the benchmark's creatures are neither hidden nor undetected, and Recall Knowledge is not modelled": ["spirit-sense", "pesquisa"],
-        "the benchmark's creatures use no poison or disease": ["departed-flesh"],
-        "the benchmark's creatures carry no effect, stance, aura or release state to counteract": ["seal-the-art", "sealing", "sklaverei", "reishi-mastery"],
-        "a Step, or a creature kept from Stepping, changes nothing on the one-dimensional line (the benchmark's creatures never Step)": ["zanjutsu-footwork", "chain-anchor"],
+        "a creature it senses stays hidden, and the benchmark's creatures start their fights in plain sight": ["spirit-sense", "pesquisa"],
+        "information only: the policy already reads the creature": ["reader-of-threads"],
         "Bala is already one action: two Balas for two actions are what every Hollow Build can do": ["rapid-bala"],
-        "Blut is Vene every round (Arterie is inert: the benchmark's creatures resist nothing and take no cover)": ["blut-discipline"],
-        "a teleport between places: nothing in a fight on the one-dimensional line": ["descorrer"],
-        "Flash Step already draws no reaction, and the one-dimensional line has no spaces or terrain": ["ghost-step"],
-        "the benchmark's creatures deal no spirit damage": ["segunda-piel-temprana"],
         "the benchmark's creatures never rise as undead": ["soul-sever"],
-    },
-    unmodelled: {
-        "Recall Knowledge is not modelled": ["reader-of-threads"],
     },
 });
 

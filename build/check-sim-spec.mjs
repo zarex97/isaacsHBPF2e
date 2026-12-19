@@ -145,6 +145,59 @@ if (E.addObstacle) {
         for (const id of ids) want(have.has(id), `${subclass} has no ${id}`);
     }
 }
+// What the other classes leave on the board (`sim/field.mjs`), and what a hold takes from a creature on its turn.
+if (E.addObstacle) {
+    const { addZone, flankStep, hobbleHooks, inZone, shapeOf, slowingAura, unhindered, zoneHooks, zonesOf } = await import("../sim/field.mjs");
+    const who = (id, side, x, y, spec = {}) => ({ id, side, seat: id, level: 10, hp: 100, maxHp: 100, temp: 0, spec: { size: "med", speed: 25, ac: 28, saves: {}, actions: [{ id: "claw", kind: "strike", reach: 5, traits: [] }, { id: "fireball", kind: "save", spell: true, traits: ["manipulate"] }], ...spec },
+        position: { x, y }, conditions: new Map(), effects: [], persistent: [], memory: {}, immuneTo: new Set(), attacksMade: 0 });
+    const want = (ok, what) => { if (!ok) failures.push(`field: ${what}`); };
+    const me = who("me", "party", 0, 0), ally = who("ally", "party", 0, 10), foe = who("foe", "enemy", 0, 5), far = who("far", "enemy", 60, 60);
+    const combatants = [me, ally, foe, far];
+    const fight = { combatants, byId: new Map(combatants.map((c) => [c.id, c])), round: 1 };
+    const hit = [];
+    const area = shapeOf(me, { area: { type: "emanation", size: 10 } }, null);
+    addZone(fight, me, { id: "embers", area, difficult: true, spares: true, until: { phase: "start", turns: 1 }, enter: (f, o, c) => hit.push(`enter ${c.id}`), end: (f, o, c) => hit.push(`end ${c.id}`) });
+    me.position = { x: 50, y: 50 };
+    want(inZone(zonesOf(fight, me)[0], foe), "an emanation left behind follows its caster");
+    for (const c of combatants) zoneHooks.turnEnd(fight, me, c);
+    far.position = { x: 5, y: 5 };
+    zoneHooks.moved(fight, me, far, { x: 60, y: 60 });
+    want(hit.join(", ") === "end foe, enter far", `an area left behind touched ${hit.join(", ") || "nobody"}`);
+    want(fight.obstacles?.[0]?.squares.length > 8 && fight.obstacles[0].spares === "party", "its difficult terrain is missing, or slows its own side");
+    zoneHooks.turnStart(fight, me, me);
+    want(zonesOf(fight, me).length === 1, "an area left until the next turn starts ends in the turn it was laid");
+    fight.round = 2;
+    zoneHooks.turnStart(fight, me, me);
+    want(!zonesOf(fight, me).length && !fight.obstacles.length, "an area left until the next turn starts outlives it");
+    let on = true;
+    slowingAura(fight, me, "tide", 10, () => on);
+    const at = () => fight.obstacles[0].squares.some((s) => s.x === me.position.x + 5 && s.y === me.position.y);
+    const first = at();
+    me.position = { x: 0, y: 0 };
+    want(first && at(), "an aura of difficult terrain does not go where its owner goes");
+    on = false;
+    want(!fight.obstacles[0].squares.length, "an aura of difficult terrain stands while its owner is not in the form that has it");
+    on = true;
+    want(unhindered(fight, () => fight.obstacles.length) === 0 && fight.obstacles.length === 1 && !Object.hasOwn(fight, "tumble"), "an unhindered move leaves the board changed");
+    foe.effects.push({ source: "me", slows: 10 }, { source: "me", bars: (a) => !!a.spell });
+    const own = foe.spec;
+    hobbleHooks.turnStart(me, foe);
+    want(foe.spec.speed === 15 && foe.spec.actions.map((a) => a.id).join() === "claw", "a held creature keeps its Speed or the spell barred to it");
+    hobbleHooks.turnEnd(foe);
+    want(foe.spec === own, "a held creature does not get its own spec back after its turn");
+    ally.position = { x: 0, y: 10 };
+    me.position = { x: 5, y: 0 };
+    want(flankStep({ combatants: [me, ally, foe], round: 1 }, me, foe) && me.position.x === 0 && me.position.y === 0, `a free Step does not take the flank (${JSON.stringify(me.position)})`);
+    // What the Soulbound's items say in flags reaches its actions.
+    const { build } = await import("../sim/soulbound.mjs");
+    const act = (subclass, id, picks = {}) => build(20, { subclass, picks }).actions.find((a) => a.id === id);
+    want(act("zangetsu", "Mugetsu-r1")?.ignoresResistance?.[0]?.immunity === 0, "Mugetsu is resisted");
+    want(act("arrogante", "respira")?.lingers?.damage, "Respira leaves no miasma");
+    want(act("pantera", "garra")?.lingers?.spares, "Garra de la Pantera's shards slow its own side");
+    want(act("the-heat", "burner-finger-five-deus")?.lingers?.until.phase === "end", "Burner Finger Five leaves no burning ground");
+    want(act("antithesis", "seal-the-art"), "a Quincy has no Seal the Art");
+    want(act("pantera", "descorrer", { 6: "descorrer" }), "Descorrer builds no action");
+}
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {
     console.error(`Simulator spec check failed (${failures.length}):\n  ${[...new Set(failures)].slice(0, 40).join("\n  ")}`);

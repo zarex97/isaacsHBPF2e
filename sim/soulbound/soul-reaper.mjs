@@ -16,9 +16,10 @@
  * `unmodelled`, which every kit fills: an item it plays goes in `modelled`, anything it leaves out in `unmodelled` as
  * `{ item, what }`.
  */
-import { dieSteps, item, stated, weapon as weaponOf } from "../content.mjs";
+import { dieSteps, flatModifier, item, stated, weapon as weaponOf } from "../content.mjs";
 import * as E from "../engine.mjs";
-import { atLeast, severanceRound, severingArt, spiritStrikes, stateOf, stepFormula, techniqueActions } from "./core.mjs";
+import { flankStep } from "../field.mjs";
+import { atLeast, bypassOf, severanceRound, severingArt, spiritStrikes, stateOf, stepFormula, techniqueActions } from "./core.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  The Lineage                                                                                      */
@@ -31,16 +32,17 @@ const SHO = "soulbound-kido/sho";
  * How each Zanjutsu technique is played: its Strikes are the spirit weapon's (so their damage feeds Rising Pressure),
  * its extra dice its own damage heightened at the caster's rank (one step larger with Zanjutsu Mastery). What the
  * text adds beyond dice is here: two Strikes at one penalty (Sōkotsu), a Stride first and off-guard until the turn
- * ends (Hitotsume: Nadegiri), every enemy in reach (Nadegiri), stunned on a critical hit (Ikkotsu), the AC two lower
- * (Kendō). A Step, or a creature kept from Stepping, changes nothing on the one-dimensional line.
+ * ends (Hitotsume: Nadegiri), every enemy in reach (Nadegiri), stunned on a critical hit (Ikkotsu, whose incapacitation
+ * spares a creature of higher level), the AC two lower or every resistance ignored, whichever does more (Kendō), a Step to a
+ * flank and the target kept from Stepping (Shitonegaeshi).
  */
 const ZANJUTSU = {
     sokotsu: { strikes: 2, sameMap: true },
     "hitotsume-nadegiri": { stride: true },
-    shitonegaeshi: { unmodelled: "the free Step and the target kept from Stepping (no Steps on the one-dimensional line)" },
+    shitonegaeshi: { step: true },
     nadegiri: { sweep: true },
-    ikkotsu: { onCrit: "stunned", unmodelled: "incapacitation on the attack roll (the engine applies it to saves only)" },
-    "zanjutsu-kendo": { kendo: true, unmodelled: "the resistance-piercing choice: the benchmark's creatures resist nothing, so the AC choice is always taken" },
+    ikkotsu: { onCrit: "stunned" },
+    "zanjutsu-kendo": { kendo: true },
 };
 
 /** The Zanjutsu techniques a Soul Reaper can know, by their technique file. */
@@ -66,7 +68,6 @@ export function zanjutsuAction(ctx, slug) {
     const it = item(ref);
     const how = ZANJUTSU[slug];
     ctx.modelled.add(it.name);
-    if (how.unmodelled) ctx.unmodelled.push({ item: it.name, what: how.unmodelled });
     const dice = zanjutsuDice(ctx, it);
     const extra = dice ? [{ formula: dice, type: "untyped" }] : [];
     const cost = Number(it.system.time?.value) || 2;
@@ -74,14 +75,24 @@ export function zanjutsuAction(ctx, slug) {
     const onCrit = how.onCrit ? [{ type: "condition", slug: how.onCrit, value: 1 }] : [];
     const onHit = how.stride ? [{ type: "condition", slug: "off-guard", duration: { turns: 1, phase: "end" } }] : [];
     const strikesNow = (actor) => strikeNow(actor);
-    const asTechnique = (s) => ({ ...s, attack: s.attack + attackBonus, extra: [...(s.extra ?? []), ...extra], feature: it.name, ...(onCrit.length ? { onCrit: [...(s.onCrit ?? []), ...onCrit] } : {}), ...(onHit.length ? { onHit: [...(s.onHit ?? []), ...onHit] } : {}) });
+    const base = (s, t) => ({ ...s, extra: [...(s.extra ?? []), ...extra], feature: it.name, ...(onCrit.length && !(t?.level > ctx.level) ? { onCrit: [...(s.onCrit ?? []), ...onCrit] } : {}), ...(onHit.length ? { onHit: [...(s.onHit ?? []), ...onHit] } : {}) });
+    const pierces = how.kendo ? bypassOf(item("soulbound-effects/effect-kendō-unresisted")) : null;
+    /** The Strike as the technique makes it against `t`. Kendō's choice comes before the roll: the opened guard, or nothing resisted. */
+    const asTechnique = (s, t, fight, actor) => {
+        const strike = base(s, t);
+        if (!how.kendo) return strike;
+        const opened = { ...strike, attack: strike.attack + attackBonus };
+        const unresisted = { ...strike, ignoresResistance: [...(strike.ignoresResistance ?? []), ...pierces] };
+        const worth = (a) => E.scoreOf(fight, actor, { action: a, targets: [t] }, { actionsLeft: 1, attacksMade: actor.attacksMade });
+        return worth(unresisted) > worth(opened) ? unresisted : opened;
+    };
     const hakuda = ctx.hakuda ? { ...ctx.hakuda, feature: `${ctx.hakudaName} (${it.name})` } : null;
     const reachOf = (s) => s.reach ?? 5;
     /** The foes each Strike goes to: one creature (twice for Sōkotsu), or every enemy in reach (Nadegiri). */
     const targetsFor = (fight, actor, s, first) => {
         if (!how.sweep) return Array(how.strikes ?? 1).fill(first);
         return E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= reachOf(s))
-            .sort((a, b) => E.distance(actor, a) - E.distance(actor, b)).slice(0, E.AREA_CAP.emanation(reachOf(s)));
+            .sort((a, b) => E.distance(actor, a) - E.distance(actor, b));
     };
     return {
         id: slug, kind: "custom", cost, traits: ["attack", "soulbound"], feature: it.name, needs: "released", resource: { focus: 1 }, spiritWeapon: true,
@@ -93,7 +104,7 @@ export function zanjutsuAction(ctx, slug) {
             return how.sweep ? (foes.length ? [{ targets: [foes[0]] }] : []) : foes.map((f) => ({ targets: [f] }));
         },
         score: (fight, actor, cand, state) => {
-            const s = asTechnique(strikesNow(actor));
+            const s = asTechnique(strikesNow(actor), cand.targets[0], fight, actor);
             const list = targetsFor(fight, actor, s, cand.targets[0]);
             let v = 0;
             list.forEach((t, i) => {
@@ -106,8 +117,8 @@ export function zanjutsuAction(ctx, slug) {
             return v - (cost - 1) * 0.8 * Math.max(1, E.threatPerAction(fight, actor));
         },
         run: (fight, actor, choice) => {
-            const s = asTechnique(strikesNow(actor));
             const first = choice.targets[0];
+            const s = asTechnique(strikesNow(actor), first, fight, actor);
             if (how.stride && E.distance(actor, first) > reachOf(s) && !E.has(actor, "immobilized") && !E.has(actor, "grabbed")) {
                 E.moveToward(fight, actor, first, actor.spec.speed ?? 25, reachOf(s));
             }
@@ -115,7 +126,10 @@ export function zanjutsuAction(ctx, slug) {
             const made = actor.attacksMade;
             list.forEach((t, i) => {
                 if (!E.isUp(actor) || !E.isUp(t) || E.distance(actor, t) > reachOf(s)) return;
-                E.strike(fight, actor, { action: s, targets: [t] }, { attacksMade: how.sameMap || how.sweep ? made : made + i });
+                const r = E.strike(fight, actor, { action: s, targets: [t] }, { attacksMade: how.sameMap || how.sweep ? made : made + i });
+                if (!how.step || !(r?.degree >= E.SUCCESS)) return;
+                E.addEffect(t, { slug: "shitonegaeshi", feature: it.name, noStep: stated(ref, true, "can't Step"), expiry: { of: t.id, phase: "end", turns: 1 } }, actor.id);
+                flankStep(fight, actor, t, reachOf(s));
             });
             actor.attacksMade = made + (how.sameMap ? 1 : list.length);
             if (hakuda && E.isUp(actor) && E.isUp(first) && E.distance(actor, first) <= (hakuda.reach ?? 5)) E.strike(fight, actor, { action: hakuda, targets: [first] });
@@ -132,13 +146,13 @@ export const lineage = {
         // Shō, the free cantrip: 1d4 + the key attribute (the item's own damage is the die; the text adds the attribute).
         actions.push(...shoActions(ctx));
         // The chosen kidō (Kidō Adept's six, and Additional Kidō's): the Kidō Slots' picks, `soulbound/feats.mjs`.
-        for (const slug of ctx.kido ?? []) actions.push(...techniqueActions(ctx, `soulbound-kido/${slug}`, { tier: "kido", needs: null }));
+        for (const slug of ctx.kido ?? []) if (slug !== "danku") actions.push(...techniqueActions(ctx, `soulbound-kido/${slug}`, { tier: "kido", needs: null }));
         if ((ctx.kido ?? []).length) {
             ctx.modelled.add(item("soulbound-class-features/kido-learned-1st").name);
             ctx.modelled.add(item("soulbound-class-features/kido-learned-2nd").name);
             for (const [lvl, f] of [[5, "5th"], [9, "9th"], [13, "13th"], [17, "17th"]]) if (ctx.level >= lvl) ctx.modelled.add(item(`soulbound-class-features/kido-learned-${f}`).name);
         }
-        const plugins = [];
+        const plugins = (ctx.kido ?? []).includes("danku") ? [dankuPlugin(ctx)] : [];
         if (ctx.level >= 5) {
             ctx.modelled.add(item("soulbound-class-features/zanjutsu").name);
             // The free technique (the Zanjutsu Slot's pick) and any the Zanjutsu feats add.
@@ -163,6 +177,33 @@ export const lineage = {
         return { actions, plugins };
     },
 };
+
+/** Danku: the reaction and a point, for resistance equal to the level against a ranged attack, a spell or an area, for you or an ally within 15 feet. */
+function dankuPlugin(ctx) {
+    const ref = "soulbound-kido/danku";
+    const it = item(ref);
+    ctx.modelled.add(it.name);
+    const within = stated(ref, 15, "ally within 15 feet");
+    const resist = stated(ref, ctx.level, "resistance equal to your level");
+    return {
+        id: "danku",
+        on: {
+            beforeDamage: ({ fight, owner, actor, target, hit }) => {
+                const by = actor?.acting;
+                if (!by || actor.side === owner.side || target.side !== owner.side || owner.reactionUsed || !E.isUp(owner) || E.distance(owner, target) > within) return;
+                if (!by.spell && !(by.area && by.area.type !== "single") && !E.isRanged(by)) return;
+                const free = ctx.feats.has("final-release") && stateOf(owner).rung === "severance";
+                const desperate = target.hp + target.temp - hit.amount <= target.maxHp * 0.4;
+                if (hit.amount < ctx.level || (!free && (owner.focus < 1 || (owner.focus < 2 && !desperate)))) return;
+                owner.reactionUsed = true;
+                if (!free) owner.focus -= 1;
+                const prevented = Math.min(hit.amount, resist);
+                hit.amount -= prevented;
+                fight.telemetry.add(owner.seat, "mitigated", prevented, it.name);
+            },
+        },
+    };
+}
 
 /** Shō, the free cantrip: 1d4 + the key attribute (the item's own damage is the die; the text adds the attribute). */
 export function shoActions(ctx, { id } = {}) {
@@ -351,7 +392,11 @@ export const spirits = {
                     id: "getsuga-tensho-tensa", needs: "full", cost: 1,
                     transform: (a) => ({ ...a, area: { ...a.area, size: line }, feature: "Getsuga Tenshō (Tensa)" }),
                 }));
-                ctx.unmodelled.push({ item: "Tensa Zangetsu", what: "+10 feet of Speed, two Flash Steps a round, a free Step after the first hit each round" });
+                const fast = flatModifier(ZANGETSU.tensaEffect, "speed");
+                const flashes = Number(item(ZANGETSU.tensaEffect).system.rules.find((r) => r.property === "frequency-max").value);
+                cfg.speeds.push((actor) => ({ status: atLeast(actor, "full") ? fast : 0 }));
+                cfg.flashes.push((actor) => (atLeast(actor, "full") ? flashes : 1));
+                cfg.stepsOnHit = (actor) => atLeast(actor, "full");
             } else {
                 actions.push(...techniqueActions(ctx, ZANGETSU.technique));
             }
@@ -374,11 +419,10 @@ export const spirits = {
             for (const ref of [SENBONZAKURA.feature, SENBONZAKURA.shikai]) ctx.modelled.add(item(ref).name);
             const alt = alterations(SENBONZAKURA.shikaiEffect, ctx.options);
             const reach = Number(alt.add.find((t) => /^reach-\d+$/.test(t))?.split("-")[1] ?? 5);
-            const released = { ref: SENBONZAKURA.weapon, addTraits: alt.add, removeTraits: alt.remove, reach, id: "senbonzakura", name: "Senbonzakura" };
+            const released = { ref: SENBONZAKURA.weapon, addTraits: alt.add, removeTraits: alt.remove, reach, ignoresCover: stated(SENBONZAKURA.shikai, true, "not affected by cover"), id: "senbonzakura", name: "Senbonzakura" };
             const forms = { sealed: { ref: SENBONZAKURA.weapon, twoHanded: true, id: "senbonzakura", name: "Senbonzakura" }, released };
             const actions = [...techniqueActions(ctx, SENBONZAKURA.technique)];
             const plugins = [];
-            ctx.unmodelled.push({ item: item(SENBONZAKURA.shikai).name, what: "Strikes ignore cover: the engine has no cover" });
 
             if (ctx.level >= 13) {
                 const bankai = item(SENBONZAKURA.bankai).name;
@@ -404,8 +448,7 @@ export const spirits = {
                 const single = blades(hurt.formula);
                 const doubled = blades(Array.from({ length: K.double }, () => hurt.formula).reduce((a, b) => E.addDice(a, b)));
 
-                const around = (fight, owner, point, size) => E.foesOf(fight, owner).filter((f) => E.distanceTo(f, point) <= size)
-                    .sort((a, b) => E.distanceTo(a, point) - E.distanceTo(b, point)).slice(0, E.AREA_CAP.emanation(size));
+                const around = (fight, owner, point, size) => E.foesOf(fight, owner).filter((f) => E.distanceTo(f, point) <= size);
                 /** Who the blades reach at a turn start under a state, and at what multiple. */
                 const caught = (fight, owner, sp) => {
                     const out = new Map(E.areaTargets(fight, owner, { area: { type: "emanation", size: K.near } }, null).map((f) => [f, 1]));
@@ -437,7 +480,9 @@ export const spirits = {
                             Object.assign(stateOf(owner).spirit, { mode: "scattered", second: bestPoint(fight, owner, null)?.p ?? E.pointOf(owner), gokei: null, caged: null });
                         },
                         turnStart: ({ fight, owner, actor }) => {
-                            if (actor !== owner || !E.isUp(owner) || !atLeast(owner, "full")) return;
+                            if (actor !== owner || !E.isUp(owner)) return;
+                            if (!cagedBy(fight, owner)) uncage(owner);
+                            if (!atLeast(owner, "full")) return;
                             const hit = [...caught(fight, owner, stateOf(owner).spirit)];
                             const ones = hit.filter(([, x]) => x === 1).map(([f]) => f);
                             const twos = hit.filter(([, x]) => x > 1).map(([f]) => f);
@@ -448,7 +493,20 @@ export const spirits = {
                 });
                 // Senkei's cage: the Blade's own reach (the Senkei effect takes reach 15 away), one extra Strike a round.
                 const cageReach = weaponOf(SENBONZAKURA.weapon).reach ?? 5;
-                const senkeiStrike = (actor) => ({ ...strikeNow(actor), reach: cageReach, feature: senkeiName });
+                const unresisted = bypassOf(item(SENBONZAKURA.senkei));
+                const senkeiStrike = (actor) => ({ ...strikeNow(actor), reach: cageReach, ignoresCover: false, ignoresResistance: unresisted, feature: senkeiName });
+                /** The caged enemy while the cage stands: the only creature you may target, with the Blade's own reach. */
+                const cagedBy = (fight, actor) => {
+                    const sp = stateOf(actor).spirit;
+                    const foe = atLeast(actor, "full") && sp.mode === "senkei" ? fight?.byId?.get(sp.caged) : null;
+                    return foe && E.isUp(foe) ? foe : null;
+                };
+                cfg.forbids = (fight, actor, cand) => {
+                    const caged = cagedBy(fight, actor);
+                    if (!caged) return false;
+                    const foes = (cand.targets ?? []).filter((t) => t?.spec && t.side !== actor.side);
+                    return foes.some((t) => t !== caged) || (cand.action.kind === "strike" && cand.action.spiritWeapon && foes.length > 0 && E.distance(actor, caged) > cageReach);
+                };
                 const freeStrike = (fight, actor, foe) => (strikeNow(actor) && foe && E.isUp(foe) ? E.scoreOf(fight, actor, { action: senkeiStrike(actor), targets: [foe] }, { attacksMade: 1, actionsLeft: 3 }) : 0);
                 /** A mode's worth a round: the blades' turn-start damage, and Senkei's extra Strike. */
                 const modeWorth = (fight, owner, sp) => worth(fight, owner, sp) + (sp.mode === "senkei" ? freeStrike(fight, owner, fight.byId.get(sp.caged)) : 0);
@@ -458,6 +516,13 @@ export const spirits = {
                     if (choice.mode === "scattered") Object.assign(sp, { mode: "scattered", second: choice.point, gokei: null, caged: null });
                     else if (choice.mode === "gokei") Object.assign(sp, { mode: "gokei", gokei: choice.targets[0].id, caged: null });
                     else Object.assign(sp, { mode: "senkei", gokei: null, caged: choice.targets[0].id });
+                };
+                /** Every Strike at the caged enemy ignores its resistances, the extra one included. */
+                const uncage = (actor) => { actor.effects = actor.effects.filter((e) => e.slug !== "senkei"); };
+                const settle = (actor) => {
+                    uncage(actor);
+                    const sp = stateOf(actor).spirit;
+                    if (sp.mode === "senkei") E.addEffect(actor, { slug: "senkei", feature: senkeiName, ignoresResistance: unresisted.map((r) => ({ ...r, only: sp.caged })) }, actor.id);
                 };
                 const lone = (fight, actor) => {
                     const foes = E.foesOf(fight, actor);
@@ -483,7 +548,7 @@ export const spirits = {
                     },
                     // Worth about two rounds of what it changes.
                     score: (fight, actor, cand) => 2 * cand.gain,
-                    run: (fight, actor, choice) => toMode(stateOf(actor).spirit, choice),
+                    run: (fight, actor, choice) => { toMode(stateOf(actor).spirit, choice); settle(actor); },
                 });
                 // The same Sustain into Senkei with the caged enemy out of the Blade's reach: a Stride in after it (two
                 // actions, and the Stride draws Reactive Strikes), sharing the Sustain's once a round.
@@ -501,6 +566,7 @@ export const spirits = {
                         const m = stateOf(actor);
                         m.perRound[SUSTAIN] = { round: fight.round, n: 1 };
                         toMode(m.spirit, choice);
+                        settle(actor);
                         E.offerReactiveStrikes(fight, actor, "move");
                         if (E.isUp(actor)) if (!E.has(actor, "grabbed") && !E.has(actor, "immobilized")) E.moveToward(fight, actor, choice.targets[0], actor.spec.speed ?? 25, cageReach);
                     },
@@ -521,8 +587,7 @@ export const spirits = {
                         actor.attacksMade = made;
                     },
                 });
-                ctx.unmodelled.push({ item: senkeiName, what: "resistances ignored and the cage's targeting limit: the engine has no resistance bypass; Senkei is chosen only against a lone enemy, and other Strikes keep reach 15" });
-                ctx.unmodelled.push({ item: item(SENBONZAKURA.gokei).name, what: "cover and concealment denied: the engine has neither" });
+                ctx.unmodelled.push({ item: senkeiName, what: "the cage holds neither of you in place; it is chosen only against a lone enemy" });
             }
 
             if (ctx.level >= 20 && ctx.feats.has("final-release")) {
@@ -536,12 +601,11 @@ export const spirits = {
                     const { rung, ...base } = strike;
                     actions.push({
                         ...base, id: `shukei-hakuteiken-r${round}`, feature: it.name, cost: Number(it.system.time.value) || 2, spiritWeapon: false,
-                        damage: String(own.formula).replace(/^\s*20d6/, `${22 - 2 * round}d6`), type: own.type, extra: [], art: true, needs: "severance",
+                        damage: String(own.formula).replace(/^\s*20d6/, `${22 - 2 * round}d6`), type: own.type, extra: [], alt: undefined, art: true, needs: "severance", ignoresResistance: bypassOf(it),
                         // A melee Strike: the Build's reach check asks with no fight.
                         allowed: (fight, actor) => !!fight && severanceRound(fight, actor) === round,
                     });
                 }
-                ctx.unmodelled.push({ item: it.name, what: "resistances and immunities ignored, no healing for a minute: the engine has no bypass and the benchmark's creatures neither resist nor heal" });
             }
             return { forms, actions, plugins };
         },
@@ -563,8 +627,9 @@ export const spirits = {
             const released = { ref: HYORINMARU.weapon, ...(alt.type ? { type: alt.type } : {}), id: "hyorinmaru", name: "Hyōrinmaru" };
             const forms = { sealed: { ref: HYORINMARU.weapon, id: "hyorinmaru", name: "Hyōrinmaru" }, released };
             const shikai = item(HYORINMARU.shikai).name;
-            ctx.unmodelled.push({ item: shikai, what: "a critical hit's 5-foot Speed penalty: the engine reads Speed off the spec" });
-            if (alt.add.length) ctx.unmodelled.push({ item: shikai, what: "Refined Release's thrown 60 on every Strike: only Ryūsenka is thrown, as its text says" });
+            // A critical hit frosts its stride; Refined Release throws Ryūsenka alone, as its text says (not every Strike).
+            const frost = -flatModifier("soulbound-effects/effect-frosted-stride", "speed");
+            released.onCrit = [{ type: "effect", effect: { slug: "frosted-stride", feature: shikai, slows: frost, duration: stated(HYORINMARU.shikai, { turns: 2, phase: "end", of: "self" }, "until the end of your next turn") } }];
 
             // Ryūsenka: the extra die heightens every second rank; the riders come from the item. Its critical-hit rider adds
             // a second 1d6 ladder because pf2e does not double the card's damage; the engine does double a Strike's extra
@@ -654,11 +719,26 @@ export const spirits = {
                     },
                 });
                 plugins.push(wardPlugin("daiguren-cold", (owner) => (atLeast(owner, "full") ? { resist: { cold: cold }, feature: bankai } : null)));
-                ctx.unmodelled.push({ item: bankai, what: "the fly Speed: positions are a line" });
-                ctx.unmodelled.push({ item: doll, what: "taken after Reiatsu Barrier when both could answer the same blow (the core plugin runs first)" });
+                ctx.unmodelled.push({ item: bankai, what: "the fly Speed: the grid has no height" });
             }
             if (ctx.level >= 20 && ctx.feats.has("final-release")) {
-                ctx.unmodelled.push({ item: item(HYORINMARU.art).name, what: "restrained's persistent cold allowing no flat check: the engine's DC 15 flat check still ends it; restrained only stops movement" });
+                // The persistent cold allows no flat check while the pillar holds its creature; loose, the usual DC 15.
+                const art = item(HYORINMARU.art).name;
+                stated(HYORINMARU.art, true, "allows no flat check to end while restrained");
+                plugins.push({
+                    id: "hyoten-hyakkaso",
+                    on: {
+                        effectApplied: ({ owner, actor, target, effect }) => {
+                            if (actor === owner && effect.type === "persistent" && owner.acting?.feature === art) target.persistent.at(-1).frozen = true;
+                        },
+                        turnStart: ({ owner, actor }) => {
+                            for (const p of actor.persistent ?? []) if (p.frozen && p.source === owner.id) p.dc = E.has(actor, "restrained") ? 21 : 15;
+                        },
+                        actionEnd: ({ owner, actor }) => {
+                            for (const p of actor.persistent ?? []) if (p.frozen && p.source === owner.id) p.dc = E.has(actor, "restrained") ? 21 : 15;
+                        },
+                    },
+                });
             }
             return { forms, actions, plugins, art: HYORINMARU.art };
         },
@@ -684,12 +764,13 @@ export const spirits = {
             const fireRule = item(RYUJIN.shikaiEffect).system.rules.find((r) => r.key === "Resistance");
             const fire = ruleValue(fireRule.value, ctx.level);
             const actions = [...techniqueActions(ctx, RYUJIN.technique)];
+            ctx.unmodelled.push({ item: item(RYUJIN.technique).name, what: "Refined's burning debris slows everyone, the party too, and the policy does not place it around them" });
             // The Shikai's fire resistance stands while released, and goes with Zanka no Tachi.
             const plugins = [wardPlugin("ryujin-jakka-shikai", (owner, m) => (m.rung === "released" ? { resist: { [fireRule.type]: fire }, feature: shikai } : null))];
 
             if (ctx.level >= 13) {
                 const bankai = item(RYUJIN.bankai).name;
-                for (const ref of [RYUJIN.bankai, RYUJIN.bankaiEffect, RYUJIN.sustain, RYUJIN.nishi, RYUJIN.minami, RYUJIN.kita]) ctx.modelled.add(item(ref).name);
+                for (const ref of [RYUJIN.bankai, RYUJIN.bankaiEffect, RYUJIN.sustain, RYUJIN.higashi, RYUJIN.nishi, RYUJIN.minami, RYUJIN.kita]) ctx.modelled.add(item(ref).name);
                 const zanka = item(RYUJIN.bankaiEffect);
                 forms.full = { ...released, steps: dieSteps(RYUJIN.bankaiEffect) + (flagsOf(zanka, "extraDieSteps") ?? 0), name: "Zanka no Tachi" };
                 const heat = flagsOf(zanka, "riders").find((r) => r.event === "turn-start");
@@ -708,7 +789,21 @@ export const spirits = {
                 actions.push(...tenchi);
 
                 const meleeFoe = (f) => f.spec.actions.some((a) => a.kind === "strike" && !(a.range > 0));
+                // Higashi: Strikes that nothing resists. (No healing for the wounded: the benchmark's creatures regenerate nothing.)
+                const sunrise = { slug: "higashi", feature: item(RYUJIN.higashi).name, ignoresResistance: bypassOf(item(RYUJIN.higashi)) };
                 const ASPECTS = {
+                    higashi: (fight, actor) => {
+                        const s = strikeNow(actor);
+                        const foes = s ? E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= (s.reach ?? 5) + (actor.spec.speed ?? 25)) : [];
+                        if (!foes.length) return 0;
+                        const t = foes.reduce((a, b) => (E.distance(actor, a) <= E.distance(actor, b) ? a : b));
+                        const plain = { ...s, ignoresResistance: undefined };
+                        const held = actor.effects;
+                        actor.effects = held.filter((e) => e.slug !== "higashi");
+                        const gain = E.strikeEV(fight, actor, { ...plain, ignoresResistance: sunrise.ignoresResistance }, t, { attacksMade: 0 }) - E.strikeEV(fight, actor, plain, t, { attacksMade: 0 });
+                        actor.effects = held;
+                        return 1.6 * gain;
+                    },
                     nishi: (fight, actor) => E.foesOf(fight, actor).reduce((v, f) => v
                         + (meleeFoe(f) && E.distance(actor, f) <= 10 ? 2 * 0.5 * (E.averageOf(retort.formula) + nishiAll) : 0)
                         + (f.spec.actions.some((a) => nishiImmune.includes(a.type)) ? 0.5 * E.threatPerAction(fight, f) : 0), 0),
@@ -729,6 +824,8 @@ export const spirits = {
                     score: (fight, actor, cand) => 2 * cand.gain,
                     run: (fight, actor, choice) => {
                         stateOf(actor).spirit.aspect = choice.aspect;
+                        actor.effects = actor.effects.filter((e) => e.slug !== "higashi");
+                        if (choice.aspect === "higashi") E.addEffect(actor, { ...sunrise }, actor.id);
                     },
                 });
                 plugins.push(wardPlugin("zanka-nishi", (owner, m) => (atLeast(owner, "full") && m.spirit.aspect === "nishi" ? { resist: { all: nishiAll }, immune: nishiImmune, feature: nishi.name } : null)));
@@ -757,16 +854,16 @@ export const spirits = {
                         },
                     },
                 });
-                ctx.unmodelled.push({ item: item(RYUJIN.higashi).name, what: "never chosen: the engine has no resistance bypass, and the benchmark's creatures neither resist nor heal" });
                 ctx.unmodelled.push({ item: bankai, what: "the policy does not move away from allies to spare them the heat" });
             }
 
             if (ctx.level >= 20 && ctx.feats.has("final-release")) {
                 // Built here rather than by the Build, so the self-damage rider this kit plays can be taken off the list.
                 const art = item(RYUJIN.art);
-                actions.push(...severingArt(ctx, RYUJIN.art));
-                claim(ctx, art.name, /^rider on action-used/);
-                ctx.unmodelled.push({ item: art.name, what: "the policy does not weigh the Hit Points it costs; cremation and no healing do not matter to the benchmark" });
+                // It costs half your Hit Points: they are weighed, the more so the fewer there are.
+                const price = (fight, actor) => -(actor.hp / 2) * (actor.hp < actor.maxHp * 0.5 ? 0.6 : 0.25);
+                actions.push(...severingArt(ctx, RYUJIN.art, { transform: (a) => ({ ...a, adds: price }) }));
+                claim(ctx, art.name, /^rider (on action-used|effect)/);
                 plugins.push({
                     id: "itto-kaso",
                     on: {
@@ -792,8 +889,8 @@ export const spirits = {
      * Full Release's die step, re-asks every enemy within 60 feet, immune or not, lets only a critical hit break the
      * hypnosis, and its Sustain confuses a hypnotized enemy. Owari (20th) confuses for the minute.
      *
-     * The engine has no confused condition; it is played as off-guard, no reactions, attacks at a random creature in
-     * reach, and a DC 11 flat check to shake it off when damaged. Damage an enemy deals a fellow because of the hypnosis
+     * The engine plays the confused creature's turn; here it loses its reactions and a DC 11 flat check shakes it loose when
+     * damaged. Damage an enemy deals a fellow because of the hypnosis
      * is moved from the enemies' seat to this one, under the feature that caused it.
      */
     "kyoka-suigetsu": {
@@ -854,10 +951,8 @@ export const spirits = {
                 run: (fight, actor, choice) => E.saveAction(fight, actor, { action: shikakeSave, targets: choice.targets }),
             });
             ctx.unmodelled.push({ item: shikai, what: "the hour-long hypnosis of a critical failure and its later automatic return: one Release a fight, and every fight's enemies are new" });
-            ctx.unmodelled.push({ item: shikai, what: "a Reactive Strike from a hypnotized creature skips the flat check (it arrives with no action to hang it on)" });
             ctx.unmodelled.push({ item: sk.name, what: "Refined's off-guard is against everyone, as the item's rider writes it; an attack meant for you with nobody else in reach is lost rather than chosen again" });
 
-            const CONFUSED = "confused is no engine condition: played as off-guard, no reactions, attacks at a random creature in reach, a DC 11 flat check to shake it off when damaged";
             let soten = null;
             if (total) {
                 const bankai = item(KYOKA.bankai).name;
@@ -866,32 +961,27 @@ export const spirits = {
                 soten = stated(KYOKA.bankai, 60, "within 60 feet");
                 const until = { turns: 1, phase: "end", of: "target" };
                 const read = E.ridersToEffects(flagsOf(sus, "riders")[0].apply.riders, { options: ctx.options });
-                const confuse = (list) => (list ?? []).flatMap((e) => [{ ...e, duration: until }, { type: "condition", slug: "off-guard", value: 1, duration: until }]);
+                const confuse = (list) => (list ?? []).map((e) => ({ ...e, duration: until }));
                 const sustainSave = {
                     id: "kanzen-saimin-sustain", feature: sus.name, kind: "save", dc: "class", save: "will", basic: false, damage: [], area: { type: "single" },
                     effects: { failure: confuse(read.byDegree.failure), criticalFailure: confuse(read.byDegree.criticalFailure) },
                 };
-                const sustainOdds = { ...sustainSave, effects: {}, damage: [{ formula: "1", type: "untyped" }] };
                 actions.push({
                     id: "kanzen-saimin-sustain", kind: "custom", cost: sus.system.actions?.value ?? 1, traits: sus.system.traits.value, feature: sus.name, needs: "full", perRound: 1,
                     candidates: (fight, actor) => E.foesOf(fight, actor).filter((f) => marked(f, actor, HYP) && !E.has(f, "confused")).map((f) => ({ targets: [f] })),
-                    score: (fight, actor, cand, state) => E.scoreOf(fight, actor, { action: sustainSave, targets: cand.targets }, state)
-                        + E.scoreOf(fight, actor, { action: sustainOdds, targets: cand.targets }, state) * E.threatPerAction(fight, cand.targets[0]),
+                    score: (fight, actor, cand, state) => E.scoreOf(fight, actor, { action: sustainSave, targets: cand.targets }, state),
                     run: (fight, actor, choice) => E.saveAction(fight, actor, { action: sustainSave, targets: choice.targets }),
                 });
                 ctx.unmodelled.push({ item: bankai, what: "\"who can see you\": every enemy sees; a hypnotized creature is not asked again" });
-                ctx.unmodelled.push({ item: sus.name, what: CONFUSED });
             }
-            if (ctx.level >= 20 && ctx.feats.has("final-release")) ctx.unmodelled.push({ item: item(KYOKA.art).name, what: CONFUSED });
 
-            // Owari: confused for the minute, off-guard with it; a critical failure cannot be shaken loose by damage.
+            // Owari: confused for the minute; a critical failure cannot be shaken loose by damage.
             const artOptions = {
                 transform: (a) => ({
                     ...a,
                     effects: {
                         ...a.effects,
-                        failure: [...(a.effects?.failure ?? []), { type: "condition", slug: "off-guard", value: 1 }],
-                        criticalFailure: [...(a.effects?.criticalFailure ?? []).map((e) => (e.slug === "confused" ? { ...e, unshakeable: true } : e)), { type: "condition", slug: "off-guard", value: 1 }],
+                        criticalFailure: (a.effects?.criticalFailure ?? []).map((e) => (e.slug === "confused" ? { ...e, unshakeable: true } : e)),
                     },
                 }),
             };
@@ -925,11 +1015,7 @@ export const spirits = {
                     actionStart: ({ fight, owner, actor, action, choice }) => {
                         if (actor.side === owner.side || !isAttack(action) || !choice?.targets?.length) return;
                         const reach = action.range > 0 ? action.range : reachOf(actor);
-                        if (confusedBy(actor, owner)) {
-                            // Confused: every attack at a random creature within reach, friend or foe.
-                            const pool = fight.combatants.filter((c) => c !== actor && E.isUp(c) && E.distance(actor, c) <= reach);
-                            if (pool.length) choice.targets = choice.targets.map(() => fight.rng.pick(pool));
-                        } else if (marked(actor, owner, SHIKAKE) && choice.targets.includes(owner)) {
+                        if (marked(actor, owner, SHIKAKE) && choice.targets.includes(owner)) {
                             // Shikake: the attack meant for you goes to the creature it takes for you.
                             const fellow = fellowOf(fight, actor, owner);
                             const stand = fellow ?? E.alliesOf(fight, owner, false).find((p) => E.isUp(p) && E.distance(actor, p) <= reach) ?? null;
@@ -946,6 +1032,13 @@ export const spirits = {
                         const hidden = apart || (flatDC > 5 && fight.rng.die(6) === 1);
                         E.addEffect(owner, { slug: VEIL, feature: shikai, concealed: true, hidden }, owner.id);
                         stateOf(owner).spirit.veil = { actor, ev, struck: false };
+                    },
+                    // A hypnotized creature's reaction faces the same flat check its turn's attacks do.
+                    reacting: ({ fight, owner, actor, target, reaction }) => {
+                        if (target !== owner || !marked(actor, owner, HYP) || reaction.cancelled) return;
+                        if (fight.rng.die(20) >= (E.distance(actor, owner) > 5 ? 11 : flatDC)) return;
+                        reaction.cancelled = true;
+                        fight.telemetry.add(owner.seat, "mitigated", expected(fight, actor, { kind: "custom" }, owner), shikai);
                     },
                     strike: ({ owner, actor, target, degree }) => {
                         const veil = stateOf(owner).spirit.veil;
@@ -966,7 +1059,6 @@ export const spirits = {
                         // Damage shakes a confused creature loose on a DC 11 flat check, unless Owari's critical failure holds it.
                         if (actor && target.side !== owner.side && confusedBy(target, owner) && !stateOf(owner).spirit.unshakeable?.has(target.id) && fight.rng.die(20) >= 11) {
                             target.conditions.delete("confused");
-                            if (target.conditions.get("off-guard")?.source === owner.id) target.conditions.delete("off-guard");
                         }
                         if (!actor || actor === target || actor.side === owner.side || target.side !== actor.side) return;
                         // An enemy hurting its own: the hypnosis did it.

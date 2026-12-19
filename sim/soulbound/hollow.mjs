@@ -11,10 +11,11 @@
  * - Sheathed Draw (the Default line's 1st-level feat) releases at initiative, so a released form's Speed, immunities
  *   and the like are written into the static spec rather than switched on at Release.
  * - A pair of identical weapons (Pantera's claws) is one Strike profile: the engine has no hands to spend.
- * - Areas are the engine's 1-D ones (`AREA_CAP`). A burst "at the target" catches foes within its size of the target.
+ * - Flight is Speed only: the grid has no height.
  */
 import { dieOverride, flatModifier, item, stated, weapon as weaponOf } from "../content.mjs";
 import * as E from "../engine.mjs";
+import { flankStep, slowingAura } from "../field.mjs";
 import { atLeast, stateOf, techniqueActions } from "./core.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -162,16 +163,24 @@ export const lineage = {
             const rules = item(L.regen).system.rules.filter((r) => r.key === "FastHealing").map((r) => ({ predicate: r.predicate, value: ruleValue(r.value, ctx.level) }));
             const optionsAt = ctx.hollow?.optionsAt ?? {};
             const optionsNow = (owner) => new Set(Object.entries(optionsAt).filter(([rung]) => atLeast(owner, rung)).flatMap(([, o]) => [...o]));
-            ctx.unmodelled.push({ item: item(L.regen).name, what: "suppression by spirit, holy or vitality damage (the benchmark's creatures deal none)" });
+            // Spirit damage, or a holy or vitality effect, stops it until the end of your next turn; from Segunda Piel only spirit does.
+            stated(L.regen, true, "suppressed until the end of your next turn whenever you take spirit damage");
+            const stops = new Set(ctx.level >= 15 ? ["spirit"] : ["spirit", "holy", "vitality"]);
+            const OFF = "regeneracion-suppressed";
             plugins.push({
                 id: "regeneracion",
                 on: {
                     // Fast healing at the start of the turn; turnStart is not emitted for a creature that is down (dying).
                     turnStart: ({ fight, owner, actor }) => {
-                        if (actor !== owner || !E.isUp(owner) || E.has(owner, "dying")) return;
+                        if (actor !== owner || !E.isUp(owner) || E.has(owner, "dying") || owner.effects.some((e) => e.slug === OFF)) return;
                         const opts = optionsNow(owner);
                         const rule = rules.find((r) => E.predicateHolds(r.predicate, opts));
                         if (rule?.value > 0) E.heal(fight, owner, owner, rule.value, "Regeneración");
+                    },
+                    damage: ({ owner, actor, target, byType }) => {
+                        if (target !== owner || ![...(byType?.keys() ?? []), ...(actor?.acting?.traits ?? [])].some((t) => stops.has(t))) return;
+                        owner.effects = owner.effects.filter((e) => e.slug !== OFF);
+                        E.addEffect(owner, { slug: OFF, feature: "Regeneración", expiry: { of: owner.id, phase: "end", turns: 1 } }, null);
                     },
                 },
             });
@@ -252,7 +261,7 @@ export const spirits = {
      */
     pantera: {
         name: "Pantera",
-        build(ctx) {
+        build(ctx, cfg) {
             for (const ref of [PANTERA.feature, PANTERA.resurreccion]) ctx.modelled.add(item(ref).name);
             const w = weaponOf(PANTERA.claws);
             const override = dieOverride(PANTERA.effect, ctx.options);
@@ -260,6 +269,23 @@ export const spirits = {
             const forms = { sealed: SEALED, released };
             const actions = [];
             const plugins = [];
+            if (ctx.options.has("feature:refined-release")) {
+                // Refined: after Garra de la Pantera, a Step as a free action, taken to a flank.
+                claim(ctx, item(PANTERA.garra).name, "rider on action-used");
+                stated(PANTERA.garra, true, "you may Step as a free action");
+                plugins.push({
+                    id: "garra-step",
+                    on: {
+                        actionEnd: ({ fight, owner, actor, action }) => {
+                            if (actor !== owner || !String(action.id).startsWith("garra") || !E.isUp(owner)) return;
+                            const near = E.foesOf(fight, owner).sort((a, b) => E.distance(owner, a) - E.distance(owner, b))[0];
+                            if (!near) return;
+                            if (E.distance(owner, near) > 5 && E.distance(owner, near) <= 10) E.moveToward(fight, owner, near, 5, 5);
+                            else flankStep(fight, owner, near);
+                        },
+                    },
+                });
+            }
             if (ctx.level >= 13) {
                 ctx.modelled.add(item(PANTERA.segunda).name);
                 const deadly = ruleOf(PANTERA.segundaEffect, (r) => r.key === "ItemAlteration" && r.property === "traits" && r.mode === "add").value;
@@ -284,7 +310,8 @@ export const spirits = {
                         },
                     },
                 });
-                ctx.unmodelled.push({ item: item(PANTERA.segunda).name, what: "+10 feet of Speed (the spec's Speed is the released form's)" });
+                const faster = flatModifier(PANTERA.segundaEffect, "speed");
+                cfg.speeds.push((actor) => ({ more: atLeast(actor, "full") ? faster : 0 }));
             } else {
                 actions.push(...tech(ctx, PANTERA.garra, { id: "garra" }));
             }
@@ -303,14 +330,14 @@ export const spirits = {
      */
     murcielago: {
         name: "Murciélago",
-        build(ctx) {
+        build(ctx, cfg) {
             for (const ref of [MURCIELAGO.feature, MURCIELAGO.resurreccion]) ctx.modelled.add(item(ref).name);
             const w = weaponOf(MURCIELAGO.luz);
             const released = { ref: MURCIELAGO.luz, id: "luz-de-la-luna", name: w.name, ...(w.traits.includes("reach") ? { reach: 10 } : {}) };
             const forms = { sealed: SEALED, released };
             const actions = [];
             const plugins = [];
-            ctx.unmodelled.push({ item: item(MURCIELAGO.resurreccion).name, what: "fly Speed (the 1-D model has no flight); Luz de la Luna's versatile S" });
+            ctx.unmodelled.push({ item: item(MURCIELAGO.resurreccion).name, what: "the fly Speed: the grid has no height" });
 
             // Cero Oscuras: the extractor's off-guard rider stays; its splash is the plugin's, so its save effect is dropped.
             const riders = flagOf(MURCIELAGO.oscuras, "riders") ?? [];
@@ -345,7 +372,9 @@ export const spirits = {
 
             if (ctx.level >= 13) {
                 ctx.modelled.add(item(MURCIELAGO.segunda).name);
-                ctx.unmodelled.push({ item: item(MURCIELAGO.segunda).name, what: "+20 feet of fly Speed; restoring lost limbs" });
+                // The fly Speed is the one it fights on: 20 feet more of it.
+                const faster = flatModifier(MURCIELAGO.segundaEffect, "fly-speed");
+                cfg.speeds.push((actor) => ({ more: atLeast(actor, "full") ? faster : 0 }));
                 const effectRules = item(MURCIELAGO.segundaEffect).system.rules;
                 // Regeneración's doubled rule is gated on the roll option the Segunda Etapa's effect sets.
                 ctx.hollow = { optionsAt: { full: new Set(effectRules.filter((r) => r.key === "RollOption").map((r) => r.option)) } };
@@ -381,29 +410,18 @@ export const spirits = {
             for (const ref of [ARROGANTE.feature, ARROGANTE.resurreccion]) ctx.modelled.add(item(ref).name);
             const forms = { sealed: SEALED, released: { ref: ARROGANTE.caida, id: "gran-caida", name: item(ARROGANTE.caida).name } };
             const immunities = item(ARROGANTE.effect).system.rules.filter((r) => r.key === "Immunity").map((r) => r.type);
-            ctx.unmodelled.push({ item: item(ARROGANTE.resurreccion).name, what: "sweep; doomed capped at 1; disease immunity (no disease in the benchmark)" });
-            const plugins = [forcefulPlugin(ctx)];
-
-            const steps = Math.max(0, ctx.rank - item(ARROGANTE.respira).system.level.value);
-            const lingering = flagOf(ARROGANTE.respira, "lingering");
-            const lingerFormula = E.heightened(lingering.damage.formula, lingering.damage.perStep, Math.floor(steps / (lingering.damage.perStepInterval ?? 1)));
-            const actions = tech(ctx, ARROGANTE.respira, { id: "respira", transform: (a) => ({ ...a, respira: true }) });
-            claim(ctx, item(ARROGANTE.respira).name, "lingering");
-            ctx.unmodelled.push({ item: item(ARROGANTE.respira).name, what: "the lingering damage on entering the miasma (ending a turn in it is modelled)" });
+            // Sweep and forceful are the engine's (weapon-traits); doomed never passes 1.
+            const doomCap = stated(ARROGANTE.resurreccion, 1, "never increases past 1");
+            const plugins = E.weaponTraits ? [] : [forcefulPlugin(ctx)];
+            // Its miasma lingers as the item's own `lingering` says (core's lingersOf): on entering it, and at a turn's end in it.
+            const actions = tech(ctx, ARROGANTE.respira, { id: "respira" });
+            claim(ctx, item(ARROGANTE.respira).name, "rule Note", "rider effect");
             plugins.push({
-                id: "respira-lingering",
+                id: "arrogante-doomed",
                 on: {
-                    actionEnd: ({ fight, owner, actor, action }) => {
-                        if (actor === owner && action.respira) stateOf(owner).spirit.respira = { at: E.pointOf(owner), size: action.area.size };
-                    },
-                    turnStart: ({ owner, actor }) => {
-                        if (actor === owner) stateOf(owner).spirit.respira = null;
-                    },
-                    turnEnd: ({ fight, owner, actor }) => {
-                        const r = stateOf(owner).spirit.respira;
-                        if (!r || actor.side === owner.side || !E.isUp(actor) || E.distanceTo(actor, r.at) > r.size) return;
-                        const amount = E.rollFormula(lingerFormula, fight.rng);
-                        E.dealDamage(fight, { actor: owner, target: actor, byType: new Map([[lingering.damage.type, amount]]), feature: "Respira (lingering miasma)" });
+                    effectApplied: ({ owner, target, effect }) => {
+                        const doomed = target === owner && effect.slug === "doomed" ? owner.conditions.get("doomed") : null;
+                        if (doomed?.value > doomCap) doomed.value = doomCap;
                     },
                 },
             });
@@ -411,7 +429,6 @@ export const spirits = {
             if (ctx.level >= 13) {
                 ctx.modelled.add(item(ARROGANTE.absoluta).name);
                 plugins.push(respiraAbsolutaPlugin(ctx));
-                ctx.unmodelled.push({ item: item(ARROGANTE.absoluta).name, what: "the flat check against spells aimed from inside (only Strikes are checked); the misses it causes are not credited to it" });
             }
             return { forms, actions, art: ARROGANTE.art, plugins, iwr: { immunities } };
         },
@@ -485,12 +502,13 @@ export const spirits = {
         build(ctx) {
             for (const ref of [TIBURON.feature, TIBURON.resurreccion]) ctx.modelled.add(item(ref).name);
             const forms = { sealed: SEALED, released: { ref: TIBURON.blade, id: "tiburon-blade", name: item(TIBURON.blade).name } };
-            ctx.unmodelled.push({ item: item(TIBURON.resurreccion).name, what: "swim Speed and water breathing; sweep" });
+            ctx.unmodelled.push({ item: item(TIBURON.resurreccion).name, what: "the swim Speed and water breathing: no fight is under water" });
             const actions = [...tech(ctx, TIBURON.gota, { id: "la-gota" })];
             const plugins = [];
             if (ctx.level >= 13) {
                 ctx.modelled.add(item(TIBURON.hirviendo).name);
-                ctx.unmodelled.push({ item: item(TIBURON.hirviendo).name, what: "the 20-foot difficult-terrain aura" });
+                const tide = stated(TIBURON.hirviendo, 20, "20-foot emanation");
+                stated(TIBURON.hirviendo, true, "difficult terrain for enemies");
                 const lineShape = (flagOf(TIBURON.gota, "areaTargetingShapes") ?? []).find((s) => s.type === "line");
                 if (lineShape) {
                     actions.push(...tech(ctx, TIBURON.gota, {
@@ -503,6 +521,7 @@ export const spirits = {
                 plugins.push({
                     id: "hirviendo-push",
                     on: {
+                        encounterStart: ({ fight, owner }) => { if (E.addObstacle) slowingAura(fight, owner, "hirviendo", tide, () => atLeast(owner, "full")); },
                         strike: ({ fight, owner, actor, target, action, degree }) => {
                             if (actor !== owner || !action.spiritWeapon || degree < E.SUCCESS || !atLeast(owner, "full") || owner.actionsLeft > 0 || !E.isUp(target)) return;
                             const m = stateOf(owner).spirit;
@@ -596,11 +615,20 @@ function respiraAbsolutaPlugin(ctx) {
                 if (actor.side === owner.side || !E.isUp(actor) || !E.isUp(owner) || !atLeast(owner, "full") || E.distance(owner, actor) > radius) return;
                 E.saveAction(fight, owner, { action: aura, targets: [actor] });
             },
-            actionStart: ({ owner, actor, action, choice }) => {
-                if (actor.side === owner.side || action.kind !== "strike" || !atLeast(owner, "full") || !choice?.targets?.includes(owner)) return;
+            actionStart: ({ fight, owner, actor, action, choice }) => {
+                const attack = action.kind === "strike" || action.spell || (action.traits ?? []).includes("attack");
+                if (actor.side === owner.side || !attack || !atLeast(owner, "full") || !choice?.targets?.includes(owner)) return;
                 const m = stateOf(owner).spirit;
                 m.decayImmune ??= new Set();
                 if (m.decayImmune.has(actor.id) || E.distance(owner, actor) > radius) return;
+                if (action.kind !== "strike") {
+                    // A spell, or an attack of its own kind: the flat check is rolled here, and a failure ages it to nothing before it lands.
+                    if (fight.rng.die(20) >= flat) return void m.decayImmune.add(actor.id);
+                    fight.telemetry.add(owner.seat, "mitigated", Math.max(0, E.threatPerAction(fight, actor)), "Respira Absoluta");
+                    choice.targets = choice.targets.filter((t) => t !== owner);
+                    if (!choice.targets.length) choice.countered = true;
+                    return;
+                }
                 E.addEffect(owner, { slug: SLUG, concealed: true, feature: "Respira Absoluta" }, owner.id);
                 m.decayFrom = actor.id;
             },
@@ -609,9 +637,11 @@ function respiraAbsolutaPlugin(ctx) {
                 const m = stateOf(owner).spirit;
                 if (target === owner && m.decayFrom === actor.id) m.decayImmune.add(actor.id);
             },
-            actionEnd: ({ owner, actor }) => {
+            actionEnd: ({ fight, owner, actor, action }) => {
                 const m = stateOf(owner).spirit;
                 if (m.decayFrom !== actor.id) return;
+                // No strike event: the decay turned the blow away, and is credited with what it was expected to deal.
+                if (!m.decayImmune.has(actor.id) && E.isUp(owner)) fight.telemetry.add(owner.seat, "mitigated", Math.max(0, E.scoreOf(fight, actor, { action, targets: [owner] }, actor)), "Respira Absoluta");
                 m.decayFrom = null;
                 owner.effects = owner.effects.filter((e) => e.slug !== SLUG);
             },
@@ -731,7 +761,7 @@ function tridentAction(ctx) {
 function boilAction(ctx) {
     const it = item(TIBURON.boil);
     ctx.modelled.add(it.name);
-    ctx.unmodelled.push({ item: it.name, what: "destroying water, ice and terrain effects" });
+    ctx.unmodelled.push({ item: it.name, what: "destroying water and ice: no creature of the benchmark makes any" });
     const s = it.system;
     const dmg = Object.values(s.damage)[0];
     const area = { type: s.area.type, size: s.area.value };
@@ -740,7 +770,8 @@ function boilAction(ctx) {
         needs: "full", resource: { focus: 1 }, perRound: s.frequency?.per === "round" ? s.frequency.max : 1,
         candidates: (fight, actor) => {
             const caught = E.areaTargets(fight, actor, { area });
-            return caught.length ? [{ targets: caught }] : [];
+            // Small damage for a point: for two foes, or with a point to spare after it.
+            return caught.length > 1 || (caught.length && actor.focus >= 2) ? [{ targets: caught }] : [];
         },
         score: (fight, actor, cand) => cand.targets.reduce((sum, t) => sum + Math.min(t.hp + t.temp, E.averageOf(dmg.formula)), 0),
         run: (fight, actor, choice) => {

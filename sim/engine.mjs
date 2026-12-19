@@ -59,6 +59,9 @@ const optional = async (relative) => {
 /** Walls and fog placed where they are worth most (`classes/walls.mjs`), and lifting what a foe put on an ally (`classes/removal.mjs`). */
 export const { bestWall } = await optional("classes/walls.mjs");
 export const { patientsOf, counteractAilment, liftChance } = await optional("classes/removal.mjs");
+/** Sweep, forceful, backswing and the like around a Strike, and ending a spell a creature keeps up. */
+export const { weaponTraits } = await optional("classes/weapon-traits.mjs");
+export const { counteractBest, counteractValue } = await optional("bestiary.mjs");
 
 /*
  * The grid (isaacs-pf2e-automation #154): positions became `{ x, y }` on 5-foot squares. An automation from before it
@@ -88,7 +91,7 @@ export const retreat = grid ? grid.retreat : (fight, c, from, feet) => {
     c.position += Math.sign(c.position - posOf(from) || -1) * feet;
 };
 /** Obstacles on the grid, and whether a creature stands in an area (the line has neither). */
-export const { addObstacle, removeObstacles, inArea, cornerAt, pathFeet, lineOfEffect } = grid ?? {};
+export const { addObstacle, removeObstacles, inArea, cornerAt, pathFeet, lineOfEffect, coverBetween } = grid ?? {};
 /** The point `feet` from `a` toward `b`. */
 export const pointToward = grid ? grid.pointToward : (a, b, feet) => {
     const gap = posOf(b) - posOf(a);
