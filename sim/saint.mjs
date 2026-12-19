@@ -16,22 +16,21 @@
  *   relation to the Cloth: `neither`, `ascendant` or `zenith`. The spec carries the forced state as data (`sky`), so
  *   the run cache keeps the four runs apart.
  *
- * **The Default line, per Cloth, from the written rules alone.** There are no community guides for this homebrew
- * class, so each pick is the class feat whose text does the most in a fight for the Cloth's role, read from the
- * feat compendium (`saint-feat-compendium.md`):
+ * **The Default line, per Cloth.** There are no community guides for this homebrew class, so each pick began as the class
+ * feat whose text does the most in a fight for the Cloth's role, and the Swaps overturned the ones they beat by 1.5 or more:
  *
- *   1  Fists of the Constellation (a persistent rider on every critical fist) — Saint's Vow for Aries, the defender,
- *      and Libra, whose damage is in its Arms, not its fists
+ *   1  Saint's Vow (over Fists of the Constellation, by 1.8 for Leo and 1.9 for Virgo)
  *   2  Heated-Up Cosmo (a Focus Point back mid-fight, once a day) — Cloth Bond for Sagittarius, the one Cloth whose
  *      Signature is a spell attack
  *   4  Rise (stay up once a day) — Second Cloth Technique (Lightning Bolt) for Gemini and Virgo, whose Signatures deal
  *      no damage
- *   6  Burning Cosmo (Demoralize at 60 feet with the key attribute; a 30-foot wave on a lit day)
+ *   6  Burning Cosmo (Demoralize at 60 feet with the key attribute; a 30-foot wave on a lit day) — Rise for Virgo, who
+ *      took the second Technique at 4th
  *   8  Twin Cosmo (a Technique as a reaction when an ally drops)
  *  10  Cosmo Legend (every Technique one step higher)
  *  12  Second Ascension (one fight a day Ascendant, or Zenith on the Saint's own day)
- *  14  Speed of Light (quickened for the day's last fight) — Rising Cosmo for Aries
- *  16  Zenith Reach (Burn Your Cosmo twice)
+ *  14  Speed of Light (quickened for the day's last fight) — Rising Cosmo for Aries and Leo
+ *  16  Rising Cosmo — Zenith Reach (Burn Your Cosmo twice) for Libra, and for the two who have Rising Cosmo already
  *  18  Not by the Same Attack (resistance and +2 against an attack already taken)
  *  20  Constellation of One (the Ascendant Boon every day, the Zenith Boon on the Saint's own)
  *
@@ -51,17 +50,18 @@ const CLOTHS = { ...ELEVEN, libra };
 const ORDER = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"];
 const SKY_STATES = ["neither", "ascendant", "zenith"];
 
-/** The Default line every Cloth shares, and where a Cloth's role departs from it. */
+/** The Default line every Cloth shares, and where a Cloth departs from it: re-picked from the Swaps after the review (#214). */
 const DEFAULT_LINE = {
-    1: "fists-of-the-constellation", 2: "heated-up-cosmo", 4: "rise", 6: "burning-cosmo", 8: "twin-cosmo", 10: "cosmo-legend",
-    12: "second-ascension", 14: "speed-of-light", 16: "zenith-reach", 18: "not-by-the-same-attack", 20: "constellation-of-one",
+    1: "saints-vow", 2: "heated-up-cosmo", 4: "rise", 6: "burning-cosmo", 8: "twin-cosmo", 10: "cosmo-legend",
+    12: "second-ascension", 14: "speed-of-light", 16: "rising-cosmo", 18: "not-by-the-same-attack", 20: "constellation-of-one",
 };
 const CLOTH_LINE = {
-    aries: { 1: "saints-vow", 14: "rising-cosmo" },
-    libra: { 1: "saints-vow" },
+    aries: { 14: "rising-cosmo", 16: "zenith-reach" },
+    leo: { 14: "rising-cosmo", 16: "zenith-reach" },
+    libra: { 16: "zenith-reach" },
     sagittarius: { 2: "cloth-bond" },
     gemini: { 4: "second-cloth-technique" },
-    virgo: { 4: "second-cloth-technique" },
+    virgo: { 4: "second-cloth-technique", 6: "rise" },
 };
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -122,7 +122,7 @@ const MARKS = E.catalogueMarks({
 });
 
 const SLOTS = {
-    1: ["fists-of-the-constellation", "saints-vow"],
+    1: ["saints-vow", "fists-of-the-constellation"],
     2: ["heated-up-cosmo", "cloth-bond"],
     4: ["rise", "second-cloth-technique"],
     6: ["burning-cosmo", "speed-of-sound"],
@@ -130,7 +130,7 @@ const SLOTS = {
     10: ["cosmo-legend", "cosmo-overflow", "golden-cosmo"],
     12: ["second-ascension", "cloth-resonance"],
     14: ["speed-of-light", "rising-cosmo"],
-    16: ["zenith-reach", "atomic-dissolution"],
+    16: ["rising-cosmo", "zenith-reach", "atomic-dissolution"],
     18: ["not-by-the-same-attack", "entrust-your-cosmo", "the-thirteenth", "two-skies"],
     20: ["constellation-of-one", "none"],
 };
