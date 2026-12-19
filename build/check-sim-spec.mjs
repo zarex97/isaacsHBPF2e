@@ -226,7 +226,10 @@ if (E.addObstacle) {
         const greedy = await import(url.pathToFileURL(path.join(E.AUTOMATION_ROOT, "sim/policy/greedy.mjs")).href);
         if (greedy.isPricing) {
             healer.spec = { ...healer.spec, actions: [{ ...purify, frequency: undefined }] };
-            want(greedy.planValue({ ...f, memo: new Map(), allows: () => true }, healer, 3) < 1e4, "Purify is priced as worth more than any turn");
+            ill.spec = { ...ill.spec, actions: [{ id: "blow", kind: "strike", cost: 1, attack: 30, damage: "4d8+10", type: "slashing", traits: ["attack"], reach: 5 }] };
+            const now = { ...f, memo: new Map(), allows: () => true };
+            want(purify.score(now, healer, { targets: [ill] }) > 1e4, "Purify does not go first");
+            want(greedy.planValue(now, healer, 3) < 1e4, "Purify is priced as worth more than any turn");
         }
     }
 }
