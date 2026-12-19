@@ -25,7 +25,8 @@ import { COLOURS, instinctOf, substrates } from "./content.mjs";
  * Red follows the Furnace; Gold amplifies Ruby, its best damage; Orange's Reservoir and Kinetic Spurs move and hit;
  * Blue's Sapphire is its damage and Cobalt its ranged Strike; Purple's Amethyst bites and Nickel grows a Gland; Green
  * eats Emerald and Jade, metals Chromium and Zinc; Black follows the Thing in the Dark; White has no damage of its own
- * (§4.5: its clause needs a Mutation that deals damage) so Ruby is its second gem; Gray follows the Wall.
+ * (§4.5: its clause needs a Mutation that deals damage) so Ruby is its second gem; Gray follows the Wall, with
+ * Citrine's rerolls third (+2 over Hematite in its Swaps).
  */
 export const PLANS = {
     red: { gems: ["ruby", "garnet", "carnelian"], metals: ["iron", "copper", "steel"], second: "black" },
@@ -36,7 +37,7 @@ export const PLANS = {
     green: { gems: ["emerald", "jade", "ruby"], metals: ["chromium", "zinc", "iron"], second: "red" },
     black: { gems: ["onyx", "amethyst", "jet"], metals: ["lead", "nickel", "manganese"], second: "red" },
     white: { gems: ["diamond", "ruby", "pearl"], metals: ["magnesium", "aluminium", "iron"], second: "green" },
-    gray: { gems: ["moonstone", "diamond", "hematite"], metals: ["steel", "chromium", "silver"], second: "green" },
+    gray: { gems: ["moonstone", "diamond", "citrine"], metals: ["steel", "chromium", "silver"], second: "green" },
 };
 for (const [c, p] of Object.entries(PLANS)) {
     p.vein ??= p.gems[0];

@@ -45,11 +45,12 @@ export const DEFAULT_LINE = {
     1: "second-stomach", 2: "spit", 4: "barbed-growth", 6: "deep-vein", 8: "mass-growth", 10: "two-instincts",
     12: "greater-mass-growth", 14: "apex-predator", 16: "legendary-mass", 18: "fifth-depth", 20: "perfect-organism",
 };
-const LINE_BY_COLOUR = { white: { 2: "plated-guard" }, gold: { 14: "unbreakable-shell" } };
+// From the Swaps: halving Red's own clause for a second one costs it 3 points at 10th, so Red takes Shed Skin.
+const LINE_BY_COLOUR = { red: { 10: "shed-skin" }, white: { 2: "plated-guard" }, gold: { 14: "unbreakable-shell" } };
 export const lineFor = (colour) => ({ ...DEFAULT_LINE, ...(LINE_BY_COLOUR[colour] ?? {}) });
 
 /** Bonds by preference: what each adds to these fights, most first (the default takes the best the Lattice meets). */
-const BOND_PREFERENCE = ["cold-reading", "molten-carapace", "solar-core", "hammerform", "adamant-shell", "living-flame", "exsanguinary",
+const BOND_PREFERENCE = ["cold-reading", "molten-carapace", "solar-core", "hammerform", "crowned-fortune", "adamant-shell", "living-flame", "exsanguinary",
     "chitin-bloom", "runaway-growth", "blackfire", "lightning-lash", "rime-flow", "chimera", "transmutation"];
 
 /** Every feat and feature the spec's code plays. */
@@ -59,7 +60,7 @@ export const meta = {
     id: "assimilator",
     name: "The Assimilator",
     subclasses: COLOURS,
-    defaultSubclass: "red",
+    defaultSubclass: "purple",
     featLevels: CLASS_FEAT_LEVELS,
     slots: {
         ...Object.fromEntries(CLASS_FEAT_LEVELS.map((l) => [l, [DEFAULT_LINE[l]]])),
@@ -140,12 +141,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         mode: picks[3] === "wide" ? "wide" : "deep", splash, vein: feats.has("deep-vein"), fifth: feats.has("fifth-depth"), perfect: feats.has("perfect-organism"),
     });
     const cap = mass.depthCap;
+    // What a Substrate's Depth counts as from the start: Perfect Organism lifts every bound one to the cap.
+    const boundAt = (s) => (paid[s] ? (feats.has("perfect-organism") ? Math.max(paid[s], cap) : paid[s]) : 0);
 
     // The Instinct clauses in force: the Instinct, and a second one (Two Instincts, Electrum at Depth 3, Omnivore).
     const clauses = new Map([[instinct, 1]]);
     const electrumColour = plan.electrum ?? plan.second;
     const second = [];
-    if ((paid.electrum ?? 0) >= 3) second.push({ colour: electrumColour, scale: paid.electrum >= 4 ? 1 : 0.5 });
+    if (boundAt("electrum") >= 3) second.push({ colour: electrumColour, scale: boundAt("electrum") >= 4 ? 1 : 0.5 });
     if (feats.has("two-instincts")) second.push({ colour: plan.second, scale: 0.5 });
     if (feats.has("omnivore")) second.push({ colour: plan.second, scale: 1 });
     const best = second.filter((s) => s.colour !== instinct).sort((a, b) => b.scale - a.scale)[0];
@@ -170,9 +173,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const up = belowCap(plan.amplify);
         if (up) depths[up] += 1;
     }
-    if ((paid.gold ?? 0) >= 1) {
+    if (boundAt("gold") >= 1) {
         // Gilded Core: one other Substrate one Depth higher (two at Depth 3), never above the cap.
-        for (let i = 0; i < (paid.gold >= 3 ? 2 : 1); i++) {
+        for (let i = 0; i < (boundAt("gold") >= 3 ? 2 : 1); i++) {
             const up = belowCap([...plan.amplify, ...held()].filter((s) => s !== "gold"));
             if (up) depths[up] += 1;
         }
@@ -262,7 +265,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         plate, unbreakable: level >= featureLevel("Apotheosis"),
         plateAberration: aberrations.includes("plate") ? stated("assimilator-effects/aberration-plate", 3, "Hardness +3") : 0,
         reflexLevel: featureLevel("Symbiotic Reflex"), livingWeaponLevel: featureLevel("Living Weapon"),
-        goldTarget, gildedTarget: (paid.gold ?? 0) >= 4 ? goldTarget ?? plan.amplify.find((s) => depths[s]) : null,
+        goldTarget, gildedTarget: boundAt("gold") >= 4 ? goldTarget ?? plan.amplify.find((s) => depths[s]) : null,
         consumeTarget: belowCap([...plan.gems, ...plan.metals, ...held()]) ?? null,
         hungerTarget: belowCap([...plan.gems, ...plan.metals, ...held()]) ?? null,
         devourPick: ["ruby", "amethyst", "sapphire", "jet", "garnet"].find((s) => !depths[s]) ?? null,
