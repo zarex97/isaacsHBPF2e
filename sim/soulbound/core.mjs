@@ -10,8 +10,9 @@
  *
  * The plugin keeps the state on the combatant (`actor.memory.soulbound`), because specs are shared between trials.
  */
-import { dieSteps, flatModifier, item, stated, weapon as weaponOf } from "../content.mjs";
+import { dieSteps, flatModifier, item, stated, textOf, weapon as weaponOf } from "../content.mjs";
 import * as E from "../engine.mjs";
+import { addZone, flankStep, hobbleHooks, noStepHook, shapeOf, unhindered, zoneHooks } from "../field.mjs";
 
 export const RUNGS = ["sealed", "released", "full", "severance"];
 const rank = (r) => RUNGS.indexOf(r);
@@ -122,7 +123,7 @@ function freshEncounter(actor) {
     Object.assign(m, {
         rung: "sealed", freeRelease: true, gained: 0, gainRound: -1, unboundRound: -1, fullStart: null, severanceStart: null,
         auraImmune: new Set(), perfectedUsed: false, tideTemp: false, current: null, spirit: {}, perRound: {}, enemyAction: null,
-        extended: 0, enemyFrom: null, unsealedRound: -1,
+        extended: 0, enemyFrom: null, unsealedRound: -1, lays: null, stepRound: -1,
     });
     return m;
 }
@@ -143,7 +144,8 @@ export function allowedNow(fight, actor, action) {
     if (action.severanceFree && m.rung !== "severance") return false;
     // A paid technique is not taken while the same one is free.
     if (action.paidTwin && (m.rung === "severance" || (rank(m.rung) >= rank("full") && m.unboundRound !== fight?.round) || (action.perfectedTwin && !m.perfectedUsed))) return false;
-    if (action.perRound && (m.perRound?.[action.id] ?? { round: -1 }).round === fight?.round && m.perRound[action.id].n >= action.perRound) return false;
+    const most = typeof action.perRound === "function" ? action.perRound(actor) : action.perRound;
+    if (most && (m.perRound?.[action.id] ?? { round: -1 }).round === fight?.round && m.perRound[action.id].n >= most) return false;
     return action.allowed ? action.allowed(fight, actor, m) : true;
 }
 
@@ -153,6 +155,8 @@ const weaponRung = (r) => r;
 /* ------------------------------------------------------------------------------------------------ */
 /*  Strikes                                                                                          */
 /* ------------------------------------------------------------------------------------------------ */
+
+const VERSATILE = { "versatile-p": "piercing", "versatile-s": "slashing", "versatile-b": "bludgeoning", "versatile-spirit": "spirit" };
 
 /**
  * The spirit weapon's Strikes on each rung. A form is `{ ref | weapon, steps, twoHanded, addTraits, removeTraits,
@@ -186,9 +190,13 @@ export function spiritStrikes(c, forms, cfg) {
                 ...(ranged ? { range: ranged, damageAttribute: f.damageAttribute ?? null } : { reach: f.reach ?? w.reach ?? 5 }),
                 ...(extra.length ? { extra } : {}),
             });
+            // A versatile weapon deals whichever of its types hurts the target more.
+            const alt = Object.entries(VERSATILE).filter(([t, type]) => traits.includes(t) && type !== strike.type).map(([, type]) => type);
             strikes.push({
                 ...strike, rung, spiritWeapon: true, feature: f.feature ?? `${f.name ?? w.name} (${rung})`,
                 ...(f.onCrit ? { onCrit: f.onCrit } : {}), ...(f.onHit ? { onHit: f.onHit } : {}), ...(f.effects ? { effects: f.effects } : {}),
+                ...(alt.length ? { alt } : {}), ...(f.ignoresResistance ? { ignoresResistance: f.ignoresResistance } : {}),
+                ...(f.ignoresCover ? { ignoresCover: true } : {}), ...(f.coverEase ? { coverEase: f.coverEase } : {}),
             });
         }
         prev = use;
@@ -200,6 +208,66 @@ export function spiritStrikes(c, forms, cfg) {
 /*  Techniques                                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
 
+const flagIn = (it, key) => Object.values(it.flags ?? {}).find((scope) => scope?.[key] !== undefined)?.[key];
+const holdsFor = (predicate, options) => (predicate ?? []).every((p) => (typeof p === "string" ? /^item:/.test(p) || options.has(p) : p?.not ? !options.has(p.not) : true));
+
+const typesOf = (types) => (Array.isArray(types) ? [...new Set(types.flatMap((t) => (t === "physical" ? [t, "bludgeoning", "piercing", "slashing"] : [t])))] : types);
+
+/** What an item's authored `bypass` ignores, as the engine reads it (`ignoresResistance`), or null. */
+export function bypassOf(it, options = new Set()) {
+    const rules = (flagIn(it, "bypass") ?? []).filter((b) => holdsFor(b.predicate, options)).map((b) => ({
+        types: typesOf(b.resistance?.types ?? b.immunity?.types ?? "all"),
+        ...(b.resistance?.max != null ? { amount: b.resistance.max } : {}),
+        ...(b.immunity?.mode === "ignore" ? { immunity: 0 } : {}),
+    }));
+    return rules.length ? rules : null;
+}
+
+/**
+ * What an item's authored `lingering` leaves where its area was, for `lay`: difficult terrain, and damage (heightened by
+ * its own interval) to an enemy that enters it or ends its turn in it. Until your next turn starts, or ends where the text says so.
+ */
+export function lingersOf(it, ctx) {
+    const l = flagIn(it, "lingering");
+    if (!l || !holdsFor(l.predicate, ctx.options)) return null;
+    const steps = Math.floor(Math.max(0, ctx.rank - (it.system.level?.value ?? 1)) / (l.damage?.perStepInterval ?? 1));
+    return {
+        id: it.name, feature: `${it.name} (lingering)`, difficult: !!l.difficultTerrain, spares: l.affects === "enemies",
+        until: { phase: /until the end of your next turn/i.test(textOf(it)) ? "end" : "start", turns: 1 },
+        ...(l.damage ? { damage: { formula: l.damage.perStep ? E.heightened(l.damage.formula, l.damage.perStep, steps) : l.damage.formula, type: l.damage.type } } : {}),
+    };
+}
+
+/** Lay down what an action leaves behind, where its area stood. */
+function lay(fight, owner, area, spec) {
+    const burn = spec.damage && ((f, o, c) => E.dealDamage(f, { actor: o, target: c, byType: new Map([[spec.damage.type, E.rollFormula(spec.damage.formula, f.rng)]]), feature: spec.feature }));
+    addZone(fight, owner, { ...spec, area, ...(burn ? { enter: burn, end: burn } : {}) });
+}
+
+/**
+ * The kidō whose hold is an effect item: what it takes from the creature (`field.mjs` hobbleHooks), for the rounds each
+ * degree lasts. Hainawa's numbers are its effect's rule; what a creature can't do is the text's.
+ */
+const HOLDS = {
+    hainawa: (ctx) => ({ slows: -flatModifier("soulbound-effects/effect-crawling-rope", "speed"), noStep: stated("soulbound-kido/hainawa", true, "can't Step"), rounds: [1, 1] }),
+    rikujokoro: () => stated("soulbound-kido/rikujokoro", { bars: (a) => (a.traits ?? []).includes("manipulate"), rounds: [1, 2] }, "can't use manipulate actions"),
+    kin: () => stated("soulbound-kido/kin", { bars: (a) => !!a.spell, rounds: [1, 2] }, "can't cast spells"),
+};
+/** The kidō a critical failure holds for a minute with "a new save at the end of each of its turns". */
+const RESAVED = ["soulbound-kido/sai", "soulbound-kido/gritz"];
+/** Whether a creature already has a foe in reach: held in place then, it loses next to nothing. */
+const engaged = (fight, t) => {
+    const reach = Math.max(0, ...t.spec.actions.filter((a) => a.kind === "strike" && !(a.range > 0)).map((a) => a.reach ?? 5));
+    return E.foesOf(fight, t).some((f) => E.distance(t, f) <= reach);
+};
+
+/** An odds-weighted price for what a save's failure takes that the engine cannot see: `share` of the target's turn. */
+export const deniedWorth = (action, share) => (fight, actor, cand) => cand.targets.reduce((s, t) => {
+    if (!share(fight, t)) return s;
+    const p = E.saveEV(fight, actor, action, t).p;
+    return s + (p[0] * 2 + p[1]) * share(fight, t) * E.threatPerAction(fight, t);
+}, 0);
+
 /**
  * A technique or kidō read from its item as a paid action (1 Reiatsu Point) and, for a Release Technique, its free
  * twins: Full Release's Unbound Technique (once a round), Perfected Technique (once an encounter) and Severance's.
@@ -209,9 +277,23 @@ export function techniqueActions(ctx, ref, { tier = "release", needs = "released
     const it = item(ref);
     const { action, unmodelled } = E.spellAction(it, { rank: ctx.rank, dc: ctx.classDC, attack: ctx.attack, options: ctx.options, cost });
     ctx.modelled.add(it.name);
-    for (const what of unmodelled) ctx.unmodelled.push({ item: it.name, what });
+    const ignoresResistance = bypassOf(it, ctx.options);
+    const lingers = lingersOf(it, ctx);
+    const hold = HOLDS[ref.split("/").pop()]?.(ctx);
+    const played = new Set(["bypass", "lingering", ...(hold ? ["rider effect"] : [])]);
+    for (const what of unmodelled) if (!played.has(what) && !/the Escape is not modelled/.test(what)) ctx.unmodelled.push({ item: it.name, what });
     if (!action) return [];
-    let base = { ...action, id: id ?? action.id, feature: it.name, needs, tier };
+    let base = { ...action, id: id ?? action.id, feature: it.name, needs, tier, ...(ignoresResistance ? { ignoresResistance } : {}), ...(lingers ? { lingers } : {}) };
+    // Sai and Gritz only hold a creature where it stands: worth a point against one that still has to come to somebody.
+    if (RESAVED.includes(ref)) base.weighs = (fight, actor, cand) => (cand.targets.some((t) => engaged(fight, t)) ? 0.25 : 1);
+    if (hold) {
+        const { rounds, ...does } = hold;
+        const mark = (turns) => ({ type: "effect", effect: { slug: `hold-${it.name}`, feature: it.name, ...does, duration: { turns, phase: "start" } } });
+        const of = base.effects ?? {};
+        base.effects = { ...of, failure: [...(of.failure ?? []), mark(rounds[0])], criticalFailure: [...(of.criticalFailure ?? []), mark(rounds[1])] };
+        const share = hold.bars ? (fight, t) => (t.spec.actions.some((a) => hold.bars(a)) ? 1.2 : 0) : (fight, t) => (t.spec.formation === "back" ? 0 : 0.3);
+        base.adds = deniedWorth(action, share);
+    }
     if (base.kind === "save" || base.kind === "strike") {
         const steps = bonusSteps + (tier === "release" ? ctx.beyondSteps : 0);
         if (steps && Array.isArray(base.damage)) base.damage = base.damage.map((d, i) => (i === 0 ? { ...d, formula: stepFormula(d.formula, steps) } : d));
@@ -328,24 +410,33 @@ export function severingArt(ctx, ref, { transform } = {}) {
     return variants;
 }
 
+/** A move of the Flash Step's kind: no reaction to it, and through bodies and rough ground where a feat or a Schrift says so. */
+export const flashMove = (cfg, fight, move) => (cfg.unhindered ? unhindered(fight, move) : move());
+
 function flashStepAction(cfg) {
     return {
-        id: "flash-step", kind: "custom", cost: 1, traits: ["soulbound"], feature: "Flash Step", perRound: cfg.flashPerRound,
+        id: "flash-step", kind: "custom", cost: 1, traits: ["soulbound"], feature: "Flash Step", perRound: (actor) => cfg.flashesOf(actor),
         candidates: (fight, actor, state) => {
             if (E.has(actor, "immobilized") || E.has(actor, "grabbed")) return [];
             const foes = E.foesOf(fight, actor);
             if (!foes.length) return [];
+            // A bow fights from the back: its Flash Step leaves a melee foe's reach, and no reaction answers it.
+            if (cfg.holdsBack) {
+                const close = foes.filter((f) => f.spec.actions.some((a) => a.kind === "strike" && !(a.range > 0) && E.distance(actor, f) <= (a.reach ?? 5)));
+                return close.length ? [{ targets: [], away: close.reduce((a, b) => (E.threatPerAction(fight, a) >= E.threatPerAction(fight, b) ? a : b)) }] : [];
+            }
             const reach = cfg.reachOf(actor);
             const nearest = foes.reduce((a, b) => (E.distance(actor, a) <= E.distance(actor, b) ? a : b));
             if (E.distance(actor, nearest) <= reach) return [];
             return [{ targets: [nearest], stopAt: reach }];
         },
         // A Stride that draws no reaction: preferred over the plain Stride the engine would offer.
-        score: (fight, actor) => 1.2 * Math.max(1, E.threatPerAction(fight, actor)),
-        run: (fight, actor, choice) => {
-            const target = choice.targets[0];
-            E.moveToward(fight, actor, target, actor.spec.speed ?? 25, choice.stopAt);
-        },
+        // Away, it costs the foe it leaves the action of following.
+        score: (fight, actor, cand) => (cand.away ? 0.7 * E.threatPerAction(fight, cand.away) : 1.2 * Math.max(1, E.threatPerAction(fight, actor))),
+        run: (fight, actor, choice) => flashMove(cfg, fight, () => {
+            if (choice.away) E.retreat(fight, actor, choice.away, actor.spec.speed ?? 25);
+            else E.moveToward(fight, actor, choice.targets[0], actor.spec.speed ?? 25, choice.stopAt);
+        }),
     };
 }
 
@@ -370,6 +461,18 @@ export function corePlugin(cfg) {
         const [result] = E.saveAction(fight, owner, { action: auraSave, targets: [actor] });
         if (result && result.degree >= E.SUCCESS) m.auraImmune.add(actor.id);
     };
+    /** A minute-long hold with a new save at the end of each of the creature's turns (Sai, Gritz): a success ends it. */
+    const held = new Map(RESAVED.map((ref) => item(ref)).map((it) => [it.name, it.system.defense?.save?.statistic ?? "reflex"]));
+    const resave = (fight, owner, actor) => {
+        if (actor.side === owner.side || !E.isUp(actor)) return;
+        for (const slug of ["immobilized", "restrained"]) {
+            const cond = actor.conditions.get(slug);
+            const save = cond?.source === owner.id && !(cond.expiry && cond.expiry.turns < 2) ? held.get(String(cond.feature).replace(/ \(Kidō Focus\)$/, "")) : null;
+            if (!save) continue;
+            const [r] = E.saveAction(fight, owner, { action: { id: `${slug}-again`, feature: cond.feature, kind: "save", dc: "class", save, basic: false, damage: [], area: { type: "single" } }, targets: [actor] });
+            if (r?.degree >= E.SUCCESS) E.removeCondition(actor, slug);
+        }
+    };
     const gain = (fight, owner) => {
         const m = stateOf(owner);
         if (m.severed || m.gainRound === fight.round || m.gained >= cfg.gainCap) return;
@@ -383,19 +486,49 @@ export function corePlugin(cfg) {
             m.tideTemp = true;
         }
     };
+    /** Speed now: the Build's own, the best status bonus a form or an aspect gives, and what adds to it whatever its type. */
+    const syncSpeed = (owner) => {
+        let status = cfg.statusSpeed ?? 0;
+        let more = 0;
+        for (const f of cfg.speeds) {
+            const s = f(owner) ?? {};
+            status = Math.max(status, s.status ?? 0);
+            more += s.more ?? 0;
+        }
+        owner.spec.speed = cfg.baseSpeed + status - (cfg.statusSpeed ?? 0) + more;
+    };
+    /** Frightened does not land in Severance, nor in an Unsealed soul's Full Release: both are immune to fear. */
+    const fearless = (owner) => rungOf(owner) === "severance" || (cfg.unsealed && rungOf(owner) === "full");
     return {
         id: "soulbound",
         on: {
+            soulboundRung: ({ owner, actor }) => {
+                if (actor !== owner) return;
+                syncSpeed(owner);
+                if (fearless(owner)) E.removeCondition(owner, "frightened");
+            },
+            effectApplied: ({ owner, target, effect }) => {
+                if (target === owner && effect.type === "condition" && effect.slug === "frightened" && fearless(owner)) E.removeCondition(owner, "frightened");
+            },
+            moved: ({ fight, owner, actor, from }) => zoneHooks.moved(fight, owner, actor, from),
+            // Departed Flesh: a success on a save against poison is a critical success.
+            rollRolled: ({ owner, roller, rolled, kind, traits, degreeAt }) => {
+                if (cfg.departedFlesh && roller === owner && kind === "save" && (traits ?? []).includes("poison") && degreeAt(rolled.die) === E.SUCCESS && degreeAt(20) === E.CRITICAL_SUCCESS) rolled.die = 20;
+            },
             encounterStart: ({ fight, owner }) => {
+                syncSpeed(owner);
                 const m = freshEncounter(owner);
                 if (!E.isUp(owner) || m.severed) return;
                 // Sheathed Draw, or a never-sealed Spirit: released as initiative is rolled, using the free Release.
                 if (cfg.releasesAtInitiative) {
                     m.freeRelease = false;
                     m.rung = "released";
+                    syncSpeed(owner);
                 }
             },
             turnStart: ({ fight, owner, actor }) => {
+                hobbleHooks.turnStart(owner, actor);
+                zoneHooks.turnStart(fight, owner, actor);
                 if (actor !== owner) return;
                 const m = stateOf(owner);
                 if (m.tideTemp) {
@@ -412,11 +545,16 @@ export function corePlugin(cfg) {
                     } else m.rung = "released";
                 }
                 if (m.rung === "severance" && severanceRound(fight, owner) > 10) sever(fight, owner);
+                syncSpeed(owner);
                 owner.effects = owner.effects.filter((e) => e.slug !== "greater-flash-step");
             },
             turnEnd: ({ fight, owner, actor }) => {
                 const m = stateOf(owner);
+                hobbleHooks.turnEnd(actor);
+                zoneHooks.turnEnd(fight, owner, actor);
+                resave(fight, owner, actor);
                 if (actor === owner) {
+                    syncSpeed(owner);
                     // Greater Flash Step: until the next turn, the first attack each round needs a DC 5 flat check.
                     if (cfg.greaterFlashStep && E.isUp(owner)) E.addEffect(owner, { slug: "greater-flash-step", concealed: true, feature: "Greater Flash Step" }, owner.id);
                     return;
@@ -424,16 +562,18 @@ export function corePlugin(cfg) {
                 // Full Release's pressure: an enemy ending its turn within the aura saves or is frightened.
                 pressure(fight, owner, actor);
             },
-            actionStart: ({ fight, owner, actor, action }) => {
+            actionStart: ({ fight, owner, actor, action, choice }) => {
                 const m = stateOf(owner);
                 if (actor !== owner) {
                     if (actor.side !== owner.side) {
+                        noStepHook(fight, owner, actor, action);
                         m.enemyAction = action;
                         m.enemyFrom = E.pointOf(actor);
                     }
                     return;
                 }
                 m.current = action;
+                m.lays = action.lingers ? shapeOf(owner, action, choice) : null;
                 if (action.perRound) {
                     const r = m.perRound[action.id];
                     m.perRound[action.id] = r?.round === fight.round ? { round: fight.round, n: r.n + 1 } : { round: fight.round, n: 1 };
@@ -450,12 +590,22 @@ export function corePlugin(cfg) {
                     return;
                 }
                 m.current = null;
+                if (m.lays) lay(fight, owner, m.lays, action.lingers);
+                m.lays = null;
                 if (action.unbound) m.unboundRound = fight.round;
+                syncSpeed(owner);
                 if (action.perfected) m.perfectedUsed = true;
                 if (action.art) sever(fight, owner);
             },
             strike: ({ fight, owner, actor, target, action, degree }) => {
                 if (target === owner) owner.effects = owner.effects.filter((e) => e.slug !== "greater-flash-step");
+                // A Step as a free action on a critical hit (Zanjutsu Footwork) or a form's first hit each round (Tensa Zangetsu):
+                // taken to a square that flanks, while the turn is the Soulbound's own.
+                if (actor === owner && action.spiritWeapon && degree >= E.SUCCESS && !(action.range > 0)) {
+                    const m = stateOf(owner);
+                    const once = cfg.stepsOnHit?.(owner) && m.stepRound !== fight.round;
+                    if ((once || (cfg.stepsOnCrit && degree === E.CRITICAL_SUCCESS)) && flankStep(fight, owner, target, action.reach ?? 5) && once) m.stepRound = fight.round;
+                }
                 // Unsealed: in a Full Release, the first critical hit each round with the spirit weapon regains a point.
                 if (cfg.unsealed && actor === owner && action.spiritWeapon && degree === E.CRITICAL_SUCCESS) {
                     const m = stateOf(owner);

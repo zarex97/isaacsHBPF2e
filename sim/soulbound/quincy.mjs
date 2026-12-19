@@ -9,12 +9,12 @@
  *
  * Abstractions this file makes, all of them on purpose:
  *
- * - **Blut** is Vene every round from the Quincy's first turn (the benchmark's creatures resist nothing and take no
- *   cover, so Arterie is inert). Vene is a plugin on physical Strikes, not a static resistance, so it starts with the
- *   first free action and lapses when the Quincy drops.
+ * - **Blut** is chosen each turn: Arterie when the foe the Quincy can strike resists the spirit weapon by more than Vene
+ *   would stop (or takes cover from it), Vene otherwise. With Blut Discipline the second switch turns Arterie back into Vene
+ *   as the turn ends. Both are effects or plugins, not static, so they start with the first free action.
  * - **The bow Spirits** (Antithesis, The Heat) stand at the back with Dexterity as key, add half Strength to the bow's
- *   damage as its own instance (propulsive), and never Flash Step: core's Flash Step closes to melee reach, which is
- *   wrong for a bow (`holdsBack`). Their melee options (Seele Schneider) are left out, because any melee Strike in a
+ *   damage as its own instance (propulsive), and Flash Step away from a melee foe rather than toward one
+ *   (`cfg.holdsBack`). Their melee options (Seele Schneider) are left out, because any melee Strike in a
  *   spec makes the engine's approach walk the archer into melee.
  * - **Reactions** (Antithesis, The Balance) are plugins on `beforeDamage`, paid as a Release Technique is: free in
  *   Severance, by the Unbound allowance in a Full Release, else a point (kept back for Licht Regen once it exists, unless
@@ -25,7 +25,7 @@
  */
 import { damageDice, dieSteps, flatModifier, item, stated } from "../content.mjs";
 import * as E from "../engine.mjs";
-import { RUNGS, atLeast, stateOf, stepFormula, techniqueActions } from "./core.mjs";
+import { RUNGS, atLeast, bypassOf, stateOf, stepFormula, techniqueActions } from "./core.mjs";
 
 const MOD = "isaacs-hb-pf2e";
 const rulesOf = (ref) => item(ref).system.rules ?? [];
@@ -92,6 +92,7 @@ const Q = {
     bogen: "soulbound-class-features/heilig-bogen-and-blut",
     blut: "soulbound-class-features/blut",
     vene: "soulbound-effects/effect-blut-vene",
+    arterie: "soulbound-effects/effect-blut-arterie",
     ginto: "soulbound-class-features/heizen-and-gritz",
     heizen: "soulbound-kido/heizen",
     gritz: "soulbound-kido/gritz",
@@ -102,14 +103,44 @@ const Q = {
     blade: "soulbound-equipment/blade",
 };
 
-/** Blut, Vene: resistance to physical damage from the Quincy's first turn, renewed each turn, gone when it drops. */
-function blutPlugin(vene) {
+/**
+ * Blut. Vene: resistance to physical damage. Arterie: the spirit weapon ignores resistance to physical and spirit damage
+ * and cover counts a step less. One of them a turn; with Blut Discipline, Arterie for the turn and Vene from its end.
+ */
+function blutPlugin(ctx, vene) {
+    const pierces = bypassOf(item(Q.arterie));
+    const twice = ctx.feats.has("blut-discipline") && stated("soulbound-feats/blut-discipline", true, "twice per round");
+    const drop = (owner) => { owner.effects = owner.effects.filter((e) => e.slug !== "blut-arterie"); };
+    const strikeNow = (actor) => actor.spec.actions.find((a) => a.kind === "strike" && a.spiritWeapon && a.rung === stateOf(actor).rung);
+    /** What Arterie adds to a Strike at the foe the Quincy is likeliest to strike this turn. */
+    const pierced = (fight, owner) => {
+        const s = strikeNow(owner);
+        if (!s) return 0;
+        const foes = E.foesOf(fight, owner).filter((f) => E.distance(owner, f) <= (s.range > 0 ? s.range : (s.reach ?? 5) + (owner.spec.speed ?? 25)));
+        if (!foes.length) return 0;
+        const ev = (a, t) => E.strikeEV(fight, owner, a, t, { attacksMade: 0 });
+        const t = foes.reduce((a, b) => (ev(s, a) >= ev(s, b) ? a : b));
+        return ev({ ...s, coverEase: 1, ignoresResistance: [...(s.ignoresResistance ?? []), ...pierces] }, t) - ev(s, t);
+    };
     return {
-        id: "blut-vene",
+        id: "blut",
         on: {
-            encounterStart: ({ owner }) => { q(owner).vene = false; },
-            turnStart: ({ owner, actor }) => { if (actor === owner) q(owner).vene = E.isUp(owner); },
-            downed: ({ owner, target }) => { if (target === owner) q(owner).vene = false; },
+            encounterStart: ({ owner }) => { q(owner).vene = false; drop(owner); },
+            turnStart: ({ fight, owner, actor }) => {
+                if (actor !== owner) return;
+                drop(owner);
+                const gain = E.isUp(owner) ? 1.6 * pierced(fight, owner) : 0;
+                // Vene is worth its reduction on the blows of a round: about two from a foe in melee, one from the back.
+                const arterie = gain > 0 && (twice || gain > vene * (owner.spec.formation === "back" ? 0.6 : 1.5));
+                q(owner).vene = E.isUp(owner) && !arterie;
+                if (arterie) E.addEffect(owner, { slug: "blut-arterie", feature: "Blut (Arterie)", ignoresResistance: pierces, coverEase: 1 }, owner.id);
+            },
+            turnEnd: ({ owner, actor }) => {
+                if (actor !== owner || !twice || !E.isUp(owner)) return;
+                drop(owner);
+                q(owner).vene = true;
+            },
+            downed: ({ owner, target }) => { if (target === owner) { q(owner).vene = false; drop(owner); } },
             beforeDamage: ({ fight, owner, target, hit, physical }) => {
                 if (target !== owner || !physical || !q(owner).vene) return;
                 const prevented = Math.min(hit.amount, vene);
@@ -121,9 +152,46 @@ function blutPlugin(vene) {
 }
 
 /**
- * Heizen (the free cantrip) and Gritz (1 point), the only two kidō; Blut as Vene; Seal the Art and Sklaverei are
- * unmodelled — the benchmark's creatures carry no effect, stance, aura or release state to counteract.
+ * Seal the Art (5th): two actions and a point to counteract what a foe's magic keeps on the board, with the Reiatsu DC's
+ * modifier at half the level. Sklaverei (15th): a success gives the point back and leaves the creature off-guard. Reishi
+ * Mastery: one counteract rank more, and no cost on a critical success. What a benchmark creature has to seal is a spell it keeps
+ * up or has put on somebody (the engine's `counteractBest`); its stances and auras are abilities, not effects on a board.
  */
+function sealTheArt(ctx) {
+    const it = item(Q.sealTheArt);
+    const mastery = ctx.feats.has("reishi-mastery");
+    const rank = Math.ceil(ctx.level / 2) + (mastery ? stated("soulbound-feats/reishi-mastery", 1, "counteract rank increases by 1") : 0);
+    const modifier = ctx.classDC - 10;
+    const range = stated(Q.sealTheArt, 30, "Range 30 feet");
+    for (const ref of [Q.sealing, Q.sealTheArt, ...(ctx.level >= 15 ? [Q.sklaverei] : [])]) ctx.modelled.add(item(ref).name);
+    const worth = (fight, actor, on) => E.counteractValue?.(fight, actor, { modifier, rank, on }) ?? 0;
+    return {
+        action: {
+            id: "seal-the-art", kind: "custom", cost: Number(it.system.actions.value), traits: it.system.traits.value, feature: it.name, resource: { focus: stated(Q.sealTheArt, 1, "Cost 1 Reiatsu Point") },
+            candidates: (fight, actor) => E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= range && worth(fight, actor, f) > 0).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand) => worth(fight, actor, cand.targets[0]),
+            run: (fight, actor, choice) => {
+                q(actor).sealing = choice.targets[0];
+                E.counteractBest(fight, actor, { modifier, rank, on: choice.targets[0] });
+                q(actor).sealing = null;
+            },
+        },
+        plugin: {
+            id: "seal-the-art",
+            on: {
+                counteract: ({ owner, actor, degree, success }) => {
+                    const target = actor === owner ? q(owner).sealing : null;
+                    if (!target) return;
+                    const back = (mastery && degree === E.CRITICAL_SUCCESS ? 1 : 0) + (success && ctx.level >= 15 ? stated(Q.sklaverei, 1, "regain 1 Reiatsu Point") : 0);
+                    owner.focus = Math.min(owner.focusMax, owner.focus + back);
+                    if (success && ctx.level >= 15) E.addCondition(target, { slug: "off-guard", value: 1, source: owner.id, feature: item(Q.sklaverei).name, expiry: { of: target.id, phase: "end", turns: 1 } });
+                },
+            },
+        },
+    };
+}
+
+/** Heizen (the free cantrip) and Gritz (1 point), the only two kidō; Blut; Seal the Art from 5th. */
 export const lineage = {
     id: "quincy",
     build(ctx) {
@@ -132,15 +200,16 @@ export const lineage = {
             ...techniqueActions(ctx, Q.heizen, { tier: "cantrip", needs: null }),
             ...techniqueActions(ctx, Q.gritz, { tier: "kido", needs: null }),
         ];
-        ctx.unmodelled.push({ item: "Gritz", what: "the restrained creature's new save at the end of each of its turns" });
         // The Quincy's own Vene: the rule not predicated on a borrowed Quincy aspect.
         const rule = rulesOf(Q.vene).find((r) => r.key === "Resistance" && (r.predicate ?? []).every((p) => typeof p === "object" && p.not));
-        const vene = valueAt(rule.value, ctx.level);
-        ctx.unmodelled.push({ item: "Blut", what: "Arterie: inert against the benchmark, whose creatures have no resistances and take no cover; Vene is always chosen" });
-        ctx.unmodelled.push({ item: "Heilig Bogen and Blut", what: "the bow's smaller die in a dead-magic area" });
-        if (ctx.level >= 5) ctx.unmodelled.push({ item: item(Q.sealing).name, what: "Seal the Art: inert, the benchmark's creatures have no effect, stance, aura or release state to counteract" });
-        if (ctx.level >= 15) ctx.unmodelled.push({ item: item(Q.sklaverei).name, what: "inert with Seal the Art: its point and off-guard follow only a successful counteract" });
-        return { actions, plugins: [blutPlugin(vene)] };
+        const plugins = [blutPlugin(ctx, valueAt(rule.value, ctx.level))];
+        ctx.unmodelled.push({ item: "Heilig Bogen and Blut", what: "the bow's smaller die in a dead-magic area: no fight is in one" });
+        if (ctx.level >= 5) {
+            const seal = sealTheArt(ctx);
+            actions.push(seal.action);
+            plugins.push(seal.plugin);
+        }
+        return { actions, plugins };
     },
 };
 
@@ -166,14 +235,7 @@ const bladeForm = (ctx) => {
     return { ref: Q.blade, id: "spirit-blade", twoHanded: true };
 };
 
-/** A bow Spirit never Flash Steps: core's Flash Step closes to melee reach. */
-const holdsBack = {
-    id: "quincy-holds-back",
-    on: { turnStart: ({ fight, owner, actor }) => { if (actor === owner) stateOf(owner).perRound["flash-step"] = { round: fight.round, n: Infinity }; } },
-};
-
 function bowNotes(ctx, spirit) {
-    if (ctx.level >= 3) ctx.unmodelled.push({ item: "Flash Step", what: `not taken by ${spirit}: it closes to melee reach, and a bow fights from the back` });
     if (ctx.feats.has("reactive-strike")) ctx.unmodelled.push({ item: "Reactive Strike", what: `inert for ${spirit}: no melee Strike` });
 }
 
@@ -315,19 +377,26 @@ function burnerFinger(ctx) {
         };
     };
     const persistent = [{ type: "persistent", formula: fourPersistent, damageType: fire }];
+    // Five's ground is difficult for everyone until your next turn starts; Refined, it burns until that turn ends.
+    const refined = ctx.options.has("feature:refined-release");
+    const ground = {
+        id: "burner-finger-five", feature: "Burner Finger (Five, the burning ground)", difficult: stated(ref, true, "the ground becomes difficult terrain until the start of your next turn"), spares: false,
+        until: { phase: refined ? "end" : "start", turns: 1 },
+        ...(refined ? { damage: { formula: stated(ref, "2d6", "dealing 2d6 fire to a creature that enters or ends its turn there"), type: fire } } : {}),
+    };
+    const five5 = (make) => (a) => ({ ...make(a), lingers: ground });
     const until = ctx.level >= 13 ? "full" : undefined;
     const actions = [
         ...techniqueActions(ctx, ref, { id: "burner-finger-one", transform: one }),
         ...techniqueActions(ctx, ref, { id: "burner-finger-two", transform: twoCustom }),
         ...techniqueActions(ctx, ref, { id: "burner-finger-three", transform: asSave("Three", three) }),
         ...techniqueActions(ctx, ref, { id: "burner-finger-four", transform: asSave("Four", four, { failure: persistent, criticalFailure: persistent }) }),
-        ...techniqueActions(ctx, ref, { id: "burner-finger-five", until, transform: asSave("Five", five) }),
+        ...techniqueActions(ctx, ref, { id: "burner-finger-five", until, transform: five5(asSave("Five", five)) }),
     ];
     if (ctx.level >= 13) {
         const deusFive = { ...five, area: { type: "cone", size: stated(HEAT.deus, 60, /Five option becomes a 60-foot cone/) } };
-        actions.push(...techniqueActions(ctx, ref, { id: "burner-finger-five-deus", needs: "full", transform: asSave("Five, Deus Ex Machina", deusFive) }));
+        actions.push(...techniqueActions(ctx, ref, { id: "burner-finger-five-deus", needs: "full", transform: five5(asSave("Five, Deus Ex Machina", deusFive)) }));
     }
-    ctx.unmodelled.push({ item: item(ref).name, what: "Five's difficult terrain, and Refined's burning terrain (2d6 to a creature entering or ending its turn there)" });
     return actions;
 }
 
@@ -338,6 +407,7 @@ function burnerFinger(ctx) {
 function deusPlugin(ctx) {
     const immune = new Set(rulesOf(HEAT.deusEffect).filter((r) => r.key === "Immunity").map((r) => r.type));
     const rider = flagsOf(HEAT.deusEffect).riders[0].apply;
+    const dc = stated(HEAT.deus, 20, "DC 20 rather than DC 15");
     const typesOf = (a) => (Array.isArray(a?.damage) ? a.damage.map((d) => (typeof d === "string" ? a.type : d.type ?? a.type)) : [a?.type]);
     return {
         id: "deus-ex-machina",
@@ -358,7 +428,7 @@ function deusPlugin(ctx) {
                 const mine = target.persistent.filter((p) => p.type === rider.damageType);
                 if (mine.some((p) => E.averageOf(p.formula) >= E.averageOf(rider.formula))) return;
                 target.persistent = target.persistent.filter((p) => p.type !== rider.damageType);
-                target.persistent.push({ formula: rider.formula, type: rider.damageType, source: owner.id, feature: "Deus Ex Machina" });
+                target.persistent.push({ formula: rider.formula, type: rider.damageType, source: owner.id, feature: "Deus Ex Machina", dc });
             },
         },
     };
@@ -510,10 +580,32 @@ const THUNDERBOLT = {
     art: "soulbound-techniques/electrocution",
 };
 
+/** Galvano Javelin's stun on a hit: incapacitation, so a creature of higher level than the Soulbound keeps its actions. */
+const stunnable = (ctx, t) => t.level <= ctx.level;
+const stun = (ctx) => [{ type: "condition", slug: "stunned", value: stated(THUNDERBOLT.javelin, 1, "and is stunned 1") }];
+function javelinStun(ctx, a) {
+    const odds = { ...a, damage: "0", type: "untyped", effects: undefined, onHit: stun(ctx) };
+    return (fight, actor, cand) => {
+        const [t] = cand.targets;
+        return stunnable(ctx, t) ? E.scoreOf(fight, actor, { action: odds, targets: [t] }, { attacksMade: actor.attacksMade, actionsLeft: 1 }) : 0;
+    };
+}
+function javelinPlugin(ctx) {
+    return {
+        id: "galvano-javelin",
+        on: {
+            strike: ({ fight, owner, actor, target, action, degree }) => {
+                if (actor === owner && action.javelin && degree >= E.SUCCESS && E.isUp(target) && stunnable(ctx, target)) E.applyEffects(fight, owner, target, stun(ctx), item(THUNDERBOLT.javelin).name);
+            },
+        },
+    };
+}
+
 /** Thunderbolt Form: the current (basic Reflex as an enemy ends its turn within the aura) and the once-a-round arc. */
 function thunderboltFormPlugin(ctx) {
     const T = THUNDERBOLT;
     const radius = rulesOf(T.formEffect).find((r) => r.key === "Aura")?.radius ?? 10;
+    const immune = stated(T.form, "electricity", "electricity immunity");
     const [auraRider, arcRider] = flagsOf(T.formEffect).riders;
     const arc = arcRider.apply;
     const saveOf = (id, label, inner) => ({
@@ -525,6 +617,11 @@ function thunderboltFormPlugin(ctx) {
     return {
         id: "thunderbolt-form",
         on: {
+            beforeDamage: ({ fight, owner, target, hit, byType }) => {
+                if (target !== owner || !isFull(owner) || !byType?.size || ![...byType.keys()].every((t) => t === immune)) return;
+                fight.telemetry.add(owner.seat, "mitigated", hit.amount, "Thunderbolt Form");
+                hit.amount = 0;
+            },
             turnEnd: ({ fight, owner, actor }) => {
                 if (actor.side === owner.side || !E.isUp(actor) || !E.isUp(owner) || !isFull(owner) || E.distance(owner, actor) > radius) return;
                 E.saveAction(fight, owner, { action: current, targets: [actor] });
@@ -575,12 +672,13 @@ function miraclePlugin(ctx) {
     const die = E.averageOf(damageDice(M.spent)[0].formula);
     const refuseCost = flagsOf(M.bailarEffect).refuseDeath.cost;
     const bailar = ctx.level >= 13;
+    const hold = stated(M.schrift, 1, "+1 circumstance bonus to saves against effects that would reduce your Hit Points to 0");
     const strikingDice = E.runes.strikingDice(ctx.level);
     const capNow = (owner) => (bailar && isFull(owner) ? cap.full : refined ? cap.refined : cap.base);
     return {
         id: "the-miracle",
         on: {
-            encounterStart: ({ owner }) => Object.assign(q(owner), { points: 0, growthPaid: false, growthRound: -1, grown: 0, apotheosis: null }),
+            encounterStart: ({ owner }) => Object.assign(q(owner), { points: 0, growthPaid: false, growthRound: -1, grown: 0, apotheosis: null, blitz: 0 }),
             damage: ({ fight, owner, actor, target }) => {
                 const s = q(owner);
                 if (target !== owner || !actor || actor.side === owner.side || owner.hp <= 0 || !atLeast(owner, "released") || s.growthRound === fight.round) return;
@@ -629,11 +727,19 @@ function miraclePlugin(ctx) {
                 const spend = near ? Math.max(0, s.points - keep) : 0;
                 if (!spend) return;
                 s.points -= spend;
+                s.blitz = spend;
                 E.addEffect(owner, { slug: "miracle-spent", feature: growth.name, modifiers: [{ domains: ["strike-damage"], value: spend * die, type: "untyped" }], expiry: { of: owner.id, phase: "end", turns: 1 } }, null);
             },
-            // Forceful: +1 circumstance damage per weapon die on the second attack of the turn, +2 on later ones.
+            turnEnd: ({ owner, actor }) => { if (actor === owner) q(owner).blitz = 0; },
+            // +1 circumstance to a save whose failure would drop it.
+            rollRolled: ({ owner, roller, rolled, kind, actor, degreeAt }) => {
+                if (kind !== "save" || roller !== owner || !actor?.acting?.damage || !atLeast(owner, "released") || degreeAt(rolled.die) > E.FAILURE || rolled.die >= 20) return;
+                const blow = E.averageOf([].concat(actor.acting.damage).map((d) => (typeof d === "string" ? d : d.formula)).join("+")) * (degreeAt(rolled.die) === E.CRITICAL_FAILURE ? 2 : 1);
+                if (blow >= owner.hp + owner.temp) rolled.die += hold;
+            },
+            // Forceful (the engine's weapon-traits has it since the grid): +1 circumstance damage per weapon die on the second attack of the turn, +2 on later ones.
             strike: ({ owner, actor, action }) => {
-                if (actor !== owner || !(action.traits ?? []).includes("forceful")) return;
+                if (E.weaponTraits || actor !== owner || !(action.traits ?? []).includes("forceful")) return;
                 const per = Math.min(2, owner.attacksMade);
                 if (per > 0) E.addEffect(owner, { slug: "forceful", modifiers: [{ domains: ["strike-damage"], value: per * strikingDice, type: "circumstance" }] }, null);
             },
@@ -695,10 +801,11 @@ export const spirits = {
             const released = bowForm(ctx, { steps, range, name: "Heilig Bogen (Antithesis)" });
             const forms = { sealed: bowForm(ctx), released };
             const actions = [];
-            const plugins = [antithesisPlugin(ctx), holdsBack];
+            const plugins = [antithesisPlugin(ctx)];
+            cfg.holdsBack = true;
             cfg.reiatsuBarrier = false;
             if (ctx.feats.has("reiatsu-barrier")) ctx.unmodelled.push({ item: "Reiatsu Barrier", what: "stands aside for Antithesis, which spends the same reaction and point for the same reduction and more" });
-            ctx.unmodelled.push({ item: item(A.schrift).name, what: "Seele Schneider, the melee mode: a back-line bow never takes it (and its slashing-resistance bypass is inert)" });
+            ctx.unmodelled.push({ item: item(A.schrift).name, what: "Seele Schneider, the melee mode: a smaller die than the bow's, for an archer who Flash Steps out of melee" });
             if (ctx.level >= 9) {
                 const until = ctx.level >= 13 ? "full" : undefined;
                 actions.push(...techniqueActions(ctx, A.lichtRegen, { until }));
@@ -708,7 +815,8 @@ export const spirits = {
                 // Letzt Stil costs the rest of the day: it waits for the day's last fight (core's lastFight).
                 cfg.fullReleaseLastFight = true;
                 const fx = flagsOf(A.letztEffect);
-                forms.full = { ...released, steps: steps + (fx.extraDieSteps ?? 0), addFullStep: true, name: "Heilig Bogen (Letzt Stil)" };
+                // Its Strikes ignore resistance and a step of cover whatever Blut does, so Vene stays up.
+                forms.full = { ...released, steps: steps + (fx.extraDieSteps ?? 0), addFullStep: true, ignoresResistance: bypassOf(item(A.letztEffect)), coverEase: stated(A.letzt, 1, "treat cover as one step less"), name: "Heilig Bogen (Letzt Stil)" };
                 const size = Number(rulesOf(A.letztEffect).find((r) => r.property === "area-size").value);
                 const wide = (label) => (a) => ({ ...a, area: { ...a.area, size }, feature: label });
                 actions.push(...techniqueActions(ctx, A.lichtRegen, { id: "licht-regen-letzt", needs: "full", transform: wide("Licht Regen (Letzt Stil)") }));
@@ -718,7 +826,7 @@ export const spirits = {
                     transform: (a) => ({ ...wide("Licht Regen (Letzt Stil, free)")(a), perRound: stated(A.letzt, 1, /once per round you may use it without spending a Reiatsu Point/) }),
                 }));
                 plugins.push(letztStilPlugin());
-                ctx.unmodelled.push({ item: item(A.letzt).name, what: "resistance-piercing Strikes and cover one step less: inert against the benchmark; the second die step is lost at d12" });
+                ctx.unmodelled.push({ item: item(A.letzt).name, what: "the second die step is lost at d12" });
             }
             bowNotes(ctx, "Antithesis");
             return { forms, actions, art: A.art, plugins, formation: "back" };
@@ -733,8 +841,9 @@ export const spirits = {
     "the-heat": {
         name: "The Heat",
         key: "dex",
-        build(ctx) {
+        build(ctx, cfg) {
             const H = HEAT;
+            cfg.holdsBack = true;
             for (const ref of [H.feature, H.schrift]) ctx.modelled.add(item(ref).name);
             const fx = rulesOf(H.schriftEffect);
             const type = fx.find((r) => r.property === "damage-type")?.value;
@@ -743,15 +852,18 @@ export const spirits = {
             const forms = { sealed: bowForm(ctx), released };
             const fire = valueAt(fx.find((r) => r.key === "Resistance").value, ctx.level);
             const actions = burnerFinger(ctx);
-            const plugins = [holdsBack];
+            const plugins = [];
             if (ctx.level >= 13) {
                 ctx.modelled.add(item(H.deus).name);
                 plugins.push(deusPlugin(ctx));
-                ctx.unmodelled.push({ item: item(H.deus).name, what: "the fly Speed; persistent fire's DC 20 flat check (the engine's is DC 15)" });
+                ctx.unmodelled.push({ item: item(H.deus).name, what: "the fly Speed: the grid has no height" });
             }
-            if (ctx.level >= 20) ctx.unmodelled.push({ item: item(H.art).name, what: "persistent fire's DC 20 flat check (the engine's is DC 15)" });
             bowNotes(ctx, "The Heat");
-            return { forms, actions, art: H.art, plugins, iwr: { resistances: { fire } }, formation: "back" };
+            // Burning Full Fingers: its fire ends only on a DC 20 flat check.
+            const hot = stated(H.art, 20, "flat check to end is DC 20");
+            const burn = (list) => list?.map((e) => (e.type === "persistent" ? { ...e, dc: hot } : e));
+            const artOptions = { transform: (a) => ({ ...a, effects: { ...a.effects, failure: burn(a.effects?.failure), criticalFailure: burn(a.effects?.criticalFailure) } }) };
+            return { forms, actions, art: H.art, artOptions, plugins, iwr: { resistances: { fire } }, formation: "back" };
         },
     },
 
@@ -768,9 +880,9 @@ export const spirits = {
             const forms = { sealed: bladeForm(ctx), released: { ref: B.weapon, id: "freund-schild", name: "Freund Schild" } };
             cfg.reiatsuBarrier = false;
             if (ctx.feats.has("reiatsu-barrier")) ctx.unmodelled.push({ item: "Reiatsu Barrier", what: "stands aside for The Balance's reaction, which spends the same reaction and point for twice the reduction and more" });
-            ctx.unmodelled.push({ item: item(B.weapon).name, what: "parry (its +1 circumstance AC would collide with the Schrift's)" });
+            ctx.unmodelled.push({ item: item(B.weapon).name, what: "parry: an action for the same +1 circumstance to AC the Schrift gives while a point is left" });
             if (ctx.level >= 13) ctx.unmodelled.push({ item: item(B.night).name, what: "the wings and second sword (flavour); Sight's Allotted Fortune counts the next ally Strike only" });
-            if (ctx.level >= 20) ctx.unmodelled.push({ item: item(B.art).name, what: "doomed 1 or 2 (inert: the benchmark's creatures die at 0 Hit Points), and the bypass of resistances and immunities (inert)" });
+            if (ctx.level >= 20) ctx.unmodelled.push({ item: item(B.art).name, what: "doomed 1 or 2: the benchmark's creatures die at 0 Hit Points" });
             return { forms, actions: [], art: B.art, plugins: [balancePlugin(ctx)] };
         },
     },
@@ -781,22 +893,22 @@ export const spirits = {
      */
     "the-thunderbolt": {
         name: "The Thunderbolt",
-        build(ctx) {
+        build(ctx, cfg) {
             const T = THUNDERBOLT;
             for (const ref of [T.feature, T.schrift]) ctx.modelled.add(item(ref).name);
             const forms = { sealed: bladeForm(ctx), released: { ref: T.weapon, id: "thunderbolt-sword", name: "Arcing Sword" } };
             const electricity = valueAt(rulesOf(T.schriftEffect).find((r) => r.key === "Resistance").value, ctx.level);
             const actions = [...techniqueActions(ctx, T.technique)];
             if (ctx.level >= 9) {
-                actions.push(...techniqueActions(ctx, T.javelin, { transform: (a) => ({ ...a, onHit: a.effects?.success ?? [], effects: undefined }) }));
-                ctx.unmodelled.push({ item: item(T.javelin).name, what: "incapacitation on the attack roll (the engine applies it to saves only)" });
+                actions.push(...techniqueActions(ctx, T.javelin, { transform: (a) => ({ ...a, javelin: true, effects: undefined, adds: javelinStun(ctx, a) }) }));
             }
-            ctx.unmodelled.push({ item: item(T.schrift).name, what: "Flash Step as a teleport: inert, the engine's Flash Step already draws no reaction and there is no terrain" });
-            const plugins = [];
+            // Flash Step as a teleport: through creatures' spaces and over difficult terrain.
+            cfg.unhindered = stated(T.schrift, true, "ignores difficult terrain and you may pass through creatures' spaces");
+            const plugins = ctx.level >= 9 ? [javelinPlugin(ctx)] : [];
             if (ctx.level >= 13) {
                 ctx.modelled.add(item(T.form).name);
                 plugins.push(thunderboltFormPlugin(ctx));
-                ctx.unmodelled.push({ item: item(T.form).name, what: "the fly Speed; electricity immunity (inert: the benchmark deals no electricity)" });
+                ctx.unmodelled.push({ item: item(T.form).name, what: "the fly Speed: the grid has no height" });
             }
             return { forms, actions, art: T.art, plugins, iwr: { resistances: { electricity } } };
         },
@@ -808,13 +920,18 @@ export const spirits = {
      */
     "the-miracle": {
         name: "The Miracle",
-        build(ctx) {
+        build(ctx, cfg) {
             const M = MIRACLE;
             for (const ref of [M.feature, M.schrift]) ctx.modelled.add(item(ref).name);
             const forms = { sealed: bladeForm(ctx), released: { ref: M.weapon, id: "miracle-blade", name: "Sword and Shield" } };
             const hpBonus = valueAt(rulesOf(M.schriftEffect).find((r) => r.key === "FlatModifier" && r.selector === "hp").value, ctx.level);
-            ctx.unmodelled.push({ item: item(M.schrift).name, what: "+1 circumstance to saves against effects that would reduce it to 0 Hit Points; the weapon's shove trait" });
-            if (ctx.options.has("feature:refined-release")) ctx.unmodelled.push({ item: item(M.growth).name, what: "Blitz of the Hero's +5 feet of Speed per point spent" });
+            ctx.unmodelled.push({ item: item(M.schrift).name, what: "the weapon's shove trait: a Shove instead of one of its Strikes" });
+            if (ctx.options.has("feature:refined-release")) {
+                // Blitz of the Hero: 5 feet of Speed a point spent, to 20, until the turn ends.
+                const each = flatModifier(M.spent, "speed", { options: ctx.options });
+                const most = stated(M.growth, 20, /maximum of \+20 feet/);
+                cfg.speeds.push((actor) => ({ status: Math.min(most, each * (q(actor).blitz ?? 0)) }));
+            }
             if (ctx.level >= 13) {
                 ctx.modelled.add(item(M.bailar).name);
                 ctx.unmodelled.push({ item: item(M.bailar).name, what: "the die step each refusal buys (inert: the Sword and Shield is a d12 already) and Full Release's own step (likewise)" });

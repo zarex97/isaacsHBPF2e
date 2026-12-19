@@ -13,8 +13,8 @@
  */
 import { featureFor, item } from "./content.mjs";
 import * as E from "./engine.mjs";
-import { DEFAULT_LINE, REF, allowedNow, auraRadius, coreActions, corePlugin, fullReleaseRounds, poolSize, severingArt, spiritStrikes } from "./soulbound/core.mjs";
-import { damageDice, dieSteps, stated } from "./content.mjs";
+import { DEFAULT_LINE, REF, allowedNow, auraRadius, coreActions, corePlugin, fullReleaseRounds, poolSize, rungOf, severingArt, spiritStrikes } from "./soulbound/core.mjs";
+import { damageDice, dieSteps, flatModifier, stated } from "./content.mjs";
 import * as soulReaper from "./soulbound/soul-reaper.mjs";
 import * as hollow from "./soulbound/hollow.mjs";
 import * as quincy from "./soulbound/quincy.mjs";
@@ -76,8 +76,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ? { dex: "key", str: "low", con: "mid", wis: "low", int: "dump", cha: "dump" }
         : { str: "key", dex: "high", con: "mid", wis: "low", int: "dump", cha: "dump" };
     const data = classData();
-    // Departed Flesh's degree step is against poison only; the snapshot reader cannot see its predicate, so it is
-    // left out here (the benchmark's creatures use no poison or disease).
+    // Departed Flesh's degree step is against poison only, a predicate the snapshot reader cannot see: the core plugin
+    // plays it (`cfg.departedFlesh`), so it is left out here.
     const saveData = { ...data, saveAdjustments: data.saveAdjustments.filter((a) => a.feature !== "Departed Flesh") };
     const c = E.chassisOf(data, { level, key, attributes, armor: { category: "light", item: 2, dexCap: 3 }, weapon: { category: "martial" } });
 
@@ -103,6 +103,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ctx.hakuda = E.weaponStrike(c, { id: "hakuda", name: h.label, die: h.damage.base.die, type: h.damage.base.damageType, traits: h.traits, attribute: key, reach: 5 });
     }
     const pool = poolSize(level);
+    const severance = item(REF.severance).system.rules;
     const cfg = {
         level, key,
         fullSteps: dieSteps(REF.fullEffect),
@@ -114,14 +115,21 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         releasesAtInitiative: feats.has("sheathed-draw") || !!kit.neverSealed,
         fullRounds: fullReleaseRounds(level),
         auraRadius: (rung) => (rung === "severance" ? 20 : auraRadius(level)),
-        flashPerRound: 1,
+        // Flash Steps a round: one, two in Severance (its ItemAlteration), and whatever a form adds (`cfg.flashes`).
+        flashes: [(actor) => (rungOf(actor) === "severance" ? Number(severance.find((r) => r.property === "frequency-max" && r.predicate?.includes("item:slug:flash-step"))?.value ?? 1) : 1)],
+        flashesOf: (actor) => Math.max(...cfg.flashes.map((f) => f(actor))),
+        unhindered: feats.has("ghost-step"),
+        // Speed that comes and goes: `fn(actor) → { status, more }` (core's syncSpeed).
+        speeds: [(actor) => ({ more: rungOf(actor) === "severance" ? flatModifier(REF.severance, "speed") : 0 })],
+        departedFlesh: level >= 3,
+        stepsOnCrit: feats.has("zanjutsu-footwork"),
         instantFull: feats.has("instant-full-release"),
         twinPressure: feats.has("twin-pressure"),
         endurance: feats.has("vollstandig-endurance") ? stated("soulbound-feats/vollstandig-endurance", 3, "up to three times") : 0,
         unsealed: level >= 19,
         reachOf: (actor) => Math.max(5, ...actor.spec.actions.filter((a) => a.kind === "strike" && !a.range && allowedNow(null, actor, a)).map((a) => a.reach ?? 5)),
     };
-    for (const ref of [REF.release, REF.reiatsu, REF.risingPressure, ...(level >= 3 ? [REF.flashStep] : []), ...(level >= 9 ? [REF.refined] : []),
+    for (const ref of [REF.release, REF.reiatsu, REF.risingPressure, ...(level >= 3 ? [REF.flashStep, "soulbound-class-features/departed-flesh"] : []), ...(level >= 9 ? [REF.refined] : []),
         ...(level >= 11 ? [REF.greaterFlashStep] : []), ...(level >= 13 ? [REF.full] : []), ...(level >= 17 ? [REF.perfected] : []), ...(level >= 19 ? [REF.unsealed] : [])]) ctx.modelled.add(item(ref).name);
     for (const f of feats) {
         if (PLAYED_FEATS.includes(f)) ctx.modelled.add(item(`soulbound-feats/${f}`).name);
@@ -130,20 +138,20 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
 
     const spiritOut = kit.build(ctx, cfg);
     const lineageOut = lineage.lineage.build(ctx, cfg);
-    if (spiritOut.flashPerRound) cfg.flashPerRound = spiritOut.flashPerRound;
 
     const strikes = spiritStrikes(c, spiritOut.forms, cfg);
     const art = level >= 20 && feats.has("final-release") && spiritOut.art ? severingArt(ctx, spiritOut.art, spiritOut.artOptions) : [];
-    if (level >= 20 && feats.has("final-release")) ctx.unmodelled.push({ item: "Final Release", what: "Severance's +20 feet of Speed and second Flash Step" });
     const featOut = featActions(ctx, cfg);
     ctx.unmodelled.push(...featOut.unmodelled);
     const actions = featTransforms([...strikes, ...coreActions(cfg, ctx), ...(spiritOut.actions ?? []), ...(lineageOut.actions ?? []), ...featOut.actions, ...art], ctx);
 
-    const iwr = mergeIwr(spiritOut.iwr, lineageOut.iwr, featOut.iwr);
+    const iwr = mergeIwr(spiritOut.iwr, lineageOut.iwr, featOut.iwr, level >= 3 ? { immunities: ["disease"] } : null);
+    cfg.statusSpeed = Math.max(lineageOut.speed ?? 0, featOut.speed);
+    cfg.baseSpeed = 25 + cfg.statusSpeed + (spiritOut.speed ?? 0);
     return {
         id: seat, name: `Soulbound (${kit.name})`, side: "party", level,
         hp: c.hp + (spiritOut.hpBonus ?? 0), ac: c.ac + (spiritOut.acBonus ?? 0),
-        speed: 25 + (lineageOut.speed ?? 0) + (spiritOut.speed ?? 0) + featOut.speed,
+        speed: cfg.baseSpeed,
         perception: c.perception, saves: c.saves, classDC: c.classDC, spellDC: c.classDC,
         saveAdjustments: E.saveAdjustmentsOf(saveData, level),
         reactions: feats.has("reactive-strike") ? ["reactive-strike"] : [],
@@ -151,12 +159,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(iwr ? { iwr } : {}),
         ...(spiritOut.formation ? { formation: spiritOut.formation } : {}),
         actions,
-        plugins: [corePlugin(cfg), ...(spiritOut.plugins ?? []), ...(lineageOut.plugins ?? []), featPlugin(ctx, cfg, featOut)],
+        plugins: [corePlugin(cfg), ...(E.weaponTraits ? [E.weaponTraits()] : []), ...(spiritOut.plugins ?? []), ...(lineageOut.plugins ?? []), featPlugin(ctx, cfg, featOut)],
         policy: {
             score: (cand, { fight, actor, base }) => {
-                if (!allowedNow(fight, actor, cand.action) || !targetsOk(fight, actor, cand)) return 0;
-                // An action spent on top of an action's own (Kidō Focus) is the Soulbound's own best action forgone.
-                return cand.action.extraActions ? base - cand.action.extraActions * 0.8 * Math.max(1, E.threatPerAction(fight, actor)) : undefined;
+                if (!allowedNow(fight, actor, cand.action) || !targetsOk(fight, actor, cand) || cfg.forbids?.(fight, actor, cand)) return 0;
+                if (!cand.action.extraActions && !cand.action.adds && !cand.action.weighs) return undefined;
+                // `weighs`: how much of the engine's price holds here (a hold on a creature already in melee). `adds`: what the engine's price leaves out (a spell barred, half your Hit Points spent). An action on top of an
+                // action's own (Kidō Focus) is the Soulbound's own best action forgone.
+                return base * (cand.action.weighs?.(fight, actor, cand) ?? 1) + (cand.action.adds?.(fight, actor, cand) ?? 0) - (cand.action.extraActions ?? 0) * 0.8 * Math.max(1, E.threatPerAction(fight, actor));
             },
         },
         coverage: { modelled: [...ctx.modelled], unmodelled: [...new Map(ctx.unmodelled.map((u) => [`${u.item}\u0000${u.what}`, u])).values()] },
