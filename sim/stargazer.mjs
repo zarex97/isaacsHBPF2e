@@ -23,6 +23,7 @@ import { featureFor, item, itemsUnder, stated } from "./content.mjs";
 import * as E from "./engine.mjs";
 import { REF, chartActions, corePlugin, poolSize, rollSky, signAuguries, stateOf, threadNumbers } from "./stargazer/core.mjs";
 import { AUGURIES, LEFT_OUT, augurySet, nameOf, slugOf } from "./stargazer/auguries.mjs";
+import { rewindConfig, rewinding, rewindsOf } from "./stargazer/rewind.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Paths and default lines                                                                          */
@@ -108,11 +109,13 @@ const MARKS = E.catalogueMarks({
             "astrological-sign", "twin-portent", "augury-adept", "omen-of-blades", "widened-chart", "second-chance-at-fate", "prophecys-weight", "long-thread",
             "conjunction", "second-portent", "doubled-reading", "fates-favourite", "unspent-thread", "two-warnings", "cascade", "prophesied-ally", "inevitable",
             "foretold-escape", "private-sign", "two-skies", "fixed-sky",
+            "unmake-the-moment", "unmade-again", "the-long-way-round", "rewrite-the-ending", "unbroken-chain", "the-sky-answers", "thread-of-warning",
         ],
         "the chassis reads its proficiency (classFromContent)": CHASSIS,
         "its rank is read for the Astronomy Lore checks the Build rolls": ["astronomy-lore-3rd", "astronomy-lore-7th", "astronomy-lore-15th"],
     },
     inert: {
+        "a memory of the lost round: no creature plays by one": ["echo-of-the-unmade"],
         "information, not a roll the benchmark makes": ["the-almanac", "every-sky-ever-read", "cartographer-of-endings", "reckoning-of-days", "cold-read", "read-the-room"],
         "exploration or downtime": ["sky-reader", "borrowed-eyes", "written-in-advance", "patient-watcher"],
         "the benchmark's sky is never clouded": ["sky-anchor"],
@@ -123,23 +126,19 @@ const MARKS = E.catalogueMarks({
         "the benchmark's foes are always seen": ["star-marked-enemy"],
         "a rewind's weekly cooldown: no simulated day holds two": ["the-long-vigil"],
     },
-    unmodelled: {
-        "a rewind of the board to the start of a turn: the engine has no snapshot of a fight to restore": ["unmake-the-moment", "unmade-again", "the-long-way-round", "echo-of-the-unmade", "unbroken-chain", "the-sky-answers"],
-        "a rewind of the whole encounter: the engine has no snapshot of a fight to restore": ["rewrite-the-ending"],
-        "the engine rolls initiative from Perception with no modifiers to arm a Thread on": ["thread-of-warning"],
-    },
 });
 
 /** What a Build leaves out of an item it plays, by slug. */
 const PARTIAL = {
-    "fortunes-thread": "a Guide on a saving throw, skill check or Perception check (Threads are armed on attacks); range checked as it is armed, not as it fires",
-    "chart-the-course": "armed on the named creatures' next attack, not their first d20 of any kind",
+    "fortunes-thread": "a Thread is priced on the next attack, though a save or a check may spend it first; range checked as it is armed, not as it fires",
     "night-vigil": "the Forecast, Libra's die and the Sky's non-combat domains; Forewarned is played as the swing it makes on a hostile day",
     "constellation-mastery": "Trade the Day (a world-wide swap the foes wear too)",
-    "sentence-passed": "its refusal of fortune effects",
+    "sentence-passed": "its refusal of fortune effects: the benchmark's creatures have none",
     "perfect-recall": "a Recall Knowledge reveals nothing else the policy reads",
     "written-down": "Fortune's Thread on a Recall Knowledge after the roll; the +1 is read as an untyped −1 to the creatures' AC and DCs",
     "private-sign": "its aspect over the domain it governs",
+    "unbroken-chain": "its use comes back with every rest between fights: the once an hour is not counted",
+    "rewrite-the-ending": "one simulated day in seven has its week's use",
     "the-announcement": "Demoralize's immunity is the engine's (once a target per fight)",
 };
 
@@ -240,6 +239,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         chartNames: pathHas("doubled-strand") ? (has(11) ? stated("stargazer-class-features/doubled-strand", 3, "three from 11th") : 2) : has(11) ? stated(REF.chart, 2, "two creatures from 11th level") : 1,
         chartRange: feats.has("widened-chart") ? stated("stargazer-feats/widened-chart", 120, "120 feet") : stated(REF.chart, 60, "within 60 feet"),
         unspentThread: feats.has("unspent-thread"),
+        threadOfWarning: feats.has("thread-of-warning"),
         prophesiedAlly: feats.has("prophesied-ally"),
         twin: has(15) ? (feats.has("cascade") ? stated("stargazer-feats/cascade", 3, "up to three") : stated(REF.twinFates, 2, "up to two of its targets")) : feats.has("cascade") ? 1 : 0,
         tapestry: pathHas("tapestry"),
@@ -285,10 +285,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     };
     cfg.available = (owner, slug) => known.has(slug) || !!stateOf(owner).today?.auguries.has(slug);
 
+    const turn = rewindConfig(level, { feats, pathHas });
+    const back = rewinding(turn);
     // Actions: the cantrips, Chart the Course, the Auguries, Demoralize with Astronomy Lore, Sentence Passed.
     const cantrips = ["telekinetic-projectile", "daze"].map((s) => { const a = E.castSpell(s, c, { rank }); return { ...a, feature: a.name }; });
     const augs = augurySet(level, c);
-    const actions = [...cantrips, ...chartActions(cfg), ...augs.actions];
+    const actions = [...cantrips, ...chartActions(cfg), ...augs.actions, ...back.actions];
     const skills = { "astronomy-lore": lore };
     if (pathHas("the-announcement") || feats.has("prophecys-weight")) {
         const via = pathHas("the-announcement") ? "The Announcement" : "Prophecy's Weight";
@@ -361,9 +363,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, classDC: c.classDC, spellDC: c.spellDC,
         attributes: c.attr, skills,
         saveAdjustments: E.saveAdjustmentsOf(data, level),
+        ...(turn ? { rewinds: rewindsOf(turn) } : {}),
         reactions: [], resources: { focus: focusMax }, formation: "back",
         actions,
-        plugins: [corePlugin(cfg, [augs.hooks, pathHooks])],
+        plugins: [corePlugin(cfg, [augs.hooks, pathHooks, back.hooks])],
         policy: {
             score: (cand, ctx) => {
                 const a = cand.action;

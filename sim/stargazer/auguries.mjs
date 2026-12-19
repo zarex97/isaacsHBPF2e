@@ -4,19 +4,18 @@
  * durations and numbers are read from each item's `areaTargeting` and `riders` flags and its effect's rule elements.
  *
  * Played: Death Foretold (its riders, the rank-gated mental damage decided by rank), Guiding Star, Iron Auspice (its
- * temporary Hit Points and Fortitude bonus), Shell of Hours (its healing and its reprieve at 0 Hit Points), Borrowed
- * Second (its AC; the Step is not), Deep Dream (its Will bonus), Coiling Doubt (the lower of two dice, on the next attack
- * or the first each round, and stupefied 2), Two Roads (on saves, from rank 5), Alms of Fate (its rerolled 1s and 2s as
+ * temporary Hit Points, its bonuses and its reprieve), Shell of Hours (its healing and its reprieve at 0 Hit Points), Borrowed
+ * Second (its AC, and a Stride to a foe or a Step from one), Deep Dream (its Will bonus and its reprieve), Coiling Doubt (the lower of two dice, on the next attack
+ * or the first each round, and stupefied 2), Two Roads (on skill checks, and saves from rank 5), Alms of Fate (its rerolled 1s and 2s as
  * their expected worth on the target's next Strike), First Blood (cast before the fight, its spirit dice on each
- * target's first hit), Hunted by the Sky (the first attack each round against it, and the deeper Snarl), The Hour Is Not
+ * target's first hit, its initiative), Fixed Point (attack rolls named: allies a 10 does better for, foes it does worse
+ * for), Crown of Fire (Intimidation, and its blessing on a critical hit), Hunted by the Sky (the first attack each round against it, and the deeper Snarl), The Hour Is Not
  * Come (a reaction at 0 Hit Points).
  *
- * Not played, and listed as such when a Build holds one: Fixed Point (naming a roll type before seeing who rolls it),
- * Crown of Fire, Perfect Ledger and Poured Knowing (Intimidation and Performance, Recall Knowledge, counteract checks —
- * nothing the benchmark's fights roll for the party), each reprieve on a save (Iron Auspice's, Deep Dream's: the
- * engine judges a save before a plugin could soften it), First Blood's initiative bonus.
+ * Not played, and listed as such when a Build holds one: Perfect Ledger and Poured Knowing (Recall Knowledge, and
+ * counteract checks nobody else in the benchmark's party makes).
  */
-import { item, stated } from "../content.mjs";
+import { flatModifier, item, stated } from "../content.mjs";
 import * as E from "../engine.mjs";
 import { rewrite, stateOf, takeReaction } from "./core.mjs";
 
@@ -30,17 +29,12 @@ export const slugOf = (name) => AUGURIES.find((s) => nameOf(s) === name) ?? null
 
 /** What the Simulator leaves out of each Augury (empty: played whole). */
 export const LEFT_OUT = {
-    "fixed-point": "not played: naming a roll type before the round is a choice the policy does not make",
-    "crown-of-fire": "not played: Intimidation, Performance and Demoralize at range are not the party's rolls in the benchmark",
-    "perfect-ledger": "not played: Recall Knowledge reveals nothing the policy reads",
-    "poured-knowing": "not played: no counteract checks in the benchmark",
-    "iron-auspice": "its once-a-minute reprieve on a Fortitude critical failure",
-    "deep-dream": "its once-a-minute reprieve on a Will critical failure",
-    "borrowed-second": "its Step or Stride",
-    "first-blood": "its initiative bonus and not being off-guard in the first round",
-    "death-foretold": "fleeing on a critical failure (the engine has no fleeing)",
-    "hunted-by-the-sky": "its Seek and concealment clauses",
-    "two-roads": "its skill checks (the benchmark rolls none for the party)",
+    "fixed-point": "attack rolls are always the type named; from 6th rank the second type is not",
+    "crown-of-fire": "Demoralize from 60 feet",
+    "perfect-ledger": "not played: Recall Knowledge reveals nothing the policy does not read already",
+    "poured-knowing": "not played: nobody else in the benchmark's party makes a counteract check",
+    "first-blood": "not being off-guard in the first round: nobody is, for acting late",
+    "hunted-by-the-sky": "its Seek and concealment clauses: the Stargazer makes no attack a concealment would turn",
     "alms-of-fate": "the rerolled dice, read as their expected gain on the target's next Strike",
 };
 
@@ -67,7 +61,7 @@ function valueAt(sub, level) {
 /** An Augury's effect item's modifiers, with its rider's substitutions applied at the level. */
 function effectModifiers(slug, effectName, level) {
     const SELECT = {
-        "attack-roll": ["attack"], damage: ["damage"], "skill-check": ["skill"], perception: ["perception"], ac: ["ac"],
+        "attack-roll": ["attack"], damage: ["damage"], "skill-check": ["skill"], perception: ["perception"], ac: ["ac"], intimidation: ["skill:intimidation"],
         fortitude: ["fortitude"], will: ["will"], "saving-throw": ["saving-throw"],
     };
     const rider = (flagsOf(slug).riders ?? []).find((r) => r.apply?.uuid?.endsWith(effectName));
@@ -175,13 +169,31 @@ export function augurySet(level, c) {
     // Borrowed Second.
     {
         const effect = { slug: "sg-borrowed-second", modifiers: effectModifiers("borrowed-second", "Effect: Borrowed Second", level).modifiers };
-        actions.push(allyAugury("borrowed-second", level, { self: true, effect, worth: buffWorth(effect), until: "next-start" }));
+        // Its Stride, to the nearest foe for one with nobody in reach; or its Step, out of a foe's reach for one who fights from the back.
+        const move = (fight, t) => {
+            const foe = E.foesOf(fight, t).sort((a, b) => E.distance(t, a) - E.distance(t, b))[0];
+            if (!foe || ["grabbed", "restrained", "immobilized"].some((s) => E.has(t, s))) return null;
+            const gap = E.distance(t, foe);
+            if (t.spec.formation === "back") return gap <= 5 ? { away: foe } : null;
+            return gap > 10 ? { to: foe } : null;
+        };
+        const buff = buffWorth(effect);
+        actions.push(allyAugury("borrowed-second", level, {
+            self: true, effect, until: "next-start",
+            worth: (fight, actor, targets) => buff(fight, actor, targets) + targets.reduce((s, t) => s + (move(fight, t)?.to ? 0.8 * Math.max(0, E.threatPerAction(fight, t)) : 0), 0),
+            apply: (fight, actor, t) => {
+                const m = move(fight, t);
+                if (m?.to) E.stride(fight, t, m.to, 5);
+                else if (m?.away) E.retreat(fight, t, m.away, 5);
+            },
+        }));
     }
     // Iron Auspice: its Fortitude bonus and temporary Hit Points (three times the level, its rider's substitution).
     {
         const { modifiers } = effectModifiers("iron-auspice", "Effect: Iron Auspice", level);
         const temp = substitution("iron-auspice", "Effect: Iron Auspice", "system.rules.2.value", level) ?? 0;
-        const effect = { slug: "sg-iron-auspice", modifiers };
+        const grips = { domains: ["skill:athletics"], value: flatModifier("stargazer-effects/effect-iron-auspice", "fortitude"), type: "status" };
+        const effect = { slug: "sg-iron-auspice", softens: stated(ref("iron-auspice"), "fortitude", "treats a critical failure on a Fortitude save as a failure"), modifiers: [...modifiers, grips] };
         actions.push(allyAugury("iron-auspice", level, {
             effect,
             worth: (fight, actor, targets) => targets.reduce((s, t) => s + 0.5 * Math.min(temp, t.maxHp - t.hp + temp) * (E.foesOf(fight, t).some((f) => E.distance(f, t) <= 10) ? 1 : 0.4), 0),
@@ -192,7 +204,7 @@ export function augurySet(level, c) {
     }
     // Deep Dream: its Will bonus.
     {
-        const effect = { slug: "sg-deep-dream", modifiers: effectModifiers("deep-dream", "Effect: Deep Dream", level).modifiers };
+        const effect = { slug: "sg-deep-dream", softens: stated(ref("deep-dream"), "will", "a critical failure on a Will save becomes a failure"), modifiers: effectModifiers("deep-dream", "Effect: Deep Dream", level).modifiers };
         actions.push(allyAugury("deep-dream", level, { effect, worth: (fight, actor, targets) => 0.3 * targets.length }));
     }
     // Shell of Hours: its healing (2d8, +2d8 every two ranks: its heal rider) and the reprieve at 0 Hit Points.
@@ -220,8 +232,49 @@ export function augurySet(level, c) {
         actions.push(a);
     }
     // Two Roads: from rank 5 a save, rolled twice.
-    if (rank >= 5) {
-        actions.push(allyAugury("two-roads", level, { effect: { slug: "sg-two-roads", twoRoads: true, modifiers: [] }, until: "next-end", worth: (fight, actor, targets) => 0.4 * targets.length }));
+    {
+        const saves = rank >= 5;
+        const checks = (t) => t.spec.actions.some((a) => a.kind === "check");
+        actions.push(allyAugury("two-roads", level, {
+            effect: { slug: "sg-two-roads", twoRoads: saves ? "any" : "check", modifiers: [] }, until: "next-end",
+            worth: (fight, actor, targets) => targets.reduce((s, t) => s + (saves ? 0.4 : 0) + (checks(t) ? 0.05 * Math.max(0, E.threatPerAction(fight, t)) : 0), 0),
+        }));
+    }
+    // Crown of Fire: Intimidation, and a blessing on an ally's next roll when a target lands a critical hit (once a round each).
+    {
+        const { modifiers } = effectModifiers("crown-of-fire", "Effect: Crown of Fire", level);
+        actions.push(allyAugury("crown-of-fire", level, {
+            effect: { slug: "sg-crown", crown: true, modifiers },
+            worth: (fight, actor, targets) => targets.reduce((s, t) => s + 3 * (0.06 + (t.spec.actions.some((a) => a.skill === "intimidation") ? 0.1 : 0)) * Math.max(0, E.threatPerAction(fight, t)), 0),
+        }));
+    }
+    // Fixed Point: attack rolls named. The first one each chosen creature makes is a 10: allies a 10 does better for than a
+    // fair die, and foes it does worse for.
+    {
+        const n = targetsAt("fixed-point", level);
+        const gainOf = (fight, owner, c) => {
+            const t = E.foesOf(fight, c).sort((a, b) => E.distance(c, a) - E.distance(c, b))[0];
+            if (!t) return 0;
+            const ev = (a) => E.strikeEV(fight, c, a, t, { attacksMade: 0 });
+            const s = c.spec.actions.filter((a) => a.kind === "strike").sort((a, b) => ev(b) - ev(a))[0];
+            if (!s) return 0;
+            const dice = [...[].concat(s.damage), ...(s.extra ?? [])].reduce((x, d) => x + E.averageOf(String(d?.formula ?? d)), 0);
+            const gain = dice * E.STRIKE[E.judge(10, s.attack, t.spec.ac)] - ev(s);
+            return c.side === owner.side ? gain : -gain;
+        };
+        const picks = (fight, actor) => fight.combatants.filter((c) => c !== actor && E.isUp(c) && !c.spec.companionOf && !c.effects.some((e) => e.fixedPoint && e.source === actor.id))
+            .map((c) => [c, gainOf(fight, actor, c)]).filter(([, g]) => g > 0).sort((a, b) => b[1] - a[1]).slice(0, n);
+        actions.push({
+            id: "fixed-point", name: nameOf("fixed-point"), feature: nameOf("fixed-point"), augury: "fixed-point", kind: "custom", cost: costOf("fixed-point"), resource: { focus: 1 }, traits: ["concentrate", "prediction"],
+            candidates: (fight, actor) => {
+                const p = picks(fight, actor);
+                return p.length ? [{ targets: p.map(([c]) => c), gain: p.reduce((s, [, g]) => s + g, 0) }] : [];
+            },
+            score: (fight, actor, cand) => cand.gain,
+            run: (fight, actor, choice) => {
+                for (const t of choice.targets) E.addEffect(t, { slug: "sg-fixed-point", fixedPoint: true, feature: nameOf("fixed-point"), modifiers: [], expiry: untilNextTurnEnd(actor) }, actor.id);
+            },
+        });
     }
     // Coiling Doubt: a Will save; the lower of two dice on the next attack, or the first each round.
     {
@@ -257,6 +310,7 @@ export function augurySet(level, c) {
         });
     }
 
+    const bloodInitiative = flatModifier("stargazer-effects/effect-first-blood-initiative", "initiative");
     const hourDice = (r) => (r >= 5 ? stated(ref("the-hour-is-not-come"), 2, "2d8") * (1 + Math.floor((r - 5) / 2)) : 0);
     const firstBloodDice = substitution("first-blood", "Effect: First Blood (Strike)", "system.rules.0.diceNumber", level) ?? 1;
 
@@ -266,7 +320,7 @@ export function augurySet(level, c) {
             // First Blood, cast in exploration before the fight, while a Focus Point can be spared for it.
             if (cfg.available(owner, "first-blood") && owner.focus >= 2) {
                 owner.focus -= 1;
-                for (const a of E.alliesOf(fight, owner).slice(0, targetsAt("first-blood", level))) E.addEffect(a, { slug: "sg-first-blood", firstBlood: true, modifiers: [] }, owner.id);
+                for (const a of E.alliesOf(fight, owner).slice(0, targetsAt("first-blood", level))) E.addEffect(a, { slug: "sg-first-blood", firstBlood: true, feature: nameOf("first-blood"), initiative: bloodInitiative, modifiers: [] }, owner.id);
             }
         },
         turnStart: ({ fight, owner }) => {
@@ -275,7 +329,14 @@ export function augurySet(level, c) {
         rollRolled: (p) => {
             const { fight, owner, roller, kind } = p;
             const mine = (pred) => roller.effects.find((e) => e.source === owner.id && pred(e));
-            if (kind === "strike") {
+            // Fixed Point: the first attack roll is a 10, whoever would have bent it.
+            const fixed = kind === "strike" ? mine((e) => e.fixedPoint) : null;
+            if (fixed) {
+                roller.effects = roller.effects.filter((e) => e !== fixed);
+                rewrite(fight, owner, p, 10, nameOf("fixed-point"));
+                return;
+            }
+            if (kind === "strike" || kind === "check") {
                 const coil = mine((e) => e.coil);
                 if (coil && (coil.coil === "next" || coil.lastRound !== fight.round) && !p.rolled.fortune) {
                     coil.lastRound = fight.round;
@@ -285,12 +346,19 @@ export function augurySet(level, c) {
                 const sentence = mine((e) => e.sentence);
                 if (sentence && p.rolled.die === 20) rewrite(fight, owner, p, 10, "Sentence Passed");
             }
-            if (kind === "save") {
-                const roads = mine((e) => e.twoRoads);
+            if (kind === "save" || kind === "check") {
+                const roads = mine((e) => e.twoRoads === "any" || (e.twoRoads && kind === "check"));
                 if (roads && !p.rolled.misfortune) {
                     roller.effects = roller.effects.filter((e) => e !== roads);
                     rewrite(fight, owner, p, Math.max(p.rolled.die, fight.rng.die(20)), nameOf("two-roads"), { fortune: "fortune" });
                 }
+            }
+            // Iron Auspice and Deep Dream: once, a critical failure on their save is a failure.
+            const soft = kind === "save" && p.degreeAt(p.rolled.die) === 0 ? mine((e) => e.softens && (p.domains ?? []).includes(e.softens)) : null;
+            const face = soft && [...Array(20).keys()].map((i) => i + 1).find((f) => p.degreeAt(f) === 1);
+            if (face) {
+                delete soft.softens;
+                rewrite(fight, owner, p, face, soft.feature);
             }
         },
         beforeDamage: ({ fight, target, hit, owner, cfg }) => {
@@ -326,10 +394,15 @@ export function augurySet(level, c) {
                 actor.effects = actor.effects.filter((e) => !(e.firstBlood && e.source === owner.id));
                 E.dealDamage(fight, { actor: owner, target, byType: new Map([["spirit", E.rollFormula(`${firstBloodDice}d6`, fight.rng)]]), feature: nameOf("first-blood") });
             }
+            // Crown of Fire: a critical hit, and the ally who gains the most from it has +1 to its next roll.
+            const crown = degree === 3 ? actor.effects.find((e) => e.crown && e.source === owner.id) : null;
+            const next = crown && crown.lastRound !== fight.round ? bestAllies(fight, actor, 30, 1)[0] : null;
+            if (next) {
+                crown.lastRound = fight.round;
+                E.addEffect(next, { slug: "sg-crowns-blessing", once: true, feature: nameOf("crown-of-fire"), modifiers: [{ domains: ["attack", "saving-throw", "skill"], value: stated(ref("crown-of-fire"), 1, "+1 status bonus to their next roll"), type: "status" }] }, owner.id);
+            }
             actor.effects = actor.effects.filter((e) => !(e.alms && e.source === owner.id));
             if (target) for (const e of target.effects) if (e.hunted && e.source === owner.id) e.modifiers = [];
-            // Forewarned on an Aries day: the first Strike only.
-            actor.effects = actor.effects.filter((e) => !(e.firstStrike && e.source === owner.id));
         },
     };
     return { actions, hooks };

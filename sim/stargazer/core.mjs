@@ -90,7 +90,7 @@ export function signAuguries() {
 /** The Sky's domains a fight can feel, by sign and the selector the aspect effects carry. */
 const SKY_DOMAINS = {
     fortitude: ["fortitude"], will: ["will"], "ranged-attack-roll": ["ranged-attack"], intimidation: ["skill:intimidation"],
-    athletics: ["skill:athletics"], initiative: ["strike"], // Aries: the engine rolls no initiative; its first Strike carries it
+    athletics: ["skill:athletics"], initiative: ["initiative"], // Aries: an effect's `initiative`, which the engine adds to the roll
 };
 const COMBAT_TERMS = new Set(["action:shove", "action:trip", "action:grapple"]);
 
@@ -207,7 +207,10 @@ function bestStrike(fight, c, target) {
 
 const nearest = (from, list) => list.reduce((b, x) => (!b || E.distance(from, x) < E.distance(from, b) ? x : b), null);
 
-/** Every Thread the Stargazer could arm now: a Guide on an ally's next attack, a Snarl on an enemy's. */
+/**
+ * Every Thread the Stargazer could arm now: a Guide on an ally, a Snarl on an enemy, priced on the next attack of each. What
+ * spends it is the creature's first roll it fits: an attack, a check, or a save under a Guide (a Snarl never bends one).
+ */
 export function threadOptions(fight, owner, cfg, { range = cfg.thread.range, exclude = new Set() } = {}) {
     const out = [];
     const X = cfg.thread.value;
@@ -243,7 +246,7 @@ export function arm(fight, owner, cfg, picks, { reaction, feature, twin = 0 }) {
     picks.forEach((p, i) => {
         const twinned = i < twin && p.twinValue > p.value;
         const x = p.x ?? cfg.thread.value;
-        const modifiers = twinned ? [] : [{ domains: ["attack"], value: p.mode === "guide" ? x : -x, type: "circumstance" }];
+        const modifiers = twinned ? [] : [{ domains: p.mode === "guide" ? ["attack", "saving-throw", "skill"] : ["attack", "skill"], value: p.mode === "guide" ? x : -x, type: "circumstance" }];
         E.addEffect(p.creature, {
             slug: `sg-thread-${group.id}`, feature: twinned ? "Twin Fates" : feature, modifiers,
             thread: { group: group.id, mode: p.mode, twin: twinned },
@@ -300,7 +303,7 @@ export function chartActions(cfg) {
         traits: ["concentrate", "prediction"],
         candidates: (fight, actor) => {
             const m = stateOf(actor);
-            if (m.chartRound === fight.round || (free && !m.unspent)) return [];
+            if (m.dark || m.chartRound === fight.round || (free && !m.unspent)) return [];
             return threadOptions(fight, actor, cfg, { range: cfg.chartRange, exclude: armedOn(fight, actor) }).length ? [{ targets: [] }] : [];
         },
         score: (fight, actor) => threadOptions(fight, actor, cfg, { range: cfg.chartRange, exclude: armedOn(fight, actor) }).slice(0, cfg.chartNames).reduce((s, p) => s + Math.max(0, p.value), 0),
@@ -440,7 +443,7 @@ export function corePlugin(cfg, hooks = []) {
                     m.day = true;
                     newDay(fight, owner);
                 }
-                Object.assign(m, { groups: [], reactions: cfg.reactions, chartRound: null, encounter: new Set(), tltysImmune: new Set(), hourImmune: new Set(), round: {}, unspent: false });
+                Object.assign(m, { groups: [], reactions: m.dark ? 0 : cfg.reactions, chartRound: null, encounter: new Set(), tltysImmune: new Set(), hourImmune: new Set(), round: {}, unspent: false });
                 fight.sgCurrent ??= new Map();
                 // Forewarned: the briefed party spared the day's penalty, every fight of the day.
                 if (m.forewarned.length) {
@@ -448,8 +451,14 @@ export function corePlugin(cfg, hooks = []) {
                         const plain = m.forewarned.filter((x) => !x.aries && x.value);
                         const aries = m.forewarned.filter((x) => x.aries && x.value);
                         if (plain.length) E.addEffect(c, { slug: "sg-forewarned", feature: "Forewarned", modifiers: plain.map(({ domains, value }) => ({ domains, value, type: "untyped" })) }, owner.id);
-                        if (aries.length) E.addEffect(c, { slug: "sg-forewarned-aries", feature: "Forewarned", firstStrike: true, modifiers: aries.map(({ domains, value }) => ({ domains, value, type: "untyped" })) }, owner.id);
+                        if (aries.length) E.addEffect(c, { slug: "sg-forewarned-aries", feature: "Forewarned", initiative: aries.reduce((s, x) => s + x.value, 0), modifiers: [] }, owner.id);
                     }
+                }
+                // Thread of Warning: a reaction's worth of Threads on initiative rolls, at any range: the most dangerous of both sides.
+                if (cfg.threadOfWarning && !m.dark) {
+                    const picks = fight.combatants.filter((c) => c !== owner && E.isUp(c) && !c.spec.companionOf)
+                        .map((c) => [c, E.threatPerAction(fight, c)]).sort((a, b) => b[1] - a[1]).slice(0, cfg.thread.count);
+                    for (const [c] of picks) E.addEffect(c, { slug: "sg-thread-of-warning", feature: "Thread of Warning", initiative: c.side === owner.side ? cfg.thread.value : -cfg.thread.value, modifiers: [] }, owner.id);
                 }
                 call("encounterStart", { fight, owner, cfg });
             },
@@ -464,7 +473,7 @@ export function corePlugin(cfg, hooks = []) {
                 for (const [c, e] of threadEffects(fight, owner)) c.effects = c.effects.filter((x) => x !== e);
                 for (const c of fight.combatants) c.effects = c.effects.filter((e) => !(e.knotted && e.source === owner.id));
                 m.groups = [];
-                m.reactions = cfg.reactions;
+                m.reactions = m.dark ? 0 : cfg.reactions;
                 m.round = {};
                 call("turnStart", { fight, owner, cfg });
             },
@@ -472,7 +481,7 @@ export function corePlugin(cfg, hooks = []) {
                 if (actor !== owner || !E.isUp(owner)) return;
                 const m = stateOf(owner);
                 // Prophesied Ally: a free Thread on the chosen ally, once a round.
-                if (cfg.prophesiedAlly) {
+                if (cfg.prophesiedAlly && !m.dark) {
                     const pick = threadOptions(fight, owner, cfg, { exclude: armedOn(fight, owner) }).find((p) => p.mode === "guide" && p.value > 0);
                     if (pick) arm(fight, owner, cfg, [pick], { reaction: false, feature: "Prophesied Ally" });
                 }
@@ -500,9 +509,9 @@ export function corePlugin(cfg, hooks = []) {
                         }
                     }
                 }
-                // Armed Threads on this roll: an attack takes them (a Guide's or a Snarl's modifier is already in it).
-                if (kind === "strike") {
-                    const mine = roller.effects.filter((e) => e.thread && e.source === owner.id);
+                // Armed Threads on this roll: the first one they fit takes them (a Guide's or a Snarl's modifier is already in it).
+                if (["strike", "save", "check"].includes(kind)) {
+                    const mine = roller.effects.filter((e) => e.thread && e.source === owner.id && (kind !== "save" || e.thread.mode === "guide"));
                     for (const e of mine) {
                         const g = m.groups.find((x) => x.id === e.thread.group);
                         if (g && !g.fired) {
@@ -519,13 +528,15 @@ export function corePlugin(cfg, hooks = []) {
                         }
                     }
                     if (mine.length) m.consume = { roller, effects: mine, snarl: mine.some((e) => e.thread.mode === "snarl") };
-                    if (p.target === owner) m.attackOnMe = { actor: p.actor, degreeAt: p.degreeAt, die: p.rolled.die };
+                    if (kind === "strike" && p.target === owner) m.attackOnMe = { actor: p.actor, degreeAt: p.degreeAt, die: p.rolled.die };
                 }
                 call("rollRolled", p);
                 after(p, m);
             },
             rollJudged: ({ fight, owner, roller, degree }) => {
                 const m = stateOf(owner);
+                // A bonus to a creature's next roll (a Shouted Warning, the Crown's blessing) goes with it.
+                if (roller.effects.some((e) => e.once && e.source === owner.id)) roller.effects = roller.effects.filter((e) => !(e.once && e.source === owner.id));
                 const c = m.consume;
                 if (!c || c.roller !== roller) return;
                 m.consume = null;
@@ -548,6 +559,8 @@ export function corePlugin(cfg, hooks = []) {
                 if (args.target) args.target.effects = args.target.effects.filter((e) => !e.knotted);
                 call("strike", args);
             },
+            died: ({ fight, target, owner }) => call("fell", { fight, target, owner, cfg }),
+            downed: ({ fight, target, owner }) => call("fell", { fight, target, owner, cfg }),
             beforeDamage: ({ fight, actor, target, hit, owner }) => {
                 const m = stateOf(owner);
                 if (!m.day) return;
