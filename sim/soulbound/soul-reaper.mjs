@@ -579,7 +579,7 @@ export const spirits = {
                         return caged && E.isUp(caged) && strikeNow(actor) && E.distance(actor, caged) <= cageReach ? [{ targets: [caged] }] : [];
                     },
                     // It costs no action and the turn ends when the actions do, so it goes first, at the lowest penalty.
-                    score: (fight, actor, cand, state) => 1e5 + E.scoreOf(fight, actor, { action: senkeiStrike(actor), targets: cand.targets }, state),
+                    score: (fight, actor, cand, state) => E.goesFirst(E.scoreOf(fight, actor, { action: senkeiStrike(actor), targets: cand.targets }, state)),
                     // An extra Strike at the penalty you are at: it neither costs an action nor raises the penalty.
                     run: (fight, actor, choice) => {
                         const made = actor.attacksMade;

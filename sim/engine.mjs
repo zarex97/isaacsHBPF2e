@@ -42,6 +42,11 @@ export const { stack, touching, DOMAINS } = modifiers;
 export const { modifiersOn } = conditions;
 export const { judge, degreeDistribution, BASIC_SAVE, STRIKE } = degree;
 export const { effectValue } = greedy;
+/**
+ * The score of a free action that must go before the turn's others (the turn ends when its actions do). Only as a turn is
+ * chosen: while a plan is being priced it is what it is worth, or every foe would want this creature gone above all.
+ */
+export const goesFirst = (worth) => (greedy.isPricing?.() ? worth : 1e5 + worth);
 export const { spell, catalogueMarks } = paizo;
 export const { castSpell, rounds, cond, stupefied, ONE_MINUTE } = wizard;
 export { AUTOMATION_ROOT };
