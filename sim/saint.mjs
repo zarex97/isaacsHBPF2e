@@ -36,6 +36,9 @@
  *  20  Constellation of One (the Ascendant Boon every day, the Zenith Boon on the Saint's own)
  *
  * Each slot's alternatives are `meta.slots`, for the Swaps.
+ *
+ * **The Seventh Sense** (15th) lets Strikes ignore resistance and physical immunity, and Atomic Dissolution (16th) lowers
+ * every resistance by 5: both are the spec's `ignoresResistance`, read by the engine.
  */
 import { featureFor, item, itemsUnder, stated } from "./content.mjs";
 import * as E from "./engine.mjs";
@@ -99,27 +102,22 @@ const MARKS = E.catalogueMarks({
             "fists-of-the-constellation", "saints-vow", "heated-up-cosmo", "cloth-bond", "rise", "second-cloth-technique", "burning-cosmo",
             "speed-of-sound", "twin-cosmo", "cosmo-legend", "cosmo-overflow", "second-ascension", "rising-cosmo", "speed-of-light", "zenith-reach",
             "not-by-the-same-attack", "the-thirteenth", "two-skies", "constellation-of-one",
+            "golden-cosmo", "cloth-resonance", "atomic-dissolution", "entrust-your-cosmo",
+            // senses: the flank and the hidden attacker refused, resistance ignored
+            "sixth-sense", "seventh-sense",
+            // Gemini's two aspects, and Libra's other Arms
+            "swap-aspect", "setting-the-tide", "rebound-rhythm", "the-twin-bulwark", "the-twin-bulwark-riposte", "the-whirling-circle", "the-whirling-circle-greater",
         ],
-        "its passive ignores resistances and material immunities, which no benchmark creature carries; Burn Your Cosmo is played": ["seventh-sense"],
     },
     inert: {
         "a trained skill and Astronomy Lore": ["sky-reading"],
         "the Cloth stays summoned through every fight": ["summon-or-dismiss-cloth"],
-        "Light, the Default aspect; Shadow's confusion has no engine condition": ["swap-aspect"],
         "destroys objects and structures: the benchmark has none": ["dissolve"],
         "travel and storage": ["pandora-box"],
         "foreknowledge of the sky changes no fight": ["read-the-constellation"],
-        "ignores Hardness and 5 of resistance: no benchmark creature carries either": ["atomic-dissolution"],
+        "information only: the saves it names are what the policy already reads straight from the creature": ["cosmo-sense"],
         "needs two other casters with the feat beside the Saint: never in the benchmark party": ["athena-exclamation"],
         "lengthens Arayashiki past a fight's length; the return from death is campaign-scale": ["beyond-the-eighth"],
-    },
-    unmodelled: {
-        "imprecise sense and immunity to flanking: the engine offers no hook to refuse a flank, and hidden creatures are not modelled": ["sixth-sense"],
-        "Recall Knowledge: the engine has none": ["cosmo-sense"],
-        "half an Ascendant Boon on an adjacent sign's day: not written": ["golden-cosmo"],
-        "four Cloth benefits chosen two at a time: not written": ["cloth-resonance"],
-        "Focus Points given to an ally for a minute: not written": ["entrust-your-cosmo"],
-        "an Arm the Default does not hold (the Twin Swords, the Tonfa on a lit day)": ["setting-the-tide", "rebound-rhythm", "the-twin-bulwark", "the-twin-bulwark-riposte", "the-whirling-circle", "the-whirling-circle-greater"],
     },
 });
 
@@ -129,11 +127,11 @@ const SLOTS = {
     4: ["rise", "second-cloth-technique"],
     6: ["burning-cosmo", "speed-of-sound"],
     8: ["twin-cosmo", "none"],
-    10: ["cosmo-legend", "cosmo-overflow"],
-    12: ["second-ascension", "none"],
+    10: ["cosmo-legend", "cosmo-overflow", "golden-cosmo"],
+    12: ["second-ascension", "cloth-resonance"],
     14: ["speed-of-light", "rising-cosmo"],
-    16: ["zenith-reach", "none"],
-    18: ["not-by-the-same-attack", "the-thirteenth", "two-skies"],
+    16: ["zenith-reach", "atomic-dissolution"],
+    18: ["not-by-the-same-attack", "entrust-your-cosmo", "the-thirteenth", "two-skies"],
     20: ["constellation-of-one", "none"],
 };
 
@@ -160,6 +158,17 @@ const classData = () => (CLASS_DATA ??= E.classFromContent(item(REF.cls), featur
 function slotLevels() {
     const by = new Map(Object.values(item(REF.cls).system.items).map((e) => [e.name, e.level]));
     return [1, by.get("Second Technique"), by.get("Third Technique (Cloth Ability)"), by.get("Fourth Technique (Ultimate)")];
+}
+
+/** What the Saint's damage goes through: the Seventh Sense's Strikes every resistance, Atomic Dissolution's 5 of any. */
+function ignoring(level, feats) {
+    const strikes = [];
+    if (level >= 15) {
+        stated(REF.seventh, null, "Your Strikes ignore resistances and bypass all material weaknesses and immunities");
+        strikes.push({ types: "all" }, { types: "physical", immunity: 0 });
+    }
+    const spec = feats.has("atomic-dissolution") ? [{ types: "all", amount: stated(REF.feat("atomic-dissolution"), 5, "5 lower") }] : [];
+    return { strikes, spec, melee: strikes.length ? strikes.map((r) => ({ ...r, when: "melee-strike" })) : [] };
 }
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "saint" } = {}) {
@@ -198,13 +207,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(level >= 7 ? ["saint-class-features/second-cosmo"] : []), ...(level >= 13 ? ["saint-class-features/third-cosmo", "saint-class-features/cloth-mastery", "saint-class-features/armor-expertise"] : []),
         ...(level >= 9 ? ["saint-class-features/cosmo-expertise"] : []), ...(level >= 15 ? [REF.seventh, REF.burn] : []),
         ...(level >= 17 ? [REF.attunement, REF.attuned, "saint-class-features/cosmo-mastery"] : []), ...(level >= 19 ? [REF.eighth, REF.arayashiki] : [])]) ctx.modelled.add(item(ref).name);
-    if (level >= 7) ctx.unmodelled.push({ item: item(REF.sixth).name, what: "immunity to flanking and to hidden creatures: no engine hook" });
+    if (level >= 7) ctx.modelled.add(item(REF.sixth).name);
+    const senses = ignoring(level, feats);
     ctx.unmodelled.push({ item: "The Sky", what: "Aries' initiative (the engine reads initiative from the spec); the terrain only in the Saint's own fights, not the baseline's" });
-    if (level >= 15) ctx.unmodelled.push({ item: item(REF.burn).name, what: "on an Exalted day, the Zenith Boon extended to allies" });
     for (const f of feats) ctx.modelled.add(item(REF.feat(f)).name);
     if (feats.has("twin-cosmo")) ctx.unmodelled.push({ item: "Twin Cosmo", what: "the trigger on an enemy action that would provoke a reaction (only an ally dropping)" });
-    if (feats.has("second-ascension")) ctx.unmodelled.push({ item: "Second Ascension", what: "three a week, played as one a day" });
-    if (feats.has("saints-vow")) ctx.unmodelled.push({ item: "Saint's Vow", what: "the +1 against a creature that inflicted a condition (only damage)" });
+    if (feats.has("not-by-the-same-attack")) ctx.unmodelled.push({ item: "Not by the Same Attack", what: "Adapt's better degree on a save" });
+    if (feats.has("entrust-your-cosmo")) ctx.unmodelled.push({ item: "Entrust Your Cosmo", what: "The Last Gift (dying 3 for one last buff): never chosen" });
 
     const out = cloth.build.call(cloth, ctx);
     const actions = [...(out.actions ?? [])];
@@ -217,6 +226,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     let fists = fistStrikes(ctx, out.fist ?? {});
     if (ctx.extraStrikes) fists = [...fists, ...ctx.extraStrikes(fists)];
     actions.unshift(...fists);
+    // The Seventh Sense is the Strikes' alone: melee ones through the spec, the ranged and the Arms' on the action.
+    if (senses.strikes.length) for (const a of actions) if (a.kind === "strike" && !a.spellAttack) a.ignoresResistance = [...(a.ignoresResistance ?? []), ...senses.strikes];
     const cfg = {
         level, cloth, feats, forcedSky,
         armorItem: armor.item + E.runes.armorPotency(level),
@@ -226,7 +237,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     };
     actions.push(...featActions(ctx, cfg));
     const speed = ctx.baseSpeed + (out.speed ?? 0) + (feats.has("speed-of-sound") ? stated(REF.feat("speed-of-sound"), 10, "increases by 10 feet") : 0);
-    const skills = { "intimidation-demoralize": ctx.intimidation, intimidation: ctx.intimidation - demoralizeBonus, athletics: E.skillModifier(keyMod, E.primarySkill(level), level) };
+    const skills = { "intimidation-demoralize": ctx.intimidation, intimidation: ctx.intimidation - demoralizeBonus, athletics: E.skillModifier(keyMod, E.primarySkill(level), level) + (out.skills?.athletics ?? 0) };
     return {
         id: seat, name: `Saint (${cloth.name})`, side: "party", level,
         hp: c.hp, ac: c.ac, speed,
@@ -234,11 +245,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         saveAdjustments: E.saveAdjustmentsOf(data, level),
         reactions: [],
         resources: { focus: poolSize(level) },
+        ...(senses.spec.length || senses.melee.length ? { ignoresResistance: [...senses.spec, ...senses.melee] } : {}),
+        ...(out.saveBonuses ? { saveBonuses: out.saveBonuses } : {}),
         ...(out.iwr ? { iwr: { resistances: {}, weaknesses: {}, immunities: [], ...out.iwr } } : {}),
         sky: forcedSky ?? "rolled",
         actions,
         plugins: [corePlugin(cfg)],
-        policy: policy(),
+        policy: policy(cfg),
         coverage: { modelled: [...ctx.modelled], unmodelled: [...new Map(ctx.unmodelled.map((u) => [`${u.item}\u0000${u.what}`, u])).values()] },
     };
 }
