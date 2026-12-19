@@ -9,7 +9,8 @@
  * "Instinct (Red)". That is what lets the report's feature credit say what each Substrate and each Instinct is worth
  * (the mispricing table rests on it). A critical hit doubles a Substrate's damage as it doubles the Strike's; a
  * critical-only part is added once. The policy scores a Strike with those parts as `extra`, so it aims as though
- * they were on the Strike. The benchmark's creatures have no resistances, so dealing a type apart changes nothing.
+ * they were on the Strike. A creature's resistance meets each Substrate's damage on its own, as it meets each type of one
+ * Strike's; what goes through it is `growths.mjs`'s.
  *
  * State lives on the combatant (`actor.memory.assim`), because specs are shared between trials: `day` for the
  * adventuring day (the plate's Hit Points, once-a-day uses), `enc` for the encounter.
@@ -18,6 +19,7 @@ import * as E from "../engine.mjs";
 import { plateNumbers, redRules, scaled, substrateHardness, substrates, bonds as allBonds } from "./content.mjs";
 import { colourCounts } from "./lattice.mjs";
 import { damageParts, flatOn, highestOf, holds, numberOf, stepDie, strikeEnv } from "./rules.mjs";
+import { fireAs, pierce, silverDie } from "./growths.mjs";
 
 const ENERGY = new Set(["acid", "cold", "electricity", "fire", "sonic", "force", "vitality", "void"]);
 const PHYSICAL = new Set(["bludgeoning", "piercing", "slashing"]);
@@ -52,6 +54,7 @@ export function depthsNow(fight, actor, cfg) {
     const d = { ...cfg.depths };
     const round = fight?.round ?? 0;
     const enc = m.enc ?? {};
+    if (enc.apart) return {}; // The Thing That Wears You is away: unmutated
     if (m.day.consumed && cfg.consumeTarget && d[cfg.consumeTarget] < cfg.cap) d[cfg.consumeTarget] += 1;
     if (m.day.devoured && !d[m.day.devoured]) d[m.day.devoured] = cfg.devourDepth;
     if (enc.hungerUntil >= round && cfg.hungerTarget) d[cfg.hungerTarget] = Math.min(cfg.cap, (d[cfg.hungerTarget] ?? 0) + 2);
@@ -85,6 +88,8 @@ export function hardnessParts(fight, actor, cfg) {
     if (g) parts.push({ label: "Instinct (Gray)", value: scaled(Object.entries(d).filter(([s]) => substrates()[s].kind === "metal").reduce((a, [, v]) => a + v, 0), g) });
     if (cfg.bondsOn.has("molten-carapace")) parts.push({ label: "Molten Carapace", value: cfg.greater("molten-carapace", 5) });
     if (cfg.bondsOn.has("chitin-bloom")) parts.push({ label: "Chitin Bloom", value: cfg.greater("chitin-bloom", fastHealing(fight, actor, cfg, d)) });
+    if (m.enc?.apart) return [];
+    if (m.enc?.wall) parts[0].value = Math.max(0, parts[0].value - 2); // Wall of Me: lent to the wall
     if (cfg.plateAberration) parts.push({ label: "Nickel (Plate)", value: cfg.plateAberration });
     if (cfg.feats.has("living-fortress") && m.enc && !m.enc.movedLast) parts.push({ label: "Living Fortress", value: parts.reduce((a, p) => a + p.value, 0) });
     return parts.filter((p) => p.value > 0);
@@ -148,6 +153,8 @@ export function strikeParts(fight, actor, cfg, strike, target, { crit = false } 
         }
         if (total) byLabel.set("Instinct (Red)", [{ formula: String(total), type: strike.type, critOnly: false, persistent: false }]);
     }
+    const silver = target ? silverDie(fight, actor, cfg, target) : null;
+    if (silver) byLabel.set("Silver", [{ formula: silver, type: strike.type, critOnly: false, persistent: false }]);
     // Orange: the first Stride, Step or reaction each round makes the next Mutation deal +1d4 of its own type.
     if (cfg.clause("orange") && m.enc?.orangeArmed && Object.keys(mutations).length) {
         const type = Object.entries(mutations).map(([s, d]) => [cfg.mutationType(s), d]).filter(([t]) => t).sort((a, b) => b[1] - a[1])[0]?.[0] ?? cfg.instinctType;
@@ -192,18 +199,20 @@ function dealParts(fight, actor, cfg, strike, target, degree) {
     const crit = degree === E.CRITICAL_SUCCESS;
     const { byLabel, mutations } = strikeParts(fight, actor, cfg, strike, target, { crit });
     const m = stateOf(actor, cfg);
+    pierce(fight, actor, cfg, target);
     let energy = null;
     let energyTotal = 0;
     for (const [label, parts] of byLabel) {
         const byType = new Map();
         for (const p of parts) {
             if (p.charges) m.enc.charges -= p.charges;
+            const type = p.type === "fire" ? fireAs(cfg, target) : p.type;
             if (p.persistent) {
-                target.persistent.push({ formula: p.formula, type: p.type, source: actor.id, feature: label });
+                target.persistent.push({ formula: p.formula, type, source: actor.id, feature: label });
                 continue;
             }
             const n = Math.floor(E.rollFormula(p.formula, fight.rng) * (crit && !p.critOnly ? 2 : 1));
-            byType.set(p.type, (byType.get(p.type) ?? 0) + n);
+            byType.set(type, (byType.get(type) ?? 0) + n);
             if (ENERGY.has(p.type) && !["Instinct (Red)", "Quartz", "Copper", "Amber"].includes(label)) {
                 energy ??= p.type;
                 energyTotal += n;
@@ -239,7 +248,7 @@ function energyAfterHit(fight, actor, cfg, target, type, total, mutations) {
 /*  What a Mutation dealing damage sets off: the clauses                                             */
 /* ------------------------------------------------------------------------------------------------ */
 
-function buffer(m, who, amount, label) {
+export function buffer(m, who, amount, label) {
     const now = m.enc.buffers.get(who.id);
     if (!now || now.amount < amount) m.enc.buffers.set(who.id, { amount, label });
 }
@@ -291,7 +300,7 @@ export function fastHealing(fight, actor, cfg, d = depthsNow(fight, actor, cfg),
 }
 
 /** Resistance to one damage type from the Lattice (Mercury, Zinc, Platinum, Chromium, Jade), the highest, with its label. */
-function standingResistance(fight, actor, cfg, type) {
+export function standingResistance(fight, actor, cfg, type) {
     const d = depthsNow(fight, actor, cfg);
     const env = strikeEnv({ depth: (s) => d[s] ?? 0, intact: intact(actor, cfg) });
     let best = { value: 0, label: null };
@@ -301,7 +310,7 @@ function standingResistance(fight, actor, cfg, type) {
         for (const r of sub.rules) {
             if (r.key !== "Resistance" || !holds(r.predicate, env)) continue;
             const t = String(r.type);
-            const types = t === "physical" ? [...PHYSICAL] : t.includes("choices.zinc") ? [cfg.zincType] : t.includes("instinctType") ? [cfg.instinctType] : [t];
+            const types = t === "physical" ? [...PHYSICAL] : t.includes("choices.zinc") ? (stateOf(actor, cfg).enc?.zincTypes ?? [cfg.zincType]) : t.includes("instinctType") ? [cfg.instinctType] : [t];
             if (!types.includes(type)) continue;
             const v = numberOf(r.value);
             const n = depth >= 5 ? Math.ceil(v * 1.5) : v;
@@ -523,7 +532,7 @@ function onOwnStrike(fight, owner, cfg, action, target, degree) {
                 if (m.enc.perRound[key] === fight.round) continue;
                 m.enc.perRound[key] = fight.round;
             }
-            riderOn(fight, owner, target, r, substrates()[slug].label);
+            riderOn(fight, owner, target, r, substrates()[slug].label, cfg.mindstorm);
         }
     }
     // Brawling's critical specialization (Living Weapon, 7th; Topaz Depth 2): Fortitude or slowed 1 until your next turn ends.
@@ -536,7 +545,7 @@ function onOwnStrike(fight, owner, cfg, action, target, degree) {
     if (cfg.feats.has("devouring-plate") && !E.isUp(target) && !m.day.devoured && cfg.devourPick) m.day.devoured = cfg.devourPick;
 }
 
-function riderOn(fight, owner, target, r, label) {
+function riderOn(fight, owner, target, r, label, mindstorm = null) {
     const a = r.apply ?? {};
     const duration = r.duration?.expiry === "turn-end" ? { turns: r.duration.value ?? 1, phase: "end", of: "target" } : undefined;
     if (a.type === "condition") {
@@ -548,6 +557,7 @@ function riderOn(fight, owner, target, r, label) {
             const dur = inner.duration?.expiry === "turn-end" ? { turns: inner.duration.value ?? 1, phase: "end", of: "target" } : undefined;
             for (const o of inner.outcomes ?? []) (effects[o] ??= []).push({ type: "condition", slug: inner.apply.slug, value: inner.apply.value ?? 1, ...(dur ? { duration: dur } : {}) });
         }
+        if (mindstorm) for (const o of ["failure", "criticalFailure"]) (effects[o] ??= []).push(...mindstorm);
         E.saveAction(fight, owner, { action: { id: `${label}-rider`, feature: label, kind: "save", dc: "class", save: a.statistic ?? "fortitude", effects }, targets: [target] });
     }
 }
@@ -556,7 +566,7 @@ function riderOn(fight, owner, target, r, label) {
 /*  Damage about to land: resistances, the reactions, temporary Hit Points                           */
 /* ------------------------------------------------------------------------------------------------ */
 
-function beforeDamage({ fight, owner, actor, target, hit, crit, physical }, cfg) {
+function beforeDamage({ fight, owner, actor, target, hit, crit, physical, byType }, cfg) {
     const m = stateOf(owner, cfg);
     if (!m.enc || hit.amount <= 0) return;
     const hostile = actor && actor.side !== owner.side;
@@ -574,7 +584,8 @@ function beforeDamage({ fight, owner, actor, target, hit, crit, physical }, cfg)
     if (target === owner && hostile) {
         const d = depthsNow(fight, owner, cfg);
         const ok = intact(owner, cfg);
-        const type = m.enc.enemyAction?.type ?? (physical ? "slashing" : null);
+        // The type of most of the blow, as it lands.
+        const type = [...(byType?.entries() ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? m.enc.enemyAction?.type ?? (physical ? "slashing" : null);
         const reduce = (n, label) => {
             const r = Math.min(n, hit.amount);
             if (r <= 0) return 0;
@@ -674,6 +685,19 @@ function reaction(fight, owner, cfg, attacker, hit, { physical, type, d, ok, red
             m.enc.passRound = fight.round;
             const r = reduce(cfg.level, "Mercury (Pass Through)");
             if (cfg.bondsOn.has("rime-flow") && E.isUp(attacker)) E.dealDamage(fight, { actor: owner, target: attacker, byType: new Map([["cold", r]]), feature: "Rime Flow" });
+        } });
+    }
+    // Shifting Tissue, Depth 3: a reaction on energy damage, the chosen type becomes that one before it applies (Depth 4 keeps both).
+    const zinc = ok ? d.zinc ?? 0 : 0;
+    const shifts = ENERGY.has(type) || (cfg.bondsOn.has("immune-system") && type === "poison");
+    if (zinc >= 3 && shifts && !(m.enc.zincTypes ?? [cfg.zincType]).includes(type)) {
+        const was = m.enc.zincTypes;
+        m.enc.zincTypes = [type];
+        const n = standingResistance(fight, owner, cfg, type).value;
+        m.enc.zincTypes = was;
+        options.push({ label: "Shifting Tissue", value: Math.min(n, hit.amount) + 0.5 * n, run: () => {
+            m.enc.zincTypes = zinc >= 4 ? [type, (was ?? [cfg.zincType])[0]] : [type];
+            reduce(n, substrates().zinc.label);
         } });
     }
     const moon = cfg.moonstoneDepth(d, ok);
