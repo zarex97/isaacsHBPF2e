@@ -25,6 +25,7 @@ import * as E from "./engine.mjs";
 import { COLOURS, REF, bonds, instinctTypes, massAt, plateNumbers, scaled, substrates } from "./assimilator/content.mjs";
 import { ALL, PLANS, lattice } from "./assimilator/lattice.mjs";
 import { assimilatorPlugin, depthsNow, policyFor, stateOf } from "./assimilator/core.mjs";
+import { growthActions, growthConfig, growthStatics, growthsPlugin } from "./assimilator/growths.mjs";
 import { damageParts, dieSteps, extraDice, flatOn, strikeEnv, strikeRule, stepDie } from "./assimilator/rules.mjs";
 import { MARKS, PARTIAL, entries } from "./assimilator/catalogue.mjs";
 
@@ -233,7 +234,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const sub = subs[s];
         speed += flatOn(sub.rules, "land-speed", env0, { fifth: d >= 5 });
         const mods = [];
-        for (const [sel, domains] of [["saving-throw", ["saving-throw"]], ["fortitude", ["fortitude"]]]) {
+        for (const [sel, domains] of [["saving-throw", ["saving-throw"]], ["fortitude", ["fortitude"]], ["athletics", ["skill:athletics"]]]) {
             for (const r of sub.rules.filter((x) => x.key === "FlatModifier" && [].concat(x.selector).includes(sel))) {
                 if (flatOn([r], sel, saveEnv)) mods.push({ domains, value: Number(r.value), type: r.type ?? "untyped" });
             }
@@ -280,7 +281,16 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         reservoirType: "fire", zincType: "fire",
     };
 
-    actions.push(...classActions(level, cfg, { feats, depths, aberrations, instinctType, c }));
+    // Athletics is the class's own skill (it moves what it hits), Recall Knowledge an untrained mind's with one trained Lore.
+    const athletics = E.skillModifier(c.attr.str, level >= 15 ? 4 : level >= 7 ? 3 : level >= 3 ? 2 : 1, level);
+    cfg.growth = growthConfig(cfg, { classDC: c.classDC, athletics, lore: E.skillModifier(c.attr.wis, 1, level) });
+    cfg.mindstorm = bondInfo.active.has("mindstorm") ? [{ type: "condition", slug: "stupefied", value: stated("assimilator-bonds/mindstorm", 1, "stupefied 1"), duration: { turns: 1, phase: "end", of: "target" } }] : null;
+    const statics = growthStatics(cfg);
+    cfg.refuses = statics.refuses;
+    standing.push(...statics.standing);
+    actions.push(...classActions(level, cfg, { feats, depths, aberrations, instinctType, c }), ...growthActions(cfg));
+    // Mindstorm: whoever fails a save against a Mutation is stupefied for it.
+    if (cfg.mindstorm) for (const a of actions) if (a.mutation && a.kind === "save") a.effects = { ...a.effects, failure: [...(a.effects?.failure ?? []), ...cfg.mindstorm], criticalFailure: [...(a.effects?.criticalFailure ?? []), ...cfg.mindstorm] };
 
     // Coverage: every Substrate, Bond, Aberration and feature this Build plays.
     for (const s of Object.keys(depths)) {
@@ -301,11 +311,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         id: seat, name: `Assimilator (${colour})`, side: "party", level,
         hp: c.hp, ac: c.ac, speed, perception: c.perception, saves: c.saves, classDC: c.classDC, spellDC: c.classDC,
         saveAdjustments: E.saveAdjustmentsOf(data, level),
-        attributes: c.attr,
+        attributes: c.attr, skills: { athletics },
+        ...(statics.iwr ? { iwr: statics.iwr } : {}), ...(statics.blindFight ? { blindFight: true } : {}),
         reactions: [],
         standing,
         actions,
-        plugins: [assimilatorPlugin(cfg)],
+        plugins: [assimilatorPlugin(cfg), growthsPlugin(cfg)],
         policy: policyFor(cfg),
         lattice: { paid, depths, instinct, mass, bonds: [...bondInfo.active], aberrations },
         coverage: { modelled: [...modelled], unmodelled: [...new Map(unmodelled.map((u) => [`${u.item}\u0000${u.what}`, u])).values()] },
@@ -316,7 +327,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
 function cfgBonds(colour, depths, feats, mass, picks) {
     const all = bonds();
     const slots = mass.bondSlots;
-    const meets = (b, need = 2) => all[b].pair.every((s) => (depths[s] ?? 0) >= need);
+    // Electrum at Depth 2 stands in for either Substrate of one Bond: the first preferred one it completes.
+    const own = (b, need = 2) => all[b].pair.every((s) => (depths[s] ?? 0) >= need);
+    const lent = (depths.electrum ?? 0) >= 2 ? BOND_PREFERENCE.find((b) => !own(b) && all[b].pair.some((s) => (depths[s] ?? 0) >= 2)) : null;
+    const meets = (b, need = 2) => own(b, need) || (need === 2 && b === lent);
     const deepBond = feats.has("bonded-deep") ? BOND_PREFERENCE.find((b) => !meets(b) && meets(b, 1)) : null;
     const ok = (b) => meets(b) || b === deepBond;
     const slotted = [];

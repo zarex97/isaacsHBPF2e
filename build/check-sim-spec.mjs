@@ -197,6 +197,31 @@ if (E.addObstacle) {
     want(act("the-heat", "burner-finger-five-deus")?.lingers?.until.phase === "end", "Burner Finger Five leaves no burning ground");
     want(act("antithesis", "seal-the-art"), "a Quincy has no Seal the Art");
     want(act("pantera", "descorrer", { 6: "descorrer" }), "Descorrer builds no action");
+    // The Assimilator: what it goes through, what it is dealt as, and what White sheds.
+    const A = await import("../sim/assimilator.mjs");
+    const { fireAs, pierce } = await import("../sim/assimilator/growths.mjs");
+    const aim = (o) => ({ ...who("aim", "enemy", 0, 5), spec: { ...who("aim", "enemy", 0, 5).spec, ...o } });
+    want(fireAs({ bondsOn: new Set(["conduction"]) }, aim({ iwr: { resistances: { fire: 10 } } })) === "electricity", "Conduction does not deal the type resisted less");
+    want(fireAs({ bondsOn: new Set(["blackfire"]) }, aim({ traits: ["undead"], iwr: { immunities: ["fire"] } })) === "fire", "Blackfire deals void to an undead");
+    {
+        const body = who("body", "party", 0, 0);
+        const studied = aim({});
+        body.memory.assim = { day: { plate: 99, used: {} }, enc: { studied: studied.id } };
+        pierce({ round: 1, combatants: [body, studied] }, body, { depths: { sapphire: 3 }, cap: 4, unbreakable: true, bondsOn: new Set(), growth: { rot: [0, 0, 0, 0, 0] } }, studied);
+        const rule = body.effects.find((e) => e.slug === "assim-pierce")?.ignoresResistance?.[0];
+        want(rule?.amount === 6 && rule.only === studied.id, "Study does not lower its creature's resistances by twice the highest Depth");
+    }
+    const ids = (subclass, picks = {}) => new Set(A.build(20, { subclass, picks }).actions.map((a) => a.id));
+    for (const id of ["purify", "forked-channel", "frame-rush", "prism-counteract", "shadow-mantle", "null-field"]) want(ids("white").has(id), `assimilator: no ${id}`);
+    want(ids("red", { 20: "the-thing-that-wears-you" }).has("the-thing-that-wears-you") && ids("red", { 4: "wall-of-me" }).has("wall-of-me"), "assimilator: a picked growth builds no action");
+    {
+        const purify = A.build(20, { subclass: "white" }).actions.find((a) => a.id === "purify");
+        const ill = who("ill", "party", 0, 5);
+        ill.conditions.set("slowed", { slug: "slowed", value: 1, source: "foe" });
+        const healer = who("healer", "party", 0, 0);
+        const f = { combatants: [healer, ill, who("foe", "enemy", 10, 0)], round: 1, memo: new Map() };
+        want(purify.candidates(f, healer).some((c) => c.targets[0] === ill), "Purify does not see an ally's condition");
+    }
 }
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {

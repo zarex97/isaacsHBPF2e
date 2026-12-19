@@ -25,7 +25,7 @@ const ev = await sim("engine/ev.mjs");
 const modifiers = await sim("rules/modifiers.mjs");
 const wizard = await sim("classes/wizard.mjs");
 
-export const { AREA_CAP, applyEffects, areaTargets, dealDamage, heal, offerReactiveStrikes, saveAction, strike, stride, traitsOf } = actions;
+export const { AREA_CAP, applyEffects, checkAction, areaTargets, dealDamage, heal, offerReactiveStrikes, saveAction, strike, stride, traitsOf } = actions;
 export const { distance, featureOf, foesOf, alliesOf, isUp } = state;
 export const { addCondition, addEffect, has, removeCondition, valueOf } = conditions;
 export const { CRITICAL_SUCCESS, SUCCESS, FAILURE, CRITICAL_FAILURE } = degree;
