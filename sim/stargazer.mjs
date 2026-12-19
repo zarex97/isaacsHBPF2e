@@ -220,7 +220,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         else known.add(pick);
     });
     if (feats.has("augury-adept")) {
-        const next = [...AUGURY_LINES[subclass], ...DAY_RANK].find((a) => !known.has(a));
+        const next = [...AUGURY_LINES[subclass], ...DAY_RANK].find((a) => !known.has(a) && !featSlugs.has(a));
         if (next) known.add(next);
     }
     if (subclass === "herald") known.add("coiling-doubt");
