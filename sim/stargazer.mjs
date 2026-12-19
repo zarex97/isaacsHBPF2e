@@ -167,7 +167,7 @@ export const meta = {
     id: "stargazer",
     name: "The Stargazer",
     subclasses: Object.keys(PATHS),
-    defaultSubclass: "weaver",
+    defaultSubclass: "broken-thread",
     catalogue: { items: () => entries().map(({ ref, ...e }) => e) },
     marks: MARKS,
     get handles() {
