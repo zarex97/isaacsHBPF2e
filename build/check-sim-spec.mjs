@@ -11,6 +11,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import url from "node:url";
 import { AUTOMATION_ROOT } from "./lib/automation.mjs";
 
 if (!fs.existsSync(path.join(AUTOMATION_ROOT, "sim", "extract.mjs"))) {
@@ -221,6 +222,15 @@ if (E.addObstacle) {
         const healer = who("healer", "party", 0, 0);
         const f = { combatants: [healer, ill, who("foe", "enemy", 10, 0)], round: 1, memo: new Map() };
         want(purify.candidates(f, healer).some((c) => c.targets[0] === ill), "Purify does not see an ally's condition");
+        // It goes first as a turn is chosen, and is worth only what it ends while a plan is priced: what a foe thinks the healer is worth.
+        const greedy = await import(url.pathToFileURL(path.join(E.AUTOMATION_ROOT, "sim/policy/greedy.mjs")).href);
+        if (greedy.isPricing) {
+            healer.spec = { ...healer.spec, actions: [{ ...purify, frequency: undefined }] };
+            ill.spec = { ...ill.spec, actions: [{ id: "blow", kind: "strike", cost: 1, attack: 30, damage: "4d8+10", type: "slashing", traits: ["attack"], reach: 5 }] };
+            const now = { ...f, memo: new Map(), allows: () => true };
+            want(purify.score(now, healer, { targets: [ill] }) > 1e4, "Purify does not go first");
+            want(greedy.planValue(now, healer, 3) < 1e4, "Purify is priced as worth more than any turn");
+        }
     }
 }
 const { LOOKUPS } = await import("../sim/content.mjs");
