@@ -57,8 +57,8 @@ const augurySlot = (level) => String(level - 0.5);
  *      Second Chance at Fate.
  *   8  Conjunction — guide §4.9: the third Focus Point "comes from a class feat — Conjunction, 8th".
  *  10  Two Warnings — guide §4.8 and §9.4: "the feat that resolves the class's central action-economy squeeze".
- *  12  Prophesied Ally (a Thread a round for free) for the Thread Paths; Cascade (Twin Fates three years early) for
- *      the Herald, whose Snarls it sharpens, and the Broken Thread, whose rerolls it suits.
+ *  12  Thread of Warning (2nd): the Thread on an initiative roll beat Prophesied Ally and Cascade on every Path its Swaps
+ *      measured (+1.7 to +2.5).
  *  14  Inevitable — the only 14th-level feat a fight reads.
  *  16  Foretold Escape — the class's last word on its 8 Hit Points (guide §4.8).
  *  18  Two Skies — guide §7: "the Stargazer's answer to the Saint's 18th-level The Thirteenth".
@@ -66,13 +66,13 @@ const augurySlot = (level) => String(level - 0.5);
  */
 const FEAT_LINE = {
     1: "astrological-sign", 2: "twin-portent", 4: "omen-of-blades", 6: "prophecys-weight", 8: "conjunction", 10: "two-warnings",
-    12: "prophesied-ally", 14: "inevitable", 16: "foretold-escape", 18: "two-skies", 20: "fixed-sky",
+    12: "thread-of-warning", 14: "inevitable", 16: "foretold-escape", 18: "two-skies", 20: "fixed-sky",
 };
 const FEAT_LINES = {
     weaver: FEAT_LINE,
-    herald: { ...FEAT_LINE, 6: "second-chance-at-fate", 12: "cascade" },
+    herald: { ...FEAT_LINE, 6: "second-chance-at-fate" },
     ephemeris: FEAT_LINE,
-    "broken-thread": { ...FEAT_LINE, 12: "cascade" },
+    "broken-thread": FEAT_LINE,
 };
 
 /**
@@ -81,12 +81,17 @@ const FEAT_LINES = {
  * ("the flagship"), The Hour Is Not Come at 7th when Second Star gives the pool its second point to pay for it. The
  * Weaver, the ally-buffing Path, opens on Guiding Star; the Herald (Coiling Doubt free) takes Hunted by the Sky for its
  * Snarl; the Ephemeris Perfect Ledger for its Recall Knowledge; the Broken Thread its reprieves early.
+ *
+ * Re-picked from the Swaps (Docs/sim/stargazer-swaps.md): Shell of Hours opens (+1.0 to +1.6); The Hour Is Not Come helps
+ * at 1st and 5th and costs 1.7 to 2.5 from 10th, so it goes; First Blood comes in at 9th (+1.2 to +1.7); and an Augury
+ * Slot holds a class feat where that was worth more (Second Chance at Fate, Fate's Favourite, Widened Chart, Second
+ * Portent). The Ephemeris was not measured: it follows the Weaver.
  */
 const AUGURY_LINES = {
-    weaver: ["guiding-star", "death-foretold", "the-hour-is-not-come", "shell-of-hours", "iron-auspice", "borrowed-second", "alms-of-fate", "two-roads", "deep-dream"],
-    herald: ["death-foretold", "guiding-star", "the-hour-is-not-come", "hunted-by-the-sky", "shell-of-hours", "iron-auspice", "borrowed-second", "alms-of-fate", "deep-dream"],
-    ephemeris: ["death-foretold", "guiding-star", "the-hour-is-not-come", "perfect-ledger", "shell-of-hours", "iron-auspice", "borrowed-second", "alms-of-fate", "deep-dream"],
-    "broken-thread": ["death-foretold", "guiding-star", "the-hour-is-not-come", "shell-of-hours", "borrowed-second", "iron-auspice", "two-roads", "alms-of-fate", "deep-dream"],
+    weaver: ["shell-of-hours", "death-foretold", "second-chance-at-fate", "first-blood", "iron-auspice", "widened-chart", "fates-favourite", "two-roads", "deep-dream"],
+    herald: ["shell-of-hours", "guiding-star", "first-blood", "death-foretold", "fates-favourite", "iron-auspice", "borrowed-second", "alms-of-fate", "deep-dream"],
+    ephemeris: ["shell-of-hours", "death-foretold", "second-chance-at-fate", "first-blood", "perfect-ledger", "iron-auspice", "fates-favourite", "widened-chart", "deep-dream"],
+    "broken-thread": ["shell-of-hours", "guiding-star", "second-chance-at-fate", "first-blood", "second-portent", "iron-auspice", "two-roads", "fates-favourite", "deep-dream"],
 };
 
 /** Which Augury of the Day is worth most in the Simulator, for a choice the class makes (Starless, Doubled Reading). */
