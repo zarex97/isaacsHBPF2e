@@ -60,7 +60,7 @@ export const meta = {
     id: "assimilator",
     name: "The Assimilator",
     subclasses: COLOURS,
-    defaultSubclass: "red",
+    defaultSubclass: "purple",
     featLevels: CLASS_FEAT_LEVELS,
     slots: {
         ...Object.fromEntries(CLASS_FEAT_LEVELS.map((l) => [l, [DEFAULT_LINE[l]]])),
