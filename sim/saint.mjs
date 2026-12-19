@@ -25,7 +25,7 @@
  *   4  Rise (stay up once a day) — Second Cloth Technique (Lightning Bolt) for Gemini and Virgo, whose Signatures deal
  *      no damage
  *   6  Burning Cosmo (Demoralize at 60 feet with the key attribute; a 30-foot wave on a lit day) — Rise for Virgo, who
- *      took the second Technique at 4th
+ *      took the second Technique at 4th; that Technique for Aries, whose own deal little (+5.8)
  *   8  Twin Cosmo (a Technique as a reaction when an ally drops)
  *  10  Cosmo Legend (every Technique one step higher)
  *  12  Second Ascension (one fight a day Ascendant, or Zenith on the Saint's own day)
@@ -56,7 +56,7 @@ const DEFAULT_LINE = {
     12: "second-ascension", 14: "speed-of-light", 16: "rising-cosmo", 18: "not-by-the-same-attack", 20: "constellation-of-one",
 };
 const CLOTH_LINE = {
-    aries: { 14: "rising-cosmo", 16: "zenith-reach" },
+    aries: { 6: "second-cloth-technique", 14: "rising-cosmo", 16: "zenith-reach" },
     leo: { 14: "rising-cosmo", 16: "zenith-reach" },
     libra: { 16: "zenith-reach" },
     sagittarius: { 2: "cloth-bond" },
