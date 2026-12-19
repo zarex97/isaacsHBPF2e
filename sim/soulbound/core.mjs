@@ -56,6 +56,12 @@ export const DEFAULT_LINE = {
     18: "beyond-the-blade",
     20: "final-release",
 };
+/**
+ * Where a Lineage's own line differs, from its Swaps (Docs/sim/soulbound-swaps.md): the fist that joins every Zanjutsu
+ * technique (+2.5 on Zangetsu), and a die more on a Quincy's destruction kidō at a level the line left empty (+1.7 on The Miracle).
+ */
+const LINEAGE_LINE = { "soul-reaper": { 10: "zanjutsu-hakuda" }, quincy: { 12: "kido-mastery" } };
+export const defaultsFor = (lineage) => ({ ...DEFAULT_LINE, ...(LINEAGE_LINE[lineage] ?? {}) });
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Numbers                                                                                          */

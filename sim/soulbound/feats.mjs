@@ -14,7 +14,7 @@
 import { flatModifier, item, itemsIn, stated } from "../content.mjs";
 import * as E from "../engine.mjs";
 import { unhindered } from "../field.mjs";
-import { DEFAULT_LINE, flashMove, stateOf, techniqueActions } from "./core.mjs";
+import { defaultsFor, flashMove, stateOf, techniqueActions } from "./core.mjs";
 import { ZANJUTSU_TECHNIQUES, shoActions } from "./soul-reaper.mjs";
 import { balaActions } from "./hollow.mjs";
 
@@ -64,9 +64,10 @@ function unmet(slug, lineage, feats) {
 export function lineFor(level, lineage, picks, ctx) {
     const feats = new Set();
     const taken = [];
+    const line = defaultsFor(lineage);
     for (const slot of FEAT_LEVELS) {
         if (slot > level) continue;
-        const slug = picks[slot] ?? DEFAULT_LINE[slot];
+        const slug = picks[slot] ?? line[slot];
         if (!slug || slug === "none") continue;
         const it = FEATS.get(slug);
         if (!it) throw new Error(`No Soulbound feat "${slug}" (Slot ${slot})`);
