@@ -100,7 +100,7 @@ function cleanse(cfg, { id, feature, cost, range, slugs = VALUED, most = 1, self
             if (cost > 0) return eased;
             // A day's use is kept for something that costs a good part of a turn, until the day's last fight.
             const least = (fight.fightsLeft ?? 1) > 1 ? 0.5 * Math.max(1, E.threatPerAction(fight, cand.targets[0])) : 0;
-            return eased > least ? 1e5 + eased : 0;
+            return eased > least ? E.goesFirst(eased) : 0;
         },
         run: (fight, actor, choice) => {
             const c = best(fight, actor, choice.targets[0]);
