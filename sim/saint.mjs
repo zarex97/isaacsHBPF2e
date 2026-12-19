@@ -139,7 +139,7 @@ export const meta = {
     id: "saint",
     name: "The Saint",
     subclasses: ORDER,
-    defaultSubclass: "leo",
+    defaultSubclass: "aries",
     slots: SLOTS,
     handles: Object.entries(MARKS).filter(([, m]) => m.status === "modelled").map(([s]) => s),
     marks: MARKS,
