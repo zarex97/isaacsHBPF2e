@@ -178,7 +178,7 @@ export function rollSky(rng, cloth, forced = null) {
 }
 
 /** The tier the day gives a Saint of `cloth`, with the feats that move it. */
-export function dayTier(sky, cloth, feats) {
+export function dayTier(sky, cloth, feats, resonant = {}) {
     let tier = sky.sign === cloth ? (sky.aspect === "exalted" ? "zenith" : "ascendant") : "none";
     // The Thirteenth: a Starless sky is the Saint's own. Two Skies: a second Cloth's sign (the next in the zodiac) wakes
     // the Ascendant Boon, never the Zenith.
@@ -186,6 +186,11 @@ export function dayTier(sky, cloth, feats) {
     if (tier === "none" && feats.has("two-skies") && sky.sign === adjacentSigns(cloth)[1]) tier = "ascendant";
     // Constellation of One: the Ascendant Boon every day, the Zenith on the Saint's own day.
     if (feats.has("constellation-of-one")) tier = tier === "none" ? "ascendant" : "zenith";
+    // Golden Cosmo: a neighbour's day lends the boon alone — no heightening — at half effect, or whole if it rises Exalted.
+    if (tier === "none" && feats.has("golden-cosmo") && adjacentSigns(cloth).includes(sky.sign)) {
+        tier = "ascendant";
+        resonant.borrowed = sky.aspect === "exalted" ? "full" : "half";
+    }
     return tier;
 }
 
@@ -200,10 +205,16 @@ export function stateOf(actor) {
 const dayUse = (m, key) => m.day[key] ?? 0;
 export const spendDay = (m, key) => (m.day[key] = dayUse(m, key) + 1);
 
-/** Shared allowances several variant actions draw on: the limit for each, by day or by fight. */
+/**
+ * The tier a Technique heightens for: the fight's, except where Golden Cosmo lent only the boon (`m.borrowed`), and a boon
+ * raised since (Second Ascension) heightens as usual.
+ */
+export const techTier = (m) => (m.borrowed && m.tier === "ascendant" ? "none" : m.tier);
+
+/** Shared allowances several variant actions draw on: the limit for each, by day or by fight (an hour: the rests since its last use). */
 const SHARED = {
     attuned: (m) => dayUse(m, "attuned") < 1,
-    overflow: (m) => (tierRank(m.tier) >= 1 ? (m.fight.overflow ?? 0) < 1 : dayUse(m, "overflow") < 1),
+    overflow: (m) => (m.fight.overflow ?? 0) < 1 && (tierRank(m.tier) >= 1 || (m.sinceOverflow ?? 60) >= 60),
 };
 
 const isStrikeLike = (action) => action.kind === "strike" ? !action.spellAttack : action.kind === "stride" || !!action.strikeLike;
@@ -214,10 +225,12 @@ const isStrikeLike = (action) => action.kind === "strike" ? !action.spellAttack 
  */
 export function allowedNow(fight, actor, action, state = actor) {
     const m = stateOf(actor);
-    if (action.tier && action.tier !== m.tier) return false;
+    if (action.tier && action.tier !== (action.technique ? techTier(m) : m.tier)) return false;
     if (action.needsTier && tierRank(m.tier) < tierRank(action.needsTier)) return false;
     if (action.perRound) {
         const r = m.perRound[action.perRoundKey ?? action.id];
+        // A half boon's "once per round" is once a minute: once a fight.
+        if (action.needsTier && m.borrowed === "half" && m.tier === "ascendant" && r) return false;
         if (r?.round === fight?.round && r.n >= action.perRound) return false;
     }
     if (action.shared && !SHARED[action.shared](m)) return false;
@@ -248,6 +261,9 @@ export function fistStrikes(ctx, kit = {}) {
     }
     if (ctx.feats.has("fists-of-the-constellation")) {
         onCrit.push({ type: "persistent", formula: String(stated(REF.feat("fists-of-the-constellation"), dice, "equal to your number of weapon damage dice")), damageType: ctx.cloth.element ?? "force", feature: "Fists of the Constellation" });
+        // A Signature that deals no damage: the critical hit dazzles (Virgo) or leaves the target off-guard (Gemini) as well.
+        const instead = { virgo: { slug: "dazzled", turns: 1 }, gemini: { slug: "off-guard", turns: 2 } }[ctx.cloth.id];
+        if (instead) onCrit.push({ type: "condition", slug: stated(REF.feat("fists-of-the-constellation"), instead.slug, instead.slug), duration: { turns: instead.turns, phase: "end" }, feature: "Fists of the Constellation" });
     }
     const variant = (tier) => {
         const extra = [...(tier === "none" ? [] : boonFistDice(REF.boon(tier, ctx.cloth.sign), fist)), ...(kit.extra?.(tier) ?? [])];
@@ -259,7 +275,10 @@ export function fistStrikes(ctx, kit = {}) {
             ...(extra.length ? { extra } : {}),
         });
         const onHit = kit.onHit?.(tier) ?? [];
-        return { ...s, feature: "Cosmo Strike", unarmed: true, ...(onHit.length ? { onHit } : {}), ...(onCrit.length ? { onCrit } : {}) };
+        // A choice of types (Capricorn's versatile S): whichever does most to the target.
+        const alt = (kit.traits ?? []).filter((t) => /^versatile-/.test(t)).map((t) => ({ s: "slashing", p: "piercing", b: "bludgeoning" })[t.split("-")[1]] ?? null).filter(Boolean);
+        const pierce = kit.ignoresResistance?.(tier) ?? [];
+        return { ...s, feature: "Cosmo Strike", unarmed: true, ...(alt.length ? { alt } : {}), ...(pierce.length ? { ignoresResistance: pierce } : {}), ...(onHit.length ? { onHit } : {}), ...(onCrit.length ? { onCrit } : {}) };
     };
     ctx.modelled.add(item(REF.cosmoStrike).name);
     const base = variant("none");
@@ -333,15 +352,25 @@ function patchRiders(it, options) {
  * A Technique as actions, one per sky tier (heightened `SKY_STEPS[tier]` steps more), each costing a Focus Point, and
  * the free twins the Build has: Attuned Casting (17th, once a day, two actions or fewer), Cosmo Overflow (once a day,
  * once a fight on a lit day), and a Cloth's own free cast (`free: { needsTier, perRound }`). `transform(action, {
- * tier, steps, rank })` may reshape an action (or return a list, or null); `custom` builds it whole instead.
+ * tier, steps, rank })` may reshape an action (or return a list, or null); `custom` builds it whole instead. `played`: the
+ * transform plays what the extractor says it leaves out.
  */
-export function techniqueActions(ctx, ref, { transform, custom, free, cost, id: idOverride, gate } = {}) {
+export function techniqueActions(ctx, ref, { transform, custom, free, cost, id: idOverride, gate, played = false } = {}) {
     const it = item(ref);
     ctx.modelled.add(it.name);
     const out = [];
     const notes = new Set();
-    for (const tier of TIERS) {
-        const steps = stepsOf(tier);
+    // Cosmo Overflow on a lit day casts one step higher still (`extraStep`).
+    let extraStep = 0;
+    let index = 0;
+    const overflowing = (tier) => {
+        extraStep = 1;
+        const a = build(tier)[index];
+        extraStep = 0;
+        return a ? resolveLevelFormulas(a, ctx.level) : {};
+    };
+    const build = (tier) => {
+        const steps = stepsOf(tier) + extraStep;
         const rank = ctx.rank + steps;
         let actions;
         if (custom) {
@@ -350,7 +379,7 @@ export function techniqueActions(ctx, ref, { transform, custom, free, cost, id: 
             const { action, unmodelled } = E.spellAction(it, { rank, dc: ctx.classDC, attack: ctx.spellAttack, options: ctx.options, cost });
             const { byDegree, answered } = patchRiders(it, ctx.options);
             for (const u of unmodelled) if (!answered.has(u)) notes.add(u);
-            if (!action) continue;
+            if (!action) return [];
             let a = { ...action };
             if (typeof a.dc === "number") a.dc = "class";
             if (a.kind === "strike") a.spellAttack = true;
@@ -361,7 +390,11 @@ export function techniqueActions(ctx, ref, { transform, custom, free, cost, id: 
             }
             actions = transform ? [].concat(transform(a, { tier, steps, rank, item: it }) ?? []) : [a];
         }
-        for (const a0 of actions) {
+        return actions;
+    };
+    for (const tier of TIERS) {
+        for (const [i, a0] of build(tier).entries()) {
+            index = i;
             const a = resolveLevelFormulas(a0, ctx.level);
             const base = { ...a, id: `${idOverride ?? a.id}${tier === "none" ? "" : `-${tier}`}`, feature: it.name, tier, technique: true, ...(gate ? { allowed: gate } : {}) };
             if (a.noFocus) {
@@ -372,12 +405,12 @@ export function techniqueActions(ctx, ref, { transform, custom, free, cost, id: 
             const two = (base.cost ?? 2) <= 2;
             if (free) twins.push({ ...base, id: `${base.id}-free`, ...free, free: true });
             if (two && ctx.level >= 17) twins.push({ ...base, id: `${base.id}-attuned`, shared: "attuned", free: true });
-            if (two && ctx.feats.has("cosmo-overflow")) twins.push({ ...base, id: `${base.id}-overflow`, shared: "overflow", cost: 2, free: true });
+            if (two && ctx.feats.has("cosmo-overflow")) twins.push({ ...base, ...(tier === "none" ? {} : overflowing(tier)), id: `${base.id}-overflow`, shared: "overflow", cost: 2, free: true });
             // Free twins first: the greedy policy keeps the first of equal scores.
             out.push(...twins, { ...base, resource: { focus: 1 } });
         }
     }
-    for (const what of notes) ctx.unmodelled.push({ item: it.name, what });
+    if (!played) for (const what of notes) ctx.unmodelled.push({ item: it.name, what });
     return out;
 }
 

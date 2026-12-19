@@ -45,6 +45,20 @@ export const { effectValue } = greedy;
 export const { spell, catalogueMarks } = paizo;
 export const { castSpell, rounds, cond, stupefied, ONE_MINUTE } = wizard;
 export { AUTOMATION_ROOT };
+export const { flankers } = actions;
+export const { hasTrait, isRanged, isSpellAction } = state;
+
+/** A module a released automation may not have yet: an empty one stands in, and only a fight (never a build) asks for what it lacks. */
+const optional = async (relative) => {
+    try {
+        return await sim(relative);
+    } catch {
+        return {};
+    }
+};
+/** Walls and fog placed where they are worth most (`classes/walls.mjs`), and lifting what a foe put on an ally (`classes/removal.mjs`). */
+export const { bestWall } = await optional("classes/walls.mjs");
+export const { patientsOf, counteractAilment, liftChance } = await optional("classes/removal.mjs");
 
 /*
  * The grid (isaacs-pf2e-automation #154): positions became `{ x, y }` on 5-foot squares. An automation from before it
@@ -73,6 +87,8 @@ export const moveToward = grid ? grid.moveToward : (fight, c, target, feet, stop
 export const retreat = grid ? grid.retreat : (fight, c, from, feet) => {
     c.position += Math.sign(c.position - posOf(from) || -1) * feet;
 };
+/** Obstacles on the grid, and whether a creature stands in an area (the line has neither). */
+export const { addObstacle, removeObstacles, inArea, cornerAt, pathFeet, lineOfEffect } = grid ?? {};
 /** The point `feet` from `a` toward `b`. */
 export const pointToward = grid ? grid.pointToward : (a, b, feet) => {
     const gap = posOf(b) - posOf(a);

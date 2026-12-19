@@ -92,6 +92,59 @@ for (const [kind, off] of [["custom", true], ["strike", false]]) {
     negate({ telemetry: { add() {} } }, { seat: "seat4" }, {}, { kind }, choice, "Sever");
     if (Boolean(choice.countered) !== off) failures.push(`saint: a negated ${kind} action is ${off ? "not " : ""}called off`);
 }
+// What the Saint leaves on the board, on a small one (an engine with the grid; the released one may still have the line).
+const E = await import("../sim/engine.mjs");
+if (E.addObstacle) {
+    const { addZone, banish, banishedTurn, guardFlank, loseSense, severalTargets, zoneHooks } = await import("../sim/saint/field.mjs");
+    const who = (id, side, x, y) => ({ id, side, seat: id, level: 10, hp: 100, maxHp: 100, temp: 0, spec: { size: "med", speed: 25, ac: 28, saves: { will: 18, fortitude: 18, reflex: 18 }, actions: [{ id: "claw", kind: "strike", attack: 20, damage: "2d8+10", type: "slashing", reach: 5 }] },
+        position: { x, y }, conditions: new Map(), effects: [], persistent: [], memory: {}, immuneTo: new Set(), attacksMade: 0 });
+    const board = () => {
+        const saint = who("saint", "party", 0, 0), foe = who("foe", "enemy", 0, 5), other = who("other", "enemy", 0, -5), far = who("far", "enemy", 60, 60);
+        saint.memory.saint = { fight: {} };
+        const combatants = [saint, foe, other, far];
+        return { saint, foe, other, far, fight: { combatants, byId: new Map(combatants.map((c) => [c.id, c])), round: 1, denied: 0, creditDenial(id, n) { this.denied += n; } } };
+    };
+    const want = (ok, what) => { if (!ok) failures.push(`saint: ${what}`); };
+    {
+        const { saint, foe, far, fight } = board();
+        const hit = [];
+        addZone(fight, saint, { id: "petals", point: { x: 0, y: 10 }, size: 10, difficult: true, spares: true, start: (f, o, c) => hit.push(`start ${c.id}`), enter: (f, o, c) => hit.push(`enter ${c.id}`) });
+        for (const c of [saint, foe, far]) zoneHooks.turnStart(fight, saint, c);
+        far.position = { x: 5, y: 10 };
+        zoneHooks.moved(fight, saint, far, { x: 60, y: 60 });
+        want(hit.join(", ") === "start foe, enter far", `a zone touched ${hit.join(", ") || "nobody"}, not the foe in it and the one that walked in`);
+        want(fight.obstacles?.length === 1 && fight.obstacles[0].spares === "party", "a zone's difficult terrain does not spare its own side");
+    }
+    {
+        const { saint, foe, other, far, fight } = board();
+        banish(fight, saint, foe, "Another Dimension");
+        want(!E.foesOf(fight, saint).includes(foe) && !E.foesOf(fight, foe).length, "a banished creature can still be fought");
+        banishedTurn(fight, saint, foe);
+        want(fight.denied === 3, "a banished creature's turn is not credited");
+        for (const c of [other, far]) c.dead = true;
+        banish(fight, saint, foe, "Another Dimension");
+        const { recall } = await import("../sim/saint/field.mjs");
+        recall(fight, saint);
+        want(E.foesOf(fight, saint).includes(foe), "a banished creature does not come back once nobody else is left");
+    }
+    {
+        const { saint, foe, fight } = board();
+        want(guardFlank(fight, saint, foe, foe.spec.actions[0]), "the Sixth Sense does not see a flank");
+        saint.conditions.set("prone", { slug: "prone", value: 1 });
+        want(!guardFlank(fight, saint, foe, foe.spec.actions[0]), "the Sixth Sense lifts off-guard it should not (prone)");
+        want(guardFlank(fight, saint, foe, foe.spec.actions[0], true), "Reactive Cloth does not refuse off-guard in the first round");
+        loseSense(fight, saint, foe, "test", 2);
+        want(E.has(foe, "blinded") && E.has(foe, "deafened"), "two senses lost are not sight and hearing");
+        const one = severalTargets({ id: "x", kind: "save", dc: 30, save: "will", damage: [], range: 30, area: { type: "single" } }, 2);
+        want(one.candidates(fight, saint)[0].targets.length === 2, "a Technique for two creatures does not take two");
+    }
+    // Techniques that once built no action at all.
+    const { build } = await import("../sim/saint.mjs");
+    for (const [subclass, ids] of Object.entries({ gemini: ["another-dimension", "another-dimension-shadow"], virgo: ["tenbu-horin"], aries: ["crystal-wall"], libra: ["rebound-rhythm", "the-whirling-circle", "libra-tridents"] })) {
+        const have = new Set(build(20, { subclass }).actions.map((a) => a.id));
+        for (const id of ids) want(have.has(id), `${subclass} has no ${id}`);
+    }
+}
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {
     console.error(`Simulator spec check failed (${failures.length}):\n  ${[...new Set(failures)].slice(0, 40).join("\n  ")}`);
