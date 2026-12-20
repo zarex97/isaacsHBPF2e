@@ -45,6 +45,7 @@ import { REF, fistStrikes, poolSize, techniqueActions, goldCloth } from "./saint
 import { corePlugin, featActions, policy } from "./saint/plugin.mjs";
 import { CLOTHS as ELEVEN } from "./saint/cloths.mjs";
 import { libra } from "./saint/libra.mjs";
+import { cutsFrom } from "./removal/cuts.mjs";
 
 const CLOTHS = { ...ELEVEN, libra };
 const ORDER = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"];
@@ -63,6 +64,9 @@ const CLOTH_LINE = {
     gemini: { 4: "second-cloth-technique" },
     virgo: { 4: "second-cloth-technique", 6: "rise" },
 };
+
+/** A Cloth's whole Default line by Slot. */
+export const lineOf = (cloth) => ({ ...DEFAULT_LINE, ...(CLOTH_LINE[cloth] ?? {}) });
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  The Catalogue                                                                                    */
@@ -172,6 +176,7 @@ function ignoring(level, feats) {
 }
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "saint" } = {}) {
+    const cuts = cutsFrom(picks, ["sky", "star-guard", "arayashiki", "seventh", "quick"]);
     const cloth = CLOTHS[subclass];
     if (!cloth) throw new Error(`No Cloth "${subclass}"; try ${ORDER.join(", ")}`);
     const forcedSky = picks.sky ?? process.env.SAINT_SKY ?? null;
@@ -183,7 +188,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const data = classData();
     const c = E.chassisOf(data, { level, key, attributes, armor: { category: armor.category, item: armor.item, dexCap: armor.dexCap }, weapon: { category: "unarmed" } });
 
-    const line = { ...DEFAULT_LINE, ...(CLOTH_LINE[subclass] ?? {}) };
+    const line = lineOf(subclass);
     const feats = new Set();
     for (const [lvl, feat] of Object.entries(line)) {
         const chosen = picks[lvl] ?? feat;
@@ -208,7 +213,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(level >= 9 ? ["saint-class-features/cosmo-expertise"] : []), ...(level >= 15 ? [REF.seventh, REF.burn] : []),
         ...(level >= 17 ? [REF.attunement, REF.attuned, "saint-class-features/cosmo-mastery"] : []), ...(level >= 19 ? [REF.eighth, REF.arayashiki] : [])]) ctx.modelled.add(item(ref).name);
     if (level >= 7) ctx.modelled.add(item(REF.sixth).name);
-    const senses = ignoring(level, feats);
+    const senses = ignoring(cuts.has("seventh") ? Math.min(level, 14) : level, feats);
     ctx.unmodelled.push({ item: "The Sky", what: "Aries' initiative (the engine reads initiative from the spec); the terrain only in the Saint's own fights, not the baseline's" });
     for (const f of feats) ctx.modelled.add(item(REF.feat(f)).name);
     if (feats.has("twin-cosmo")) ctx.unmodelled.push({ item: "Twin Cosmo", what: "the trigger on an enemy action that would provoke a reaction (only an ally dropping)" });
@@ -234,6 +239,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         shelterFeet: item(REF.shelter).system.rules.find((r) => r.key === "Aura").radius,
         mendsCloth: !!out.mendsCloth, quick: out.quick,
         ...(out.hooks ?? {}),
+        ...(cuts.has("star-guard") ? { enemyActionStart: undefined } : {}), noArayashiki: cuts.has("arayashiki"), noSky: cuts.has("sky"),
+        ...(cuts.has("quick") ? { quick: undefined } : {}),
     };
     actions.push(...featActions(ctx, cfg));
     const speed = ctx.baseSpeed + (out.speed ?? 0) + (feats.has("speed-of-sound") ? stated(REF.feat("speed-of-sound"), 10, "increases by 10 feet") : 0);

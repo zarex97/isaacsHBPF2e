@@ -20,6 +20,7 @@ import * as hollow from "./soulbound/hollow.mjs";
 import * as quincy from "./soulbound/quincy.mjs";
 import { FEATS, FEAT_LEVELS, KIDO_SLOTS, OTHER_KIDO, ZANJUTSU_FREE, ZANJUTSU_SLOT, featActions, featPlugin, featTransforms, lineFor, targetsOk } from "./soulbound/feats.mjs";
 import { MARKS, PLAYED_FEATS, catalogueItems, playedFeatures } from "./soulbound/catalogue.mjs";
+import { cutsFrom } from "./removal/cuts.mjs";
 
 const LINEAGES = { "soul-reaper": soulReaper, hollow, quincy };
 const SPIRITS = Object.fromEntries(Object.values(LINEAGES).flatMap((l) => Object.entries(l.spirits).map(([id, kit]) => [id, { ...kit, lineage: l.lineage.id }])));
@@ -67,6 +68,7 @@ let CLASS_DATA = null;
 const classData = () => (CLASS_DATA ??= E.classFromContent(item(REF.cls), featureFor));
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "soulbound" } = {}) {
+    const cuts = cutsFrom(picks, ["release", "rising-pressure", "pressure", "greater-flash-step"]);
     const kit = SPIRITS[subclass];
     if (!kit) throw new Error(`No Spirit "${subclass}"; try ${meta.subclasses.join(", ")}`);
     const lineage = LINEAGES[kit.lineage];
@@ -108,13 +110,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         level, key,
         fullSteps: dieSteps(REF.fullEffect),
         severanceDice: damageDice(REF.severance),
-        gainCap: pool + (feats.has("reiatsu-flood") ? stated(REF.reiatsuFlood, 1, "increases by 1") : 0),
+        gainCap: cuts.has("rising-pressure") ? 0 : pool + (feats.has("reiatsu-flood") ? stated(REF.reiatsuFlood, 1, "increases by 1") : 0),
         risingTide: feats.has("rising-tide") ? Math.max(2, Math.floor(level / 2)) : 0,
         reiatsuBarrier: feats.has("reiatsu-barrier"),
-        greaterFlashStep: level >= 11,
-        releasesAtInitiative: feats.has("sheathed-draw") || !!kit.neverSealed,
+        greaterFlashStep: level >= 11 && !cuts.has("greater-flash-step"),
+        releasesAtInitiative: !cuts.has("release") && (feats.has("sheathed-draw") || !!kit.neverSealed),
         fullRounds: fullReleaseRounds(level),
-        auraRadius: (rung) => (rung === "severance" ? 20 : auraRadius(level)),
+        auraRadius: (rung) => (cuts.has("pressure") ? -1 : rung === "severance" ? 20 : auraRadius(level)),
         // Flash Steps a round: one, two in Severance (its ItemAlteration), and whatever a form adds (`cfg.flashes`).
         flashes: [(actor) => (rungOf(actor) === "severance" ? Number(severance.find((r) => r.property === "frequency-max" && r.predicate?.includes("item:slug:flash-step"))?.value ?? 1) : 1)],
         flashesOf: (actor) => Math.max(...cfg.flashes.map((f) => f(actor))),

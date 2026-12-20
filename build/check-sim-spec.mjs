@@ -233,9 +233,47 @@ if (E.addObstacle) {
         }
     }
 }
+// Removals (sim/removal/): the base is the Build itself, each version really lacks something, and every one plays a fight to its end.
+let removed = 0;
+{
+    const at = (p) => url.pathToFileURL(path.join(AUTOMATION_ROOT, "sim", p)).href;
+    const { stable } = await import(at("cache.mjs"));
+    const setup = (await import(at("setup.mjs"))).default;
+    const { simulateTrials } = await import(at("run.mjs"));
+    const textOf = ({ cut, ...spec }) => stable(spec);
+    // The released engine builds these specs but lacks doors some of them fight with: there, they are only built.
+    const plays = !!(E.bestWall && E.isSpellAction);
+    for (const [name, file] of specs) {
+        const mod = await import(file);
+        const there = new URL(`../sim/removal/${name}.mjs`, import.meta.url);
+        const rem = await import(there);
+        const texts = new Map();
+        for (const version of rem.meta.subclasses) {
+            const [subclass, what] = version.split("~");
+            try {
+                const own = [1, 5, 10, 15, 20].map((level) => textOf(rem.build(level, { subclass: version, seat: "seat4" })));
+                if (what === "base") {
+                    texts.set(subclass, own);
+                    own.forEach((t, i) => { if (t !== textOf(mod.build([1, 5, 10, 15, 20][i], { subclass, seat: "seat4" }))) throw new Error(`its base is not the Build itself at ${[1, 5, 10, 15, 20][i]}`); });
+                } else if (!rem.meta.without[subclass][what].cut && own.every((t, i) => t === texts.get(subclass)[i])) throw new Error("nothing is gone at any level");
+                for (const cellId of plays ? ["boss-severe", "squad-severe", "swarm-severe"] : []) {
+                    const raw = simulateTrials({ ...(await setup({ seatModule: String(there), subclass: version, level: 20, cellId, roster: "synthetic" })), trials: 1, seed: 3 });
+                    if (!(raw.ttk[0] >= 1 && raw.ttk[0] <= 10)) throw new Error(`a fight of ${raw.ttk[0]} rounds`);
+                }
+                removed += 1;
+            } catch (err) {
+                failures.push(`${name} without ${what} (${subclass}): ${err.message}`);
+            }
+        }
+        // A misspelled switch is an error, not a feature worth nothing.
+        let refused = false;
+        try { mod.build(5, { picks: { cut: ["no-such-thing"] } }); } catch { refused = true; }
+        if (!refused) failures.push(`${name}: an unknown switch is taken without a word`);
+    }
+}
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {
     console.error(`Simulator spec check failed (${failures.length}):\n  ${[...new Set(failures)].slice(0, 40).join("\n  ")}`);
     process.exit(1);
 }
-console.log(`Simulator spec check passed: ${built} Builds, ${picked} Builds with a Slot picked, ${LOOKUPS.size} content lookups.`);
+console.log(`Simulator spec check passed: ${built} Builds, ${picked} Builds with a Slot picked, ${removed} removals, ${LOOKUPS.size} content lookups.`);
