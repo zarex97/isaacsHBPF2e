@@ -314,7 +314,7 @@ const libra = {
                 balance: (owner, m, rolled) => {
                     if (tierRank(m.tier) >= 1 && rolled.die === 1 && !m.day.balance) {
                         m.day.balance = true;
-                        rolled.die = 10;
+                        E.changeDie(rolled, 10, owner, "The Balance");
                     }
                 },
             },

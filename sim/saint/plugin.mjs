@@ -218,7 +218,8 @@ export function corePlugin(cfg) {
                 if (t?.libra && !roller.memory.libraUsed) {
                     const want = t.aspect === "benefic" || t.aspect === "exalted" ? 1 : 20;
                     if (rolled.die === want) {
-                        rolled.die = 10;
+                        // The Sky is everybody's: nobody is credited for it.
+                        E.changeDie(rolled, 10, null, "The Sky");
                         roller.memory.libraUsed = true;
                     }
                 }

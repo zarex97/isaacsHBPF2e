@@ -519,7 +519,7 @@ export function corePlugin(cfg) {
             moved: ({ fight, owner, actor, from }) => zoneHooks.moved(fight, owner, actor, from),
             // Departed Flesh: a success on a save against poison is a critical success.
             rollRolled: ({ owner, roller, rolled, kind, traits, degreeAt }) => {
-                if (cfg.departedFlesh && roller === owner && kind === "save" && (traits ?? []).includes("poison") && degreeAt(rolled.die) === E.SUCCESS && degreeAt(20) === E.CRITICAL_SUCCESS) rolled.die = 20;
+                if (cfg.departedFlesh && roller === owner && kind === "save" && (traits ?? []).includes("poison") && degreeAt(rolled.die) === E.SUCCESS && degreeAt(20) === E.CRITICAL_SUCCESS) E.changeDie(rolled, 20, owner, "Departed Flesh");
             },
             encounterStart: ({ fight, owner }) => {
                 syncSpeed(owner);

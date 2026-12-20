@@ -67,6 +67,13 @@ export const { patientsOf, counteractAilment, liftChance } = await optional("cla
 /** Sweep, forceful, backswing and the like around a Strike, and ending a spell a creature keeps up. */
 export const { weaponTraits } = await optional("classes/weapon-traits.mjs");
 export const { counteractBest, counteractValue } = await optional("bestiary.mjs");
+/** True on an engine that credits a changed die itself, shared with whoever else turned the roll: a spec then estimates nothing. */
+export const { creditsRerolls = false } = await optional("engine/resolve.mjs");
+/** Change the die of a roll not judged yet, saying whose `feature` did it. An engine that credits no dice passes the note by. */
+export function changeDie(rolled, die, source, feature) {
+    if (die !== rolled.die) (rolled.changes ??= []).push({ source: source?.id ?? null, feature, die });
+    rolled.die = die;
+}
 
 /*
  * The grid (isaacs-pf2e-automation #154): positions became `{ x, y }` on 5-foot squares. An automation from before it
