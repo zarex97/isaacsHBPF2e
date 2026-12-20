@@ -6,6 +6,7 @@
  *
  * `without` is `{ [subclass]: { [what]: removal } }`, and a removal any of `{ slots, cut, actions }`: feat Slots left empty,
  * switches the spec knows (cuts.mjs), and a test that picks the actions to drop. It takes things away and never edits a number.
+ * `credits` names the features it takes as the Ledger credits them (the starts of their names), for a report that sets the two side by side.
  */
 export const BASE = "base";
 
@@ -28,4 +29,4 @@ export function removals(mod, without) {
 export const feats = (line) => ({ ...Object.fromEntries(Object.entries(line).map(([slot, feat]) => [`${feat} (${slot})`, { slots: [slot] }])), "all feats": { slots: Object.keys(line) } });
 
 /** The actions credited to any of these features, by the start of their names. */
-export const act = (...names) => ({ actions: (a) => names.some((n) => String(a.feature ?? a.name).startsWith(n)) });
+export const act = (...names) => ({ actions: (a) => names.some((n) => String(a.feature ?? a.name).startsWith(n)), credits: names });

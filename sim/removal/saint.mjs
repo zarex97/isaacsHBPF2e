@@ -3,7 +3,7 @@ import * as mod from "../saint.mjs";
 import { act, feats, removals } from "./wrap.mjs";
 
 // The sky never favours the Cloth: no boon, and none of the feats that lend one.
-const sky = { cut: ["sky"], slots: [12, 20] };
+const sky = { cut: ["sky"], slots: [12, 20], credits: ["Sky:"] };
 const techniques = { actions: (a) => !!a.technique };
 export const { meta, build } = removals(mod, {
     aries: {
