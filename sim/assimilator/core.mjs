@@ -344,7 +344,7 @@ export function assimilatorPlugin(cfg) {
                 }
                 // Once a day, saved for the day's last fight: Apotheosis (every Substrate at the cap) and Gilded Apotheosis.
                 const last = (fight.fightsLeft ?? 1) <= 1;
-                if (last && cfg.level >= 19 && !m.day.used.manifest) {
+                if (last && cfg.level >= 19 && !cfg.noApotheosis && !m.day.used.manifest) {
                     m.day.used.manifest = true;
                     m.enc.apotheosisUntil = 10;
                 }

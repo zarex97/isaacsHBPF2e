@@ -14,6 +14,7 @@ npm run sim -- stargazer                      # every Path → Docs/sim/stargaze
 npm run check:sim                             # every Spirit built at every level against content/ (in npm test and CI)
 npm run sim -- assimilator                    # every Instinct → Docs/sim/assimilator.md, then Docs/sim/assimilator-mispricing.md
 node build/sim-assimilator-mispricing.mjs     # the mispricing table again, from the last run's Docs/sim/assimilator.json
+node ../isaacs-pf2e-automation/sim/cli.mjs sim/removal/saint.mjs --removal --out Docs/sim/saint-removal.md   # what the Saint loses without each of its features
 npm run sim -- saint                          # every Cloth, the sky rolled each day → Docs/sim/saint.md
 npm run sim -- saint --sky ascendant          # the sky forced (neither | ascendant | zenith) → Docs/sim/saint-ascendant.md
 npm run sim:sky -- --trials 500               # the three forced runs and the rolled one → Docs/sim/saint-sky.md, the split
@@ -44,6 +45,11 @@ requires.
 | `sim/saint/cloths.mjs`, `libra.mjs` | Each Cloth's kit: its Techniques, Passive and boons. The contract is in `cloths.mjs`'s header |
 | `build/sim-sky.mjs` | The Saint's runs with the sky forced, and the split by Ascendant, Zenith and neither beside the weighted average |
 | `sim/soulbound/catalogue.mjs` | The Catalogue: every class feat and class feature, what the code plays, and a verdict with a reason for the rest |
+
+**What each feature is worth is measured by taking it away** (`sim/removal/`, the automation's `Docs/simulator.md` ›
+Removals). Each class's file there names what can go: every feat Slot, the actions of a feature, or a switch the spec
+knows (`picks.cut`, `cuts.mjs`), for what lives in a plugin. A switch leaves something out and never edits a number, and an
+unknown one throws. `check:sim` builds every version and, on an engine that can, plays each through three fights.
 
 **Numbers come from `content/`, never typed into a spec.** A technique or kidō is read by the engine's extractor:
 damage, heightening, area, save, and its authored riders, with Refined Release's predicates. A form's weapon is read

@@ -72,6 +72,7 @@ export function corePlugin(cfg) {
                 if (!m.sky) {
                     m.sky = rollSky(fight.rng, cfg.cloth.sign, cfg.forcedSky);
                     m.dayTier = dayTier(m.sky, cfg.cloth.sign, feats, m);
+                    if (cfg.noSky) m.dayTier = "none";
                     m.dayBorrowed = m.borrowed ?? null;
                 }
                 m.borrowed = m.dayBorrowed;
@@ -282,7 +283,7 @@ export function corePlugin(cfg) {
                     return;
                 }
                 // Arayashiki (19th, free, once a day): keep acting for the minute, never below 1 Hit Point.
-                if (level >= 19 && !(m.day.arayashiki > 0)) {
+                if (level >= 19 && !cfg.noArayashiki && !(m.day.arayashiki > 0)) {
                     spendDay(m, "arayashiki");
                     m.fight.arayashiki = true;
                 }

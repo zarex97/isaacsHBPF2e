@@ -1,0 +1,31 @@
+/**
+ * A removal spec (the automation's sim/removal.mjs): a class whose "Subclasses" are its own Builds with one thing taken away,
+ * `<subclass>~<what is gone>`, each subclass's whole Build being `<subclass>~base`.
+ *
+ *   npm run sim (there) -- ../isaacsHBPF2e/sim/removal/saint.mjs --removal --out Docs/sim/saint-removal.md
+ *
+ * `without` is `{ [subclass]: { [what]: removal } }`, and a removal any of `{ slots, cut, actions }`: feat Slots left empty,
+ * switches the spec knows (cuts.mjs), and a test that picks the actions to drop. It takes things away and never edits a number.
+ */
+export const BASE = "base";
+
+export function removals(mod, without) {
+    const subclasses = Object.entries(without).flatMap(([sub, list]) => [`${sub}~${BASE}`, ...Object.keys(list).map((what) => `${sub}~${what}`)]);
+    return {
+        meta: { id: mod.meta.id, name: mod.meta.name, subclasses, defaultSubclass: subclasses[0], slots: {}, handles: [], without },
+        build(level, { subclass = subclasses[0], seat } = {}) {
+            const [sub, what] = subclass.split("~");
+            const gone = what === BASE ? {} : without[sub]?.[what];
+            if (!gone) throw new Error(`Nothing called "${what}" to take from ${sub}`);
+            const spec = mod.build(level, { subclass: sub, seat, picks: { ...Object.fromEntries((gone.slots ?? []).map((s) => [s, "none"])), ...(gone.cut ? { cut: gone.cut } : {}) } });
+            // The label keeps two versions apart in the run cache: what a plugin was told is not in the spec's text.
+            return { ...spec, ...(gone.actions ? { actions: spec.actions.filter((a) => !gone.actions(a)) } : {}), cut: what };
+        },
+    };
+}
+
+/** Every feat Slot of a line, one at a time, and all of them. */
+export const feats = (line) => ({ ...Object.fromEntries(Object.entries(line).map(([slot, feat]) => [`${feat} (${slot})`, { slots: [slot] }])), "all feats": { slots: Object.keys(line) } });
+
+/** The actions credited to any of these features, by the start of their names. */
+export const act = (...names) => ({ actions: (a) => names.some((n) => String(a.feature ?? a.name).startsWith(n)) });

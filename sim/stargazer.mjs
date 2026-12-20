@@ -24,6 +24,7 @@ import * as E from "./engine.mjs";
 import { REF, chartActions, corePlugin, poolSize, rollSky, signAuguries, stateOf, threadNumbers } from "./stargazer/core.mjs";
 import { AUGURIES, LEFT_OUT, augurySet, nameOf, slugOf } from "./stargazer/auguries.mjs";
 import { rewindConfig, rewinding, rewindsOf } from "./stargazer/rewind.mjs";
+import { cutsFrom } from "./removal/cuts.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Paths and default lines                                                                          */
@@ -93,6 +94,9 @@ const AUGURY_LINES = {
     ephemeris: ["shell-of-hours", "death-foretold", "second-chance-at-fate", "first-blood", "perfect-ledger", "iron-auspice", "fates-favourite", "widened-chart", "deep-dream"],
     "broken-thread": ["shell-of-hours", "guiding-star", "second-chance-at-fate", "first-blood", "second-portent", "iron-auspice", "two-roads", "fates-favourite", "deep-dream"],
 };
+
+/** A Path's whole Default line by Slot: its class feats, and what sits in its Augury Slots. */
+export const lineOf = (path) => ({ ...FEAT_LINES[path], ...Object.fromEntries(AUGURY_LEVELS.map((l, i) => [augurySlot(l), AUGURY_LINES[path][i]])) });
 
 /** Which Augury of the Day is worth most in the Simulator, for a choice the class makes (Starless, Doubled Reading). */
 const DAY_RANK = ["coiling-doubt", "shell-of-hours", "iron-auspice", "first-blood", "alms-of-fate", "hunted-by-the-sky", "two-roads", "deep-dream", "fixed-point", "crown-of-fire", "poured-knowing", "perfect-ledger"];
@@ -195,6 +199,7 @@ const classData = () => (CLASS_DATA ??= E.classFromContent(item(REF.cls), featur
 const LEVEL_DC = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40, 42, 44, 46, 48, 50];
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "stargazer" } = {}) {
+    const cuts = cutsFrom(picks, ["portent", "thread", "tltys", "rewind", "auguries", "path"]);
     const path = PATHS[subclass];
     if (!path) throw new Error(`No Path "${subclass}"; try ${meta.subclasses.join(", ")}`);
     const data = classData();
@@ -228,6 +233,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const pathAt = (l) => (has(l) ? PATH_FEATURES[subclass][l] : null);
     const pathHas = (slug) => Object.entries(PATH_FEATURES[subclass]).some(([l, s]) => s === slug && has(Number(l)));
     const thread = threadNumbers(level, { feats, skein: pathHas("skein-of-fates") });
+    if (cuts.has("thread")) thread.value = 0;
+    if (cuts.has("auguries")) known.clear();
     const loreRank = level >= 15 ? 4 : level >= 7 ? 3 : level >= 3 ? 2 : 1;
     stated(REF.lore3, 2, "increases to expert");
     const lore = E.skillModifier(c.attr.wis, loreRank, level);
@@ -253,7 +260,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         foregone: pathHas("foregone-conclusion"),
         huntedSnarl: has(9) ? stated("stargazer-auguries/hunted-by-the-sky", 4, "4 once you have Surer Thread") : stated("stargazer-auguries/hunted-by-the-sky", 3, "−3"),
         omenOfBlades: feats.has("omen-of-blades") ? 2 + 2 * spellRank : 0,
-        tltys: has(5),
+        tltys: has(5) && !cuts.has("tltys"),
         hour: known.has("the-hour-is-not-come"),
         dejaVu: pathHas("deja-vu"),
         secondSight: pathHas("second-sight"),
@@ -288,9 +295,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             },
         },
     };
+    if (cuts.has("portent")) cfg.portent = { count: 0, speaks: 0, astrological: 0, fixedSky: false };
+    if (cuts.has("auguries")) cfg.sky.today = () => ({ auguries: new Set(), second: null });
+    if (cuts.has("auguries")) cfg.sky.second = false;
+    if (cuts.has("path")) Object.assign(cfg, { dejaVu: false, secondSight: false });
     cfg.available = (owner, slug) => known.has(slug) || !!stateOf(owner).today?.auguries.has(slug);
 
-    const turn = rewindConfig(level, { feats, pathHas });
+    const turn = cuts.has("rewind") ? null : rewindConfig(level, { feats, pathHas });
     const back = rewinding(turn);
     // Actions: the cantrips, Chart the Course, the Auguries, Demoralize with Astronomy Lore, Sentence Passed.
     const cantrips = ["telekinetic-projectile", "daze"].map((s) => { const a = E.castSpell(s, c, { rank }); return { ...a, feature: a.name }; });

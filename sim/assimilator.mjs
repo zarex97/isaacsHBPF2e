@@ -28,6 +28,7 @@ import { assimilatorPlugin, depthsNow, policyFor, stateOf } from "./assimilator/
 import { growthActions, growthConfig, growthStatics, growthsPlugin } from "./assimilator/growths.mjs";
 import { damageParts, dieSteps, extraDice, flatOn, strikeEnv, strikeRule, stepDie } from "./assimilator/rules.mjs";
 import { MARKS, PARTIAL, entries } from "./assimilator/catalogue.mjs";
+import { cutsFrom } from "./removal/cuts.mjs";
 
 const CLASS_FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 const BOND_SLOTS = [5, 9, 13, 17, 19];
@@ -102,6 +103,7 @@ const RESERVOIR = () => ({ low: stated("assimilator-substrates/amber", 3, "(max 
 /* ------------------------------------------------------------------------------------------------ */
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "assimilator" } = {}) {
+    const cuts = cutsFrom(picks, ["substrates", "gems", "metals", "sub:", "instinct", "bonds", "reflex", "apotheosis"]);
     const colour = subclass;
     if (!COLOURS.includes(colour)) throw new Error(`No Instinct "${subclass}"; try ${COLOURS.join(", ")}`);
     const plan = PLANS[colour];
@@ -187,7 +189,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const down = held().filter((s) => s !== up).at(-1);
         if (down && !feats.has("perfect-organism")) depths[down] -= 1;
     }
-    for (const s of held()) if (!(depths[s] > 0)) delete depths[s];
+    for (const s of held()) if (!(depths[s] > 0) || cuts.has(`sub:${s}`) || cuts.has("substrates") || (cuts.has("gems") && subs[s].kind === "gem") || (cuts.has("metals") && subs[s].kind !== "gem")) delete depths[s];
+    if (cuts.has("instinct")) clauses.clear();
 
     // The chassis.
     const data = classData();
@@ -202,7 +205,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const env0 = strikeEnv({ depth: (s) => depths[s] ?? 0 });
     const steps = Object.keys(depths).reduce((n, s) => n + dieSteps(subs[s].rules, env0), 0);
     const carapaceRule = item(REF.carapace).system.rules.find((r) => r.key === "Strike");
-    const aberrations = aberrationsFor(depths, feats, cfgBonds(colour, depths, feats, mass, picks).active);
+    const aberrations = aberrationsFor(depths, feats, cuts.has("bonds") ? new Set() : cfgBonds(colour, depths, feats, mass, picks).active);
     const dice = E.runes.strikingDice(level);
     const apex = Object.fromEntries((item("assimilator-feats/apex-growth").system.rules ?? []).map((r) => [String(r.predicate?.[0] ?? "").replace("item:slug:", ""), r.dieSize]));
     const mk = (id, rule, o = {}) => {
@@ -224,7 +227,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (feats.has("spit")) actions.push(mk("spit", item("assimilator-feats/spit").system.rules[0], { slug: "spit", feature: "Spit" }));
     const channel = depths.cobalt ? strikeRule(subs.cobalt.rules, env0) : null;
     if (channel) actions.push(mk("arcane-channel", channel, { slug: "arcane-channel", diceCount: channel.damage.base.dice + dice - 1, feature: "Cobalt (Arcane Channel)", extraProps: { mutation: "cobalt" } }));
-    const bondInfo = cfgBonds(colour, depths, feats, mass, picks);
+    const bondInfo = cuts.has("bonds") ? { slotted: [], active: new Set() } : cfgBonds(colour, depths, feats, mass, picks);
     if (bondInfo.active.has("hammerform")) {
         actions.push({ ...actions[0], id: "carapace-strike-fatal", traits: [...actions[0].traits, "fatal-d10"], needsMoved: true, feature: "Hammerform" });
     }
@@ -262,9 +265,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         clause: (c2) => clauses.get(c2) ?? 0,
         bondsOn: bondInfo.active,
         greater: (bond, n) => (bond === greaterTarget ? Math.ceil(n * 1.5) : n),
-        plate, unbreakable: level >= featureLevel("Apotheosis"),
+        plate, unbreakable: !cuts.has("apotheosis") && level >= featureLevel("Apotheosis"), noApotheosis: cuts.has("apotheosis"),
         plateAberration: aberrations.includes("plate") ? stated("assimilator-effects/aberration-plate", 3, "Hardness +3") : 0,
-        reflexLevel: featureLevel("Symbiotic Reflex"), livingWeaponLevel: featureLevel("Living Weapon"),
+        reflexLevel: cuts.has("reflex") ? 99 : featureLevel("Symbiotic Reflex"), livingWeaponLevel: featureLevel("Living Weapon"),
         goldTarget, gildedTarget: boundAt("gold") >= 4 ? goldTarget ?? plan.amplify.find((s) => depths[s]) : null,
         consumeTarget: belowCap([...plan.gems, ...plan.metals, ...held()]) ?? null,
         hungerTarget: belowCap([...plan.gems, ...plan.metals, ...held()]) ?? null,
