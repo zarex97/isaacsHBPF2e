@@ -271,6 +271,26 @@ let removed = 0;
         if (!refused) failures.push(`${name}: an unknown switch is taken without a word`);
     }
 }
+// The three layers of each class (sim/layers.mjs), where the engine has them: one plain attack on its own sheet, then its features, then the Build.
+if (E.layerSpec) {
+    const layers = await import("../sim/layers.mjs");
+    const { stable } = await import(url.pathToFileURL(path.join(AUTOMATION_ROOT, "sim/cache.mjs")).href);
+    for (const [name, file] of specs) {
+        const mod = await import(file);
+        const at = (layer, level) => { const { layer: label, ...spec } = layers.build(level, { subclass: `${name}:${mod.meta.defaultSubclass}~${layer}`, seat: "seat4" }); return spec; };
+        for (const level of [1, 5, 10, 15, 20]) {
+            try {
+                const [bare, features, whole] = ["numbers", "features", "base"].map((layer) => at(layer, level));
+                if (stable(whole) !== stable(mod.build(level, { subclass: mod.meta.defaultSubclass, seat: "seat4" }))) throw new Error("its whole layer is not the Build itself");
+                if (bare.actions.length !== 1 || bare.plugins || bare.reactions || bare.resources) throw new Error("its numbers hold more than one attack");
+                if (bare.hp !== features.hp || bare.ac !== features.ac) throw new Error("its numbers are not its own");
+                if (stable(features) === stable(whole)) throw new Error("nothing is gone without its feats");
+            } catch (err) {
+                failures.push(`${name} in layers at ${level}: ${err.message}`);
+            }
+        }
+    }
+}
 const { LOOKUPS } = await import("../sim/content.mjs");
 if (failures.length) {
     console.error(`Simulator spec check failed (${failures.length}):\n  ${[...new Set(failures)].slice(0, 40).join("\n  ")}`);
