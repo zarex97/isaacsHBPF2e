@@ -639,7 +639,7 @@ const virgo = {
                         const t = E.areaTargets(fight, actor, inner, null);
                         return t.length ? [{ targets: t, inner }] : [];
                     }
-                    return E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= (inner.reach ?? inner.range ?? 5)).map((f) => ({ targets: [f], inner }));
+                    return E.foesOf(fight, actor).filter((f) => (inner.reach || !inner.range ? E.withinReach(actor, f, inner.reach ?? 5) : E.distance(actor, f) <= inner.range)).map((f) => ({ targets: [f], inner }));
                 },
                 score: (fight, actor, cand, state) => {
                     if ((cand.inner.cost ?? 1) > (state.actionsLeft ?? 3)) return 0;

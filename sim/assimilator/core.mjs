@@ -675,7 +675,7 @@ function reaction(fight, owner, cfg, attacker, hit, { physical, type, d, ok, red
     if (cfg.level >= cfg.reflexLevel && highest) {
         options.push({ label: "Symbiotic Reflex", value: Math.min(2 * highest, hit.amount), run: () => reduce(2 * highest, "Symbiotic Reflex") });
         const strike = owner.spec.actions.find((a) => a.id === "carapace-strike");
-        if (strike && E.isUp(attacker) && E.distance(owner, attacker) <= (strike.reach ?? 5)) {
+        if (strike && E.isUp(attacker) && E.withinReach(owner, attacker, strike.reach ?? 5)) {
             const ev = E.scoreOf(fight, owner, { action: scoringStrike(fight, owner, cfg, strike, attacker), targets: [attacker] }, { attacksMade: 0, actionsLeft: 1 });
             options.push({ label: "Symbiotic Reflex (Strike)", value: ev, run: () => E.strike(fight, owner, { action: { ...strike, feature: "Symbiotic Reflex" }, targets: [attacker] }, { attacksMade: 0, reaction: true }) });
         }

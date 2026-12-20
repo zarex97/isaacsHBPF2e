@@ -264,7 +264,7 @@ const RESAVED = ["soulbound-kido/sai", "soulbound-kido/gritz"];
 /** Whether a creature already has a foe in reach: held in place then, it loses next to nothing. */
 const engaged = (fight, t) => {
     const reach = Math.max(0, ...t.spec.actions.filter((a) => a.kind === "strike" && !(a.range > 0)).map((a) => a.reach ?? 5));
-    return E.foesOf(fight, t).some((f) => E.distance(t, f) <= reach);
+    return E.foesOf(fight, t).some((f) => E.withinReach(t, f, reach));
 };
 
 /** An odds-weighted price for what a save's failure takes that the engine cannot see: `share` of the target's turn. */
@@ -428,12 +428,12 @@ function flashStepAction(cfg) {
             if (!foes.length) return [];
             // A bow fights from the back: its Flash Step leaves a melee foe's reach, and no reaction answers it.
             if (cfg.holdsBack) {
-                const close = foes.filter((f) => f.spec.actions.some((a) => a.kind === "strike" && !(a.range > 0) && E.distance(actor, f) <= (a.reach ?? 5)));
+                const close = foes.filter((f) => f.spec.actions.some((a) => a.kind === "strike" && !(a.range > 0) && E.withinReach(actor, f, a.reach ?? 5)));
                 return close.length ? [{ targets: [], away: close.reduce((a, b) => (E.threatPerAction(fight, a) >= E.threatPerAction(fight, b) ? a : b)) }] : [];
             }
             const reach = cfg.reachOf(actor);
             const nearest = foes.reduce((a, b) => (E.distance(actor, a) <= E.distance(actor, b) ? a : b));
-            if (E.distance(actor, nearest) <= reach) return [];
+            if (E.withinReach(actor, nearest, reach)) return [];
             return [{ targets: [nearest], stopAt: reach }];
         },
         // A Stride that draws no reaction: preferred over the plain Stride the engine would offer.

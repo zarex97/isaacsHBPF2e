@@ -126,7 +126,7 @@ export function flankStep(fight, actor, target, reach = 5) {
         const at = { x: from.x + dx, y: from.y + dy };
         if (taken.has(`${at.x},${at.y}`)) continue;
         actor.position = at;
-        if (E.distance(actor, target) <= reach && E.flankers(fight, actor, target).length) return true;
+        if (E.withinReach(actor, target, reach) && E.flankers(fight, actor, target).length) return true;
     }
     actor.position = from;
     return false;

@@ -91,7 +91,7 @@ export function zanjutsuAction(ctx, slug) {
     /** The foes each Strike goes to: one creature (twice for Sōkotsu), or every enemy in reach (Nadegiri). */
     const targetsFor = (fight, actor, s, first) => {
         if (!how.sweep) return Array(how.strikes ?? 1).fill(first);
-        return E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= reachOf(s))
+        return E.foesOf(fight, actor).filter((f) => E.withinReach(actor, f, reachOf(s)))
             .sort((a, b) => E.distance(actor, a) - E.distance(actor, b));
     };
     return {
@@ -100,7 +100,7 @@ export function zanjutsuAction(ctx, slug) {
             const s = strikesNow(actor);
             if (!s) return [];
             const reach = reachOf(s) + (how.stride ? actor.spec.speed ?? 25 : 0);
-            const foes = E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= reach);
+            const foes = E.foesOf(fight, actor).filter((f) => E.withinReach(actor, f, reachOf(s)) || (how.stride && E.distance(actor, f) <= reach));
             return how.sweep ? (foes.length ? [{ targets: [foes[0]] }] : []) : foes.map((f) => ({ targets: [f] }));
         },
         score: (fight, actor, cand, state) => {
@@ -113,26 +113,26 @@ export function zanjutsuAction(ctx, slug) {
             });
             if (hakuda) v += E.scoreOf(fight, actor, { action: hakuda, targets: [cand.targets[0]] }, { actionsLeft: state.actionsLeft, attacksMade: state.attacksMade + (how.sweep ? list.length : how.sameMap ? 1 : list.length) });
             // A Stride is worth what reaching the foe is; a second action spent is the actor's own Strike forgone.
-            if (how.stride && E.distance(actor, cand.targets[0]) > reachOf(s)) v += 0.8 * Math.max(1, E.threatPerAction(fight, actor));
+            if (how.stride && !E.withinReach(actor, cand.targets[0], reachOf(s))) v += 0.8 * Math.max(1, E.threatPerAction(fight, actor));
             return v - (cost - 1) * 0.8 * Math.max(1, E.threatPerAction(fight, actor));
         },
         run: (fight, actor, choice) => {
             const first = choice.targets[0];
             const s = asTechnique(strikesNow(actor), first, fight, actor);
-            if (how.stride && E.distance(actor, first) > reachOf(s) && !E.has(actor, "immobilized") && !E.has(actor, "grabbed")) {
+            if (how.stride && !E.withinReach(actor, first, reachOf(s)) && !E.has(actor, "immobilized") && !E.has(actor, "grabbed")) {
                 E.moveToward(fight, actor, first, actor.spec.speed ?? 25, reachOf(s));
             }
             const list = targetsFor(fight, actor, s, first);
             const made = actor.attacksMade;
             list.forEach((t, i) => {
-                if (!E.isUp(actor) || !E.isUp(t) || E.distance(actor, t) > reachOf(s)) return;
+                if (!E.isUp(actor) || !E.isUp(t) || !E.withinReach(actor, t, reachOf(s))) return;
                 const r = E.strike(fight, actor, { action: s, targets: [t] }, { attacksMade: how.sameMap || how.sweep ? made : made + i });
                 if (!how.step || !(r?.degree >= E.SUCCESS)) return;
                 E.addEffect(t, { slug: "shitonegaeshi", feature: it.name, noStep: stated(ref, true, "can't Step"), expiry: { of: t.id, phase: "end", turns: 1 } }, actor.id);
                 flankStep(fight, actor, t, reachOf(s));
             });
             actor.attacksMade = made + (how.sameMap ? 1 : list.length);
-            if (hakuda && E.isUp(actor) && E.isUp(first) && E.distance(actor, first) <= (hakuda.reach ?? 5)) E.strike(fight, actor, { action: hakuda, targets: [first] });
+            if (hakuda && E.isUp(actor) && E.isUp(first) && E.withinReach(actor, first, hakuda.reach ?? 5)) E.strike(fight, actor, { action: hakuda, targets: [first] });
         },
     };
 }
@@ -649,7 +649,7 @@ export const spirits = {
                 const s = strikeNow(actor);
                 if (!s) return null;
                 const out = { ...s, extra: [...(s.extra ?? []), { formula, type: own.type }], effects, feature: it.name };
-                if (E.distance(actor, target) <= (s.reach ?? 5)) return out;
+                if (E.withinReach(actor, target, s.reach ?? 5)) return out;
                 const { reach: _, ...rest } = out;
                 return { ...rest, range: thrown, traits: [...rest.traits, "thrown"] };
             };
@@ -658,7 +658,7 @@ export const spirits = {
                 needs: "released", tier: "release", spiritWeapon: true,
                 candidates: (fight, actor) => {
                     const s = strikeNow(actor);
-                    return s ? E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= Math.max(s.reach ?? 5, thrown)).map((f) => ({ targets: [f] })) : [];
+                    return s ? E.foesOf(fight, actor).filter((f) => (E.withinReach(actor, f, s.reach ?? 5) || E.distance(actor, f) <= thrown)).map((f) => ({ targets: [f] })) : [];
                 },
                 // One Strike and its riders for two actions: the second action is worth what a Strike at −5 would be.
                 score: (fight, actor, cand, state) => {
@@ -936,10 +936,10 @@ export const spirits = {
             // Odds weighted by rounds held: a failure 1, a critical failure 2 (a non-basic save of 1 damage reads exactly that).
             const odds = { ...shikakeSave, effects: {}, damage: [{ formula: "1", type: "untyped" }] };
             const reachOf = (c) => Math.max(5, ...c.spec.actions.filter((a) => a.kind === "strike" && !(a.range > 0)).map((a) => a.reach ?? 5));
-            const fellowOf = (fight, c, owner) => E.foesOf(fight, owner).find((o) => o !== c && E.distance(c, o) <= reachOf(c)) ?? null;
+            const fellowOf = (fight, c, owner) => E.foesOf(fight, owner).find((o) => o !== c && E.withinReach(c, o, reachOf(c))) ?? null;
             /** What a round of Shikake on `t` is worth: its attacks that would find you, turned on a fellow if one is near. */
             const turned = (fight, actor, t) => {
-                const near = E.foesOf(fight, t).filter((p) => E.distance(t, p) <= reachOf(t));
+                const near = E.foesOf(fight, t).filter((p) => E.withinReach(t, p, reachOf(t)));
                 const share = near.includes(actor) ? 1 / near.length : 0.25;
                 return 2 * E.threatPerAction(fight, t) * share * (fellowOf(fight, t, actor) ? 2 : 1);
             };
@@ -1018,7 +1018,7 @@ export const spirits = {
                         if (marked(actor, owner, SHIKAKE) && choice.targets.includes(owner)) {
                             // Shikake: the attack meant for you goes to the creature it takes for you.
                             const fellow = fellowOf(fight, actor, owner);
-                            const stand = fellow ?? E.alliesOf(fight, owner, false).find((p) => E.isUp(p) && E.distance(actor, p) <= reach) ?? null;
+                            const stand = fellow ?? E.alliesOf(fight, owner, false).find((p) => E.isUp(p) && (action.range > 0 ? E.distance(actor, p) <= reach : E.withinReach(actor, p, reach))) ?? null;
                             // Turned on its own side, or on nobody, the blow your party would have taken is prevented.
                             if (!stand || stand === fellow) fight.telemetry.add(owner.seat, "mitigated", expected(fight, actor, action, owner), sk.name);
                             choice.targets = choice.targets.map((t) => (t === owner ? stand : t)).filter(Boolean);
