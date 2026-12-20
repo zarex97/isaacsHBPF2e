@@ -243,7 +243,9 @@ let removed = 0;
     const textOf = ({ cut, ...spec }) => stable(spec);
     // The released engine builds these specs but lacks doors some of them fight with: there, they are only built.
     const plays = !!(E.bestWall && E.isSpellAction);
-    for (const [name, file] of specs) {
+    // A class's pairs (`<class>-pairs.mjs`) are held to the same.
+    const files = specs.flatMap(([name, file]) => [name, `${name}-pairs`].map((own) => [own, file])).filter(([own]) => fs.existsSync(new URL(`../sim/removal/${own}.mjs`, import.meta.url)));
+    for (const [name, file] of files) {
         const mod = await import(file);
         const there = new URL(`../sim/removal/${name}.mjs`, import.meta.url);
         const rem = await import(there);
