@@ -105,7 +105,7 @@ const libra = {
         const whirl = {
             id: "the-whirling-circle", feature: fall.feature, kind: "custom", cost: L >= 8 ? 2 : 3, traits: ["attack"], perRound: 1, libra: true, arm: "sanjiegun",
             candidates: (fight, actor) => {
-                const near = E.foesOf(fight, actor).filter((f) => E.distance(actor, f) <= whirlReach);
+                const near = E.foesOf(fight, actor).filter((f) => E.withinReach(actor, f, whirlReach));
                 return near.length >= 2 ? [{ targets: near }] : [];
             },
             score: (fight, actor, cand, state) => cand.targets.reduce((s, t) => s + E.scoreOf(fight, actor, { action: now(staves, actor), targets: [t] }, state), 0),
@@ -249,7 +249,7 @@ const libra = {
                 },
                 enemyActionStart: (fight, owner, m, actor, action, choice) => {
                     // From 8th a manipulate action draws it too, and a critical hit disrupts it.
-                    if (L < 8 || !m.fight.held?.has("trident") || !(action.traits ?? []).includes("manipulate") || E.distance(owner, actor) > tideReach) return;
+                    if (L < 8 || !m.fight.held?.has("trident") || !(action.traits ?? []).includes("manipulate") || !E.withinReach(owner, actor, tideReach)) return;
                     if (setTide(fight, owner, m, actor) === E.CRITICAL_SUCCESS) choice.countered = true;
                 },
                 // The Twin Bulwark: Shield Block at the level's Hardness; from 8th a second one that costs no reaction, and for an ally

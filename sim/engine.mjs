@@ -27,6 +27,8 @@ const wizard = await sim("classes/wizard.mjs");
 
 export const { AREA_CAP, applyEffects, checkAction, areaTargets, dealDamage, heal, offerReactiveStrikes, saveAction, strike, stride, traitsOf } = actions;
 export const { distance, featureOf, foesOf, alliesOf, isUp } = state;
+/** Whether `b` is within `a`'s melee reach: never `distance(a, b) <= reach`, as 10 feet of it takes in two squares diagonally. Older engines only measured. */
+export const withinReach = state.withinReach ?? ((a, b, feet) => state.distance(a, b) <= feet);
 export const { addCondition, addEffect, has, removeCondition, valueOf } = conditions;
 export const { CRITICAL_SUCCESS, SUCCESS, FAILURE, CRITICAL_FAILURE } = degree;
 export const { parseFormula, rollFormula, averageOf } = dice;

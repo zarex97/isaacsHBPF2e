@@ -199,14 +199,14 @@ export function featActions(ctx, cfg) {
                 const s = strikeNow(actor);
                 if (!s || E.has(actor, "immobilized") || E.has(actor, "grabbed")) return [];
                 const reach = s.reach ?? 5;
-                return E.foesOf(fight, actor).filter((f) => E.distance(actor, f) > reach && E.distance(actor, f) <= reach + (actor.spec.speed ?? 25)).map((f) => ({ targets: [f] }));
+                return E.foesOf(fight, actor).filter((f) => !E.withinReach(actor, f, reach) && E.distance(actor, f) <= reach + (actor.spec.speed ?? 25)).map((f) => ({ targets: [f] }));
             },
             score: (fight, actor, cand, state) => E.scoreOf(fight, actor, { action: strikeNow(actor), targets: cand.targets }, state) + 0.4 * threat(fight, actor),
             run: (fight, actor, choice) => {
                 const s = strikeNow(actor);
                 const t = choice.targets[0];
                 flashMove(cfg, fight, () => E.moveToward(fight, actor, t, actor.spec.speed ?? 25, s.reach ?? 5));
-                if (E.distance(actor, t) <= (s.reach ?? 5)) E.strike(fight, actor, { action: { ...s, feature: it.name }, targets: [t] });
+                if (E.withinReach(actor, t, s.reach ?? 5)) E.strike(fight, actor, { action: { ...s, feature: it.name }, targets: [t] });
             },
         });
     }
