@@ -25,6 +25,24 @@ export function removals(mod, without) {
     };
 }
 
+/**
+ * Every two of these features gone together, as `{ [subclass]: { "a + b": removal } }`. What the two lose apart, less what they lose
+ * together, is how far they overlap: what one was worth only because the other was there, or in its way.
+ */
+export function pairs(without, subclass, names) {
+    const list = without[subclass];
+    for (const n of names) if (!list?.[n]) throw new Error(`Nothing called "${n}" to take from ${subclass}`);
+    const both = (a, b) => {
+        const tests = [a.actions, b.actions].filter(Boolean);
+        return {
+            ...(a.slots || b.slots ? { slots: [...new Set([...(a.slots ?? []), ...(b.slots ?? [])])] } : {}),
+            ...(a.cut || b.cut ? { cut: [...new Set([...(a.cut ?? []), ...(b.cut ?? [])])] } : {}),
+            ...(tests.length ? { actions: (x) => tests.some((t) => t(x)) } : {}),
+        };
+    };
+    return { [subclass]: Object.fromEntries(names.flatMap((a, i) => names.slice(i + 1).map((b) => [`${a} + ${b}`, both(list[a], list[b])]))) };
+}
+
 /** Every feat Slot of a line, one at a time, and all of them. */
 export const feats = (line) => ({ ...Object.fromEntries(Object.entries(line).map(([slot, feat]) => [`${feat} (${slot})`, { slots: [slot] }])), "all feats": { slots: Object.keys(line) } });
 
