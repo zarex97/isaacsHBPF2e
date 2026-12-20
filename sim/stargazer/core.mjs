@@ -16,7 +16,7 @@
  * would give. The engine cannot credit a die it did not roll, so `rewrite` credits the change itself: the worth of the
  * new degree less the old one, read from the action being resolved (its average damage by degree, and the engine's own
  * worth of its conditions). That is an estimate where the modifier credit is measured; the report's Mispricing section
- * says so.
+ * says so. An engine with `creditsRerolls` shares the change out itself, exactly, and is told only whose it was.
  *
  * Every number is read from `content/` (rule elements, the augury flags, or the item's text through `stated`).
  */
@@ -171,17 +171,18 @@ function expectedWorth(fight, owner, p) {
 /** Rewrite the die of a roll being resolved, and credit the change to `feature` (see the header). */
 export function rewrite(fight, owner, p, newDie, feature, { fortune = null } = {}) {
     const old = p.rolled.die;
-    p.rolled.die = newDie;
+    E.changeDie(p.rolled, newDie, owner, feature);
     p.rolled.altered = true;
     if (fortune) p.rolled[fortune] = true;
+    // Credited exactly by an engine that can; the estimate below is for one that cannot.
+    if (E.creditsRerolls) return;
     const d0 = p.degreeAt(old);
     const d1 = p.degreeAt(newDie);
-    if (d0 === d1) return 0;
+    if (d0 === d1) return;
     const delta = forOwner(owner, p, rollWorth(fight, p, d1) - rollWorth(fight, p, d0));
     const pillar = p.actor.side === owner.side ? "contributed" : "mitigated";
     fight.telemetry.add(owner.seat, pillar, delta, feature);
     fight.telemetry.add(owner.seat, "degreeShifts", 1);
-    return delta;
 }
 
 /** A use of a once-a-day or once-an-encounter allowance is worth spending when it gains this much (the last fight: anything). */

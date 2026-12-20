@@ -168,24 +168,24 @@ export function growthsPlugin(cfg) {
             const jade = live(fight, owner, cfg, "jade");
             if (jade >= 4 ? m.enc.jadeRound !== fight.round : jade === 3 && uses(m, "jade", 1)) {
                 m.enc.jadeRound = fight.round;
-                rolled.die = 20;
+                E.changeDie(rolled, 20, owner, "Jade");
             }
         }
         const first = mine && kind === "strike" && owner.attacksMade === 0;
         // Imperial: declared before the roll, so it is spent whatever the die.
-        if (first && cfg.bondsOn.has("crowned-fortune") && actor === owner && uses(m, "imperial", 1, "enc") && degree() === E.SUCCESS && degreeAt(20) === E.CRITICAL_SUCCESS) rolled.die = 20;
+        if (first && cfg.bondsOn.has("crowned-fortune") && actor === owner && uses(m, "imperial", 1, "enc") && degree() === E.SUCCESS && degreeAt(20) === E.CRITICAL_SUCCESS) E.changeDie(rolled, 20, owner, "Crowned Fortune");
         const citrine = live(fight, owner, cfg, "citrine");
         if (!citrine) return;
         // Gilded Chance: one failed check rerolled, the second result kept; twice a day and +2 at Depth 2.
         const failed = (first && degree() <= E.FAILURE) || (mine && kind === "save" && degree() === E.CRITICAL_FAILURE);
         if (failed && uses(m, "gilded-chance", citrine >= 2 ? stated(sub("citrine"), 2, "Twice per day") : 1)) {
             const again = fight.rng.die(20);
-            rolled.die = citrine >= 2 && again < 20 ? Math.min(19, again + 2) : again;
+            E.changeDie(rolled, citrine >= 2 && again < 20 ? Math.min(19, again + 2) : again, owner, "Citrine");
         }
         // Depth 3, once an encounter: an enemy's critical success on a save against you is a success.
         if (citrine >= 3 && kind === "save" && actor === owner && roller.side !== owner.side && degree() === E.CRITICAL_SUCCESS && E.distance(owner, roller) <= 30) {
             const face = [...Array(20).keys()].map((i) => 20 - i).find((f) => degreeAt(f) === E.SUCCESS);
-            if (face && uses(m, "gilded-refusal", 1, "enc")) rolled.die = face;
+            if (face && uses(m, "gilded-refusal", 1, "enc")) E.changeDie(rolled, face, owner, "Citrine");
         }
         // Turn of Fortune, once a day: any roll within 30 feet moved by 5 after it is seen.
         if (citrine >= 4 && !(m.day.used["turn-of-fortune"] >= 1) && E.distance(owner, roller) <= 30 && kind === "strike") {
@@ -193,7 +193,7 @@ export function growthsPlugin(cfg) {
             const to = enemy ? Math.max(2, rolled.die - 5) : Math.min(19, rolled.die + 5);
             const now = degree();
             const worthIt = enemy ? now === E.CRITICAL_SUCCESS && degreeAt(to) < now : (fight.fightsLeft ?? 1) <= 1 && now === E.FAILURE && degreeAt(to) >= E.SUCCESS;
-            if (worthIt && uses(m, "turn-of-fortune", 1)) rolled.die = to;
+            if (worthIt && uses(m, "turn-of-fortune", 1)) E.changeDie(rolled, to, owner, "Citrine");
         }
     };
 

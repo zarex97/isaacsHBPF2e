@@ -846,7 +846,7 @@ const sagittarius = {
                     const light = roller.effects.find((e) => e.slug === "chirons-light" && e.source === owner.id && e.asTen);
                     if (!light || !["strike", "save"].includes(kind) || rolled.die >= 10 || !degreeAt) return;
                     if (degreeAt(rolled.die) < E.SUCCESS && degreeAt(10) >= E.SUCCESS) {
-                        rolled.die = 10;
+                        E.changeDie(rolled, 10, owner, light.feature ?? "Chiron's Light Impulse");
                         light.asTen = false;
                     }
                 },
