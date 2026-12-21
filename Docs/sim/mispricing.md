@@ -24,6 +24,8 @@ Going rate: 1.4 VORP per 100 points, over 990 points of priced features that a r
 
 ### Assimilator (Purple)
 
+*Measured before Perfect Organism was brought down to Depth 2 and Corrosive Bite was added (#241): the Assimilator's figures here are the old ones. Its current ones are in `assimilator.md`, `assimilator-ledger.md` and `assimilator-removal.md`.*
+
 Going rate: 2.2 VORP per 100 points, over 740 points of priced features that a removal measured (16.6 VORP).
 
 | Feature | Guide points | Loses | Worth, in points | Ratio | |
@@ -43,5 +45,6 @@ Going rate: 2.2 VORP per 100 points, over 740 points of priced features that a r
 - **Chart the Course and The Last Thing You See** are each priced at 70 and measure at nothing. Without Chart the Course, the
   Thread's reaction simply goes elsewhere.
 - **The Assimilator's Bonds** are priced at 170 points and worth about 30. **Apotheosis** (110) never changed a day, because Perfect
-  Organism, which this Build always takes at level 20, gives the same thing for good.
+  Organism, which this Build always takes at level 20, gave the same thing for good. Since that feat came down to Depth 2,
+  Apotheosis is worth 5.9 at level 20.
 - **The Instinct** is priced at 50 and worth about twice that: its clause adds damage per Depth to every rider.

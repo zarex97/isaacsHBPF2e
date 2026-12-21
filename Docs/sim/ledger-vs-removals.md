@@ -22,6 +22,8 @@ The agreement is Spearman's rank correlation over the removals that have a featu
 
 Leo (2 of 6) and Red (1 of 4) have too few to compare.
 
+*Measured before Perfect Organism was brought down to Depth 2 and Corrosive Bite was added (#241): the Assimilator's figures on this page are the old ones. Its current ones are in `assimilator.md`, `assimilator-ledger.md` and `assimilator-removal.md`.*
+
 The Ledger is good at ranking features that act directly, such as a gem's damage or a Technique's area. It is poor where a
 feature's work is done through another one, and those are the classes where it agrees least.
 

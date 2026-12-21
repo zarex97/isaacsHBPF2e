@@ -1,5 +1,7 @@
 # The Assimilator — what it loses, two at a time
 
+*Measured before Perfect Organism was brought down to Depth 2 and Corrosive Bite was added (#241): the Assimilator's figures here are the old ones. Its current ones are in `assimilator.md`, `assimilator-ledger.md` and `assimilator-removal.md`.*
+
 Each row is the same Build with one thing taken away, played over the same 600 days a cell, and the VORP it loses, averaged over
 6 fights at levels 1, 5, 10, 15, 20. The margin holds the true value nineteen times in twenty. A loss under 0.5, or under its own
 margin, is too small to measure: not zero, unknown. A minus sign is a gain: the Build does better without it. "—" is a level the Build
