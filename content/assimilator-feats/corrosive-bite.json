@@ -1,0 +1,74 @@
+{
+    "flags": {
+        "isaacs-hb-pf2e": {
+            "riders": [
+                {
+                    "apply": {
+                        "count": 1,
+                        "option": "corrosive-bite",
+                        "strike": "carapace-strike",
+                        "type": "strikes"
+                    },
+                    "event": "action-used",
+                    "self": true
+                }
+            ]
+        }
+    },
+    "img": "icons/magic/acid/projectile-glowing-bubbles.webp",
+    "name": "Corrosive Bite",
+    "system": {
+        "actionType": {
+            "value": "action"
+        },
+        "actions": {
+            "value": 1
+        },
+        "category": "class",
+        "description": {
+            "value": "<p>◆ Once per round, make a Carapace Strike. On a hit, the target also takes <strong>1d6 persistent acid damage</strong>.</p>"
+        },
+        "frequency": {
+            "max": 1,
+            "per": "round",
+            "value": 1
+        },
+        "level": {
+            "value": 1
+        },
+        "prerequisites": {
+            "value": []
+        },
+        "publication": {
+            "license": "ORC",
+            "remaster": true,
+            "title": "Isaac's Homebrew: The Assimilator"
+        },
+        "rules": [
+            {
+                "category": "persistent",
+                "damageType": "acid",
+                "diceNumber": 1,
+                "dieSize": "d6",
+                "key": "DamageDice",
+                "label": "Corrosive Bite",
+                "predicate": [
+                    "corrosive-bite:strike:1"
+                ],
+                "selector": "unarmed-damage",
+                "slug": "corrosive-bite"
+            }
+        ],
+        "slug": "corrosive-bite",
+        "traits": {
+            "otherTags": [
+                "assimilator-feat"
+            ],
+            "rarity": "common",
+            "value": [
+                "assimilator"
+            ]
+        }
+    },
+    "type": "feat"
+}

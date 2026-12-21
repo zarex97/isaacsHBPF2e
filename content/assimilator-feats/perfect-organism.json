@@ -10,7 +10,7 @@
         },
         "category": "class",
         "description": {
-            "value": "<p><strong>Every bound Substrate counts as being at your Depth cap</strong>, regardless of the Mass you actually paid for it. Mass now buys only <em>breadth</em>; depth is free.</p>"
+            "value": "<p><strong>Every bound Substrate counts as being at least at Depth 2</strong>, regardless of the Mass you actually paid for it. One you paid more for keeps its own Depth.</p>"
         },
         "level": {
             "value": 20

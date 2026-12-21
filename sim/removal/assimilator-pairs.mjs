@@ -3,4 +3,4 @@ import * as mod from "../assimilator.mjs";
 import { meta as alone } from "./assimilator.mjs";
 import { pairs, removals } from "./wrap.mjs";
 
-export const { meta, build } = removals(mod, pairs(alone.without, "purple", ["every gem", "Depth feats (6, 18, 20)", "Mass feats (1, 8, 12, 16)", "every metal", "Instinct clauses"]));
+export const { meta, build } = removals(mod, pairs(alone.without, "purple", ["every gem", "Depth feats (6, 18, 20)", "Mass feats (8, 12, 16)", "every metal", "Instinct clauses"]));

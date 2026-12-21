@@ -162,7 +162,8 @@ predicates decided against the Depths held), the Lattice (`lattice.mjs`), the pl
   turn (deep, §3.1), then a splash. The three §9 builds are the anchors (the Furnace, the Wall, the Thing in the
   Dark); a splash that would outweigh the colour is fed less.
 - **Mass, the Depth cap and Bond slots** are the `grants` flags on the features and feats a Build holds. Perfect
-  Organism (20th) holds every Substrate it has Mass for at the cap, as its text says Mass then buys only breadth.
+  Organism (20th) holds every bound Substrate at Depth 2 at least, so the Build binds every one it has Mass for and puts
+  what is left into its colour.
 - **A Mutation's damage is dealt apart from the Strike**, Substrate by Substrate, so the report's feature credit says
   what each Substrate and each Instinct clause earned. The Strike carries the weapon; when it hits, each bound
   Substrate's `DamageDice` and `FlatModifier`s on unarmed damage are read under the facts of that Strike (Depth, the
@@ -182,11 +183,12 @@ predicates decided against the Depths held), the Lattice (`lattice.mjs`), the pl
   (`deep`, `wide`), 7 and 11 the splash gem and metal (every gem or metal an alternative), 5, 9, 13, 17 and 19 the five
   Bond slots (`auto`: the best Bond the Lattice meets).
 - **The Default line** comes from the written rules alone — there are no community guides for a homebrew class:
-  every Mass feat (§8: "a feat that raises Mass is the most valuable thing on most of these lists"), the Depth feats
+  Corrosive Bite at 1st (Second Stomach adds nothing measurable there), every later Mass feat (§8: "a feat that raises
+  Mass is the most valuable thing on most of these lists"), the Depth feats
   (Deep Vein, Fifth Depth, Perfect Organism; §1.4), Spit at 2nd (the only ranged Strike), Barbed Growth, Two Instincts
   and Apex Predator. White takes Plated Guard at 2nd (its Spit deals vitality, §4.5); Gold takes Unbreakable Shell at
   14th (Apex Predator does not stack with its clause, §8.8).
-- **The Catalogue** holds every class feature, Mutation action, feat, Substrate and Bond (170), each with a hand
+- **The Catalogue** holds every class feature, Mutation action, feat, Substrate and Bond (171), each with a hand
   verdict; `check:sim` fails on one without.
 - **Mispricing** (`build/sim-assimilator-mispricing.mjs`): each §2 priced line against its feature credit. Credit is
   mapped to lines (a Substrate's split equally over the Depth steps it stands on: Depth 1 Assimilation's, 2–4 the

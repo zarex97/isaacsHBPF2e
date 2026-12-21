@@ -64,7 +64,7 @@ export const MARKS = marksFrom({
             "aberrant-gland", "amorphous", "carrion-harvest", "discharge", "draw-on-the-reservoir", "flare", "gilded-apotheosis",
             "healing-flare", "pass-through", "reactive-evolution",
             // Feats
-            "second-stomach", "iron-gullet", "grasping-plates", "reach-of-the-thing", "devour", "plated-guard", "spit",
+            "second-stomach", "iron-gullet", "corrosive-bite", "grasping-plates", "reach-of-the-thing", "devour", "plated-guard", "spit",
             "additional-bond", "barbed-growth", "deep-vein", "twin-maw", "instinctive-surge", "mass-growth", "bonded-deep",
             "two-instincts", "rampart", "consume-the-fallen", "greater-bond", "greater-mass-growth", "living-fortress",
             "perfect-adaptation", "apex-predator", "unbreakable-shell", "chimeric-frame", "legendary-mass", "instinct-fusion",
