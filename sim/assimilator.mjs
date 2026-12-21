@@ -48,8 +48,6 @@ export const DEFAULT_LINE = {
     12: "greater-mass-growth", 14: "apex-predator", 16: "legendary-mass", 18: "fifth-depth", 20: "perfect-organism",
 };
 // From the Swaps: halving Red's own clause for a second one costs it 3 points at 10th, so Red takes Shed Skin.
-/** With Perfect Organism: how many Substrates of each track are paid to the cap before the rest are bound at Depth 1. */
-const ORGANISM_CORE = 0;
 const LINE_BY_COLOUR = { red: { 10: "shed-skin" }, white: { 2: "plated-guard" }, gold: { 14: "unbreakable-shell" } };
 export const lineFor = (colour) => ({ ...DEFAULT_LINE, ...(LINE_BY_COLOUR[colour] ?? {}) });
 
@@ -106,7 +104,7 @@ const RESERVOIR = () => ({ low: stated("assimilator-substrates/amber", 3, "(max 
 /* ------------------------------------------------------------------------------------------------ */
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "assimilator" } = {}) {
-    const cuts = cutsFrom(picks, ["substrates", "gems", "metals", "sub:", "instinct", "bonds", "reflex", "apotheosis", "core:"]);
+    const cuts = cutsFrom(picks, ["substrates", "gems", "metals", "sub:", "instinct", "bonds", "reflex", "apotheosis"]);
     const colour = subclass;
     if (!COLOURS.includes(colour)) throw new Error(`No Instinct "${subclass}"; try ${COLOURS.join(", ")}`);
     const plan = PLANS[colour];
@@ -146,7 +144,6 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (sMetal) splash.metal = sMetal;
     const { paid, instinct } = lattice(colour, mass, {
         mode: picks[3] === "wide" ? "wide" : "deep", splash, vein: feats.has("deep-vein"), fifth: feats.has("fifth-depth"), perfect: feats.has("perfect-organism"),
-        core: Number([...cuts].find((c) => c.startsWith("core:"))?.split(":")[1] ?? ORGANISM_CORE),
     });
     const cap = mass.depthCap;
     // What a Substrate's Depth counts as from the start: Perfect Organism lifts every bound one to Depth 2.

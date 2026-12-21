@@ -64,9 +64,9 @@ export const ALL = () => {
  *   mode        "deep" | "wide"
  *   splash      { gem, metal } — a Substrate for the third position of each track (Slots 7 and 11)
  *   vein        Deep Vein's Substrate may go one past the cap (max 4); `fifth` one to Depth 5 (Fifth Depth)
- *   perfect     Perfect Organism: breadth, after the first `core` of each track are filled to the cap
+ *   perfect     Perfect Organism: breadth. Measured at 20th (2026-12-21): filling one of each track to the cap first is level with it, two or three cost 4 to 5 VORP
  */
-export function lattice(colour, mass, { mode = "deep", splash = {}, vein = false, fifth = false, perfect = false, core = 0 } = {}) {
+export function lattice(colour, mass, { mode = "deep", splash = {}, vein = false, fifth = false, perfect = false } = {}) {
     const plan = PLANS[colour];
     const subs = substrates();
     const listFor = (kind) => {
@@ -88,16 +88,9 @@ export function lattice(colour, mass, { mode = "deep", splash = {}, vein = false
         // Breadth: every Substrate at paid Depth 1, own colour's first, then the rest; leftover deepens the colour.
         const order = (kind) => [...listFor(kind), ...Object.values(subs).filter((s) => s.kind === kind && s.colour === colour).map((s) => s.slug),
             ...Object.values(subs).filter((s) => s.kind === kind).map((s) => s.slug)];
-        for (const kind of ["gem", "metal"]) for (const slug of listFor(kind).slice(0, core)) {
-            const d = Math.min(capOf(slug), pools[pool(kind)]);
-            if (d <= 0) break;
-            paid[slug] = d;
-            pools[pool(kind)] -= d;
-        }
         for (const kind of ["gem", "metal"]) {
             for (const slug of new Set(order(kind))) {
                 if (pools[pool(kind)] <= 0) break;
-                if (paid[slug]) continue;
                 paid[slug] = 1;
                 pools[pool(kind)] -= 1;
             }

@@ -212,8 +212,9 @@ if (E.addObstacle) {
         const rule = body.effects.find((e) => e.slug === "assim-pierce")?.ignoresResistance?.[0];
         want(rule?.amount === 6 && rule.only === studied.id, "Study does not lower its creature's resistances by twice the highest Depth");
     }
-    const ids = (subclass, picks = {}) => new Set(A.build(20, { subclass, picks }).actions.map((a) => a.id));
-    for (const id of ["purify", "forked-channel", "frame-rush", "prism-counteract", "shadow-mantle", "null-field"]) want(ids("white").has(id), `assimilator: no ${id}`);
+    const ids = (subclass, picks = {}, level = 20) => new Set(A.build(level, { subclass, picks }).actions.map((a) => a.id));
+    // At 18th, each in an Instinct that pays its Substrate deep: at 20th Perfect Organism's Build is breadth at Depth 2.
+    for (const [id, own] of Object.entries({ purify: "white", "forked-channel": "blue", "frame-rush": "orange", "prism-counteract": "purple", "shadow-mantle": "black", "null-field": "black" })) want(ids(own, {}, 18).has(id), `assimilator: no ${id}`);
     want(ids("red", { 20: "the-thing-that-wears-you" }).has("the-thing-that-wears-you") && ids("red", { 4: "wall-of-me" }).has("wall-of-me"), "assimilator: a picked growth builds no action");
     {
         const purify = A.build(20, { subclass: "white" }).actions.find((a) => a.id === "purify");
