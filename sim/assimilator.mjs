@@ -103,7 +103,8 @@ const RESERVOIR = () => ({ low: stated("assimilator-substrates/amber", 3, "(max 
 /* ------------------------------------------------------------------------------------------------ */
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "assimilator" } = {}) {
-    const cuts = cutsFrom(picks, ["substrates", "gems", "metals", "sub:", "instinct", "bonds", "reflex", "apotheosis"]);
+    // "perfect-step" is a proposal measured, not a rule: Perfect Organism lifting each bound Substrate one Depth, to the cap, instead of to the cap.
+    const cuts = cutsFrom(picks, ["substrates", "gems", "metals", "sub:", "instinct", "bonds", "reflex", "apotheosis", "perfect-step"]);
     const colour = subclass;
     if (!COLOURS.includes(colour)) throw new Error(`No Instinct "${subclass}"; try ${COLOURS.join(", ")}`);
     const plan = PLANS[colour];
@@ -131,6 +132,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         else unmodelled.push({ item: name, what: mark?.reason ?? "not looked at" });
     }
 
+    const stepOnly = feats.has("perfect-organism") && cuts.has("perfect-step");
     // Mass and the Lattice.
     const extra = feats.has("eat-the-world") ? [{ gem: stated("assimilator-feats/eat-the-world", 4, "4 temporary Mass") }] : [];
     const mass = massAt(level, feats, extra);
@@ -140,11 +142,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (sGem) splash.gem = sGem;
     if (sMetal) splash.metal = sMetal;
     const { paid, instinct } = lattice(colour, mass, {
-        mode: picks[3] === "wide" ? "wide" : "deep", splash, vein: feats.has("deep-vein"), fifth: feats.has("fifth-depth"), perfect: feats.has("perfect-organism"),
+        mode: picks[3] === "wide" ? "wide" : "deep", splash, vein: feats.has("deep-vein"), fifth: feats.has("fifth-depth"), perfect: feats.has("perfect-organism") && !stepOnly,
     });
     const cap = mass.depthCap;
     // What a Substrate's Depth counts as from the start: Perfect Organism lifts every bound one to the cap.
-    const boundAt = (s) => (paid[s] ? (feats.has("perfect-organism") ? Math.max(paid[s], cap) : paid[s]) : 0);
+    const boundAt = (s) => (paid[s] ? (stepOnly ? Math.min(cap, paid[s] + 1) : feats.has("perfect-organism") ? Math.max(paid[s], cap) : paid[s]) : 0);
 
     // The Instinct clauses in force: the Instinct, and a second one (Two Instincts, Electrum at Depth 3, Omnivore).
     const clauses = new Map([[instinct, 1]]);
