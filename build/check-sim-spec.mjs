@@ -212,6 +212,18 @@ if (E.addObstacle) {
         const rule = body.effects.find((e) => e.slug === "assim-pierce")?.ignoresResistance?.[0];
         want(rule?.amount === 6 && rule.only === studied.id, "Study does not lower its creature's resistances by twice the highest Depth");
     }
+    // A feat that is only a rider on a Strike must be worth more to the policy than the Strike without it, or it is never played.
+    {
+        const { makeCombatant } = await import(url.pathToFileURL(path.join(AUTOMATION_ROOT, "sim/engine/state.mjs")).href);
+        const { Fight } = await import(url.pathToFileURL(path.join(AUTOMATION_ROOT, "sim/engine/fight.mjs")).href);
+        const { createRng } = await import(url.pathToFileURL(path.join(AUTOMATION_ROOT, "sim/lib/rng.mjs")).href);
+        const spec = A.build(1, { subclass: "purple", seat: "seat4" });
+        const foe = { id: "foe", side: "enemy", level: 1, hp: 60, ac: 15, speed: 25, perception: 5, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [] };
+        const fight = new Fight({ party: [makeCombatant(spec)], enemies: [foe], rng: createRng(1), startDistance: 5 });
+        const [body, target] = fight.combatants;
+        const worth = (id) => spec.policy.score({ action: spec.actions.find((x) => x.id === id), targets: [target] }, { fight, actor: body, state: body });
+        want(worth("corrosive-bite") > worth("carapace-strike"), "Corrosive Bite is worth no more than the Strike it rides on");
+    }
     const ids = (subclass, picks = {}, level = 20) => new Set(A.build(level, { subclass, picks }).actions.map((a) => a.id));
     // At 18th, each in an Instinct that pays its Substrate deep: at 20th Perfect Organism's Build is breadth at Depth 2.
     for (const [id, own] of Object.entries({ purify: "white", "forked-channel": "blue", "frame-rush": "orange", "prism-counteract": "purple", "shadow-mantle": "black", "null-field": "black" })) want(ids(own, {}, 18).has(id), `assimilator: no ${id}`);
