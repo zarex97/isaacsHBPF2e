@@ -318,7 +318,7 @@ check("the same Substrate twice is refused", errorsFor({ substrates: [ruby(), ru
 {
     const fs = await import("node:fs");
     const path = await import("node:path");
-    const { grantsOf, feedCheck, instinctOf, colourTotals, spentOf, mutationDepth, damageFrom } =
+    const { grantsOf, feedCheck, instinctOf, colourTotals, spentOf, mutationDepth, damageFrom, boundDepth } =
         await import("../scripts/assimilator/engine.mjs");
 
     // Guide §3.1, the table v1.1 made canon (#82): Mass and the Depth cap by level.
@@ -359,6 +359,21 @@ check("the same Substrate twice is refused", errorsFor({ substrates: [ruby(), ru
         feedCheck({ slug: "ruby", paid: { ruby: 2 }, catalogue, grants: { gem: 7, metal: 5, depthCap: 3 }, specimen: "quickened" }).ok, true);
     check("A-38a nothing to feed, no feeding",
         feedCheck({ slug: "ruby", paid: {}, catalogue, grants: at5, specimen: null }).ok, false);
+
+    // Perfect Organism: Depth 2 at least, a deeper one keeps its own; nobody without the feat is moved by it.
+    const at20 = { cap: 4, depthCap: 4 };
+    check("AF-42 Perfect Organism: paid 1, 2, 3, 4 count as 2, 2, 3, 4", [1, 2, 3, 4].map((n) => boundDepth(n, { ...at20, organism: true })), [2, 2, 3, 4]);
+    check("…and without it, as what was paid", [1, 2, 3, 4].map((n) => boundDepth(n, at20)), [1, 2, 3, 4]);
+    check("…a Substrate with a cap of its own keeps it (Fifth Depth)", boundDepth(5, { cap: 5, depthCap: 4, organism: true }), 5);
+    check("…and Apotheosis still lifts every one to the Depth cap", [1, 3].map((n) => boundDepth(n, { ...at20, organism: true, apotheosis: true })), [4, 4]);
+    {
+        const bite = JSON.parse(fs.readFileSync(new URL("../content/assimilator-feats/corrosive-bite.json", import.meta.url), "utf8"));
+        const [rider] = bite.flags["isaacs-hb-pf2e"].riders, [rule] = bite.system.rules;
+        check("AF-46a Corrosive Bite: one action, once a round, one Carapace Strike",
+            [bite.system.actions.value, bite.system.frequency.per, bite.system.frequency.max, rider.apply.strike, rider.apply.count], [1, "round", 1, "carapace-strike", 1]);
+        check("AF-46b its acid is persistent, 1d6, and on that Strike alone",
+            [rule.category, rule.damageType, rule.diceNumber, rule.dieSize, rule.predicate], ["persistent", "acid", 1, "d6", [`${rider.apply.option}:strike:1`]]);
+    }
 
     check("A-43 the Instinct is the colour with the most Mass",
         instinctOf(colourTotals({ ruby: 2, sapphire: 1 }, catalogue)).instinct, "red");

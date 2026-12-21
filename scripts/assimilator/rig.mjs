@@ -2076,6 +2076,27 @@ const FEAT_CHECKS = [
             .filter((m) => m.flags?.pf2e?.context?.type === "attack-roll");
         return [rolls.length, new Set(rolls.map((m) => m.flags.pf2e.context.target?.token)).size];
     }, want: [2, 1], note: "two Carapace Strikes, one creature" },
+    // Corrosive Bite: one Carapace Strike with 1d6 persistent acid; control, the same Strike rolled by itself carries none.
+    { id: "AF-46", lv: 17, b: { ruby: 1 }, feats: ["corrosive-bite"], act: async (a, t, ctx) => {
+        const token = canvas.scene.tokens.get(ctx.targetTokenId).object;
+        token?.setTarget(true, { user: game.user, releaseOthers: true });
+        canvas.scene.tokens.get(ctx.tokenId).object?.control({ releaseOthers: true });
+        const acid = (list) => list.filter((m) => m.flags?.pf2e?.context?.type === "damage-roll")
+            .flatMap((m) => m.rolls.flatMap((r) => r.instances ?? [])).filter((i) => i.persistent && i.type === "acid").length;
+        const orig = CONFIG.Dice.randomUniform;
+        CONFIG.Dice.randomUniform = () => 0.3;
+        try {
+            let before = game.messages.size;
+            await use(a, "corrosive-bite", 4000);
+            const mine = game.messages.contents.slice(before);
+            const strikes = mine.filter((m) => m.flags?.pf2e?.context?.type === "attack-roll").length;
+            const left = featItem(game.actors.get(a.id), "corrosive-bite").system.frequency.value;
+            before = game.messages.size;
+            await read.strike(game.actors.get(a.id)).damage({ target: token, createMessage: true });
+            await wait(800);
+            return [strikes, acid(mine), left, acid(game.messages.contents.slice(before))];
+        } finally { CONFIG.Dice.randomUniform = orig; }
+    }, want: [1, 1, 0, 0], note: "one Strike, one persistent acid instance, the round's use spent; control: a plain Carapace Strike's damage has no acid" },
 
     // Engine feats.
     { id: "AF-14b", lv: 5, b: { ruby: 3 }, c: { deepVein: "ruby" }, feats: ["deep-vein"], act: async (a) => {
@@ -2164,8 +2185,8 @@ const FEAT_CHECKS = [
                 || (typeof r.diceNumber === "number" && r.diceNumber !== pristine[i].diceNumber)));
             return [!!effect.flags["isaacs-hb-pf2e"].assimilator.fifth, scaled, effect.system.rules.some((r) => r.key === "Note" && r.title === "Fifth Depth")];
         } })),
-    { id: "AF-42", lv: 17, b: { ruby: 1, iron: 2 }, feats: ["perfect-organism"], act: async (a) => [derived(a).effective.ruby, derived(a).effective.iron, derived(a).spent.gem],
-        want: [4, 4, 1], note: "everything at the cap; Mass paid is still 1" },
+    { id: "AF-42", lv: 17, b: { ruby: 1, iron: 3 }, feats: ["perfect-organism"], act: async (a) => [derived(a).effective.ruby, derived(a).effective.iron, derived(a).spent.gem],
+        want: [2, 3, 1], note: "Depth 2 at least, a deeper one keeps its own; Mass paid is still 1" },
     { id: "AF-43a", lv: 17, b: { ruby: 3 }, c: { twoInstincts: "green" }, feats: ["omnivore"], act: async (a) => {
         const merged = Engine.grants(game.actors.get(a.id)).merged;
         const catalogue = await Engine.catalogue();

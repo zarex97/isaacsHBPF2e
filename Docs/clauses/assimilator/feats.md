@@ -48,6 +48,8 @@ forgotten."* — is not a clause and has no row.
 | AF-04 | §8.1 Reach of the Thing | **Free action**, once per round, before a Strike: that Carapace Strike gains **reach 10 feet**. | economy:granted-action · economy:once-per-round · effect:trait-gained | `rig` | ✅ | Rig, live: the free action gave the Carapace Strike **reach** (10 feet for a Medium creature) and the Strike's attack roll spent it; once per round. **Fixed while driving:** pf2e has no `reach-10` trait |
 | AF-05a | §8.1 Taste for It | You can identify any Substrate by touch. | | | — | Nothing to automate: identifying a Substrate by touch is the table's |
 | AF-05b | §8.1 Taste for It | When you deal damage to a creature, you may **Recall Knowledge** about it as a free action once per encounter, with a **+2 circumstance bonus**. | when:damage-dealt · effect:bonus · economy:frequency · economy:action-cost | `rig` | ✅ | Rig, live, in an encounter: the first damage put *Taste for It* (+2 circumstance to Recall Knowledge) on the Assimilator with a whisper; the second that encounter did not |
+| AF-46a | §8.1 Corrosive Bite | ◆ Once per round, make a Carapace Strike. | economy:granted-action · economy:once-per-round · effect:strikes-made | `rig` | ☐ | |
+| AF-46b | §8.1 Corrosive Bite | On a hit, the target also takes **1d6 persistent acid damage**. | when:strike-made · effect:persistent | `rig`, `test-assimilator` | ☐ | |
 
 ## 2nd level (guide §8.2)
 
@@ -158,7 +160,7 @@ forgotten."* — is not a clause and has no row.
 
 | ID | Guide | Clause | Patterns | Static check | Status | Evidence |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| AF-42 | §8.11 Perfect Organism | **Every bound Substrate counts as being at your Depth cap**, regardless of the Mass you actually paid for it. | scaling:counts-higher | `rig`, `test-assimilator` | ✅ | Rig, live: Ruby paid 1 and Iron paid 2 both manifest at **4**; Mass spent is still **1** |
+| AF-42 | §8.11 Perfect Organism | **Every bound Substrate counts as being at least at Depth 2**, regardless of the Mass you actually paid for it. One you paid more for keeps its own Depth. | scaling:counts-higher | `rig`, `test-assimilator` | 🔧 | Rule changed 2026-12-21 (it was "at your Depth cap", driven live). The new reading is held by `test-assimilator` and awaits a live drive |
 | AF-43a | §8.11 Omnivore | You have **two Instincts at full value**, and your Gem Mass and Metal Mass **merge into a single pool** of their combined size. | economy:charges | `rig`, `test-assimilator` | ✅ | Rig, live: one pool (a 12th Gem Mass spent from the Metal side), and two Instincts at **full** |
 | AF-43b | §8.11 Omnivore | Gems and metals no longer compete for separate space — the distinction stops meaning anything to you. | economy:charges | `rig`, `test-assimilator` | ✅ | Covered by the same drive |
 | AF-44a | §8.11 The Thing That Wears You | Once per day, ◆◆◆: the Carapace separates for 1 minute. | effect:summon · ending:duration · economy:frequency | `rig` | ✅ | Rig, live, in an encounter: the Thing separated for 1 minute and was removed when it ended |
@@ -174,10 +176,10 @@ forgotten."* — is not a clause and has no row.
 
 | Status | Count |
 | :-- | --: |
-| ☐ | 0 |
-| ✅ | 74 |
+| ☐ | 2 |
+| ✅ | 73 |
 | ⚠️ | 0 |
 | ❌ | 0 |
-| 🔧 | 0 |
+| 🔧 | 1 |
 | — | 3 |
-| **Total** | **77** |
+| **Total** | **79** |

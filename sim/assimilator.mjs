@@ -36,14 +36,15 @@ const BOND_SLOTS = [5, 9, 13, 17, 19];
 /**
  * The Default line, from the written rules alone (there are no community guides for a homebrew class). §8's own
  * advice — "a feat that raises Mass is the most valuable thing on most of these lists" — takes every Mass feat
- * (Second Stomach, Mass Growth, Greater Mass Growth, Legendary Mass); §1.4 ("every Instinct clause keys off Depth")
+ * but the first (Mass Growth, Greater Mass Growth, Legendary Mass): Second Stomach adds nothing at 1st, where Corrosive Bite
+ * was measured at +0.9 VORP (zarex97/isaacs-pf2e-automation#355); §1.4 ("every Instinct clause keys off Depth")
  * takes the Depth feats (Deep Vein, Fifth Depth, Perfect Organism); Spit is the class's only ranged Strike (§4.5's
  * note says to take one); Barbed Growth, Two Instincts and Apex Predator are the passives every Build can use.
  * Per colour: White's Spit deals vitality, which harms nothing living (§4.5), so White takes Plated Guard; Gold's
  * clause and Apex Predator "do not stack — take the better" (§8.8), so Gold takes Unbreakable Shell.
  */
 export const DEFAULT_LINE = {
-    1: "second-stomach", 2: "spit", 4: "barbed-growth", 6: "deep-vein", 8: "mass-growth", 10: "two-instincts",
+    1: "corrosive-bite", 2: "spit", 4: "barbed-growth", 6: "deep-vein", 8: "mass-growth", 10: "two-instincts",
     12: "greater-mass-growth", 14: "apex-predator", 16: "legendary-mass", 18: "fifth-depth", 20: "perfect-organism",
 };
 // From the Swaps: halving Red's own clause for a second one costs it 3 points at 10th, so Red takes Shed Skin.
@@ -103,8 +104,7 @@ const RESERVOIR = () => ({ low: stated("assimilator-substrates/amber", 3, "(max 
 /* ------------------------------------------------------------------------------------------------ */
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "assimilator" } = {}) {
-    // "perfect-depth:<n>" is a proposal measured, not a rule: Perfect Organism lifting every bound Substrate to Depth n instead of to the cap.
-    const cuts = cutsFrom(picks, ["substrates", "gems", "metals", "sub:", "instinct", "bonds", "reflex", "apotheosis", "perfect-depth:"]);
+    const cuts = cutsFrom(picks, ["substrates", "gems", "metals", "sub:", "instinct", "bonds", "reflex", "apotheosis"]);
     const colour = subclass;
     if (!COLOURS.includes(colour)) throw new Error(`No Instinct "${subclass}"; try ${COLOURS.join(", ")}`);
     const plan = PLANS[colour];
@@ -132,7 +132,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         else unmodelled.push({ item: name, what: mark?.reason ?? "not looked at" });
     }
 
-    const perfectTo = Number([...cuts].find((c) => c.startsWith("perfect-depth:"))?.split(":")[1]) || null;
+    // Perfect Organism: every bound Substrate at Depth 2 at least; one paid deeper keeps its Depth.
+    const perfectTo = stated("assimilator-feats/perfect-organism", 2, "at least at Depth 2");
     // Mass and the Lattice.
     const extra = feats.has("eat-the-world") ? [{ gem: stated("assimilator-feats/eat-the-world", 4, "4 temporary Mass") }] : [];
     const mass = massAt(level, feats, extra);
@@ -145,8 +146,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         mode: picks[3] === "wide" ? "wide" : "deep", splash, vein: feats.has("deep-vein"), fifth: feats.has("fifth-depth"), perfect: feats.has("perfect-organism"),
     });
     const cap = mass.depthCap;
-    // What a Substrate's Depth counts as from the start: Perfect Organism lifts every bound one to the cap.
-    const boundAt = (s) => (paid[s] ? (feats.has("perfect-organism") ? Math.max(paid[s], perfectTo ? Math.min(perfectTo, cap) : cap) : paid[s]) : 0);
+    // What a Substrate's Depth counts as from the start: Perfect Organism lifts every bound one to Depth 2.
+    const boundAt = (s) => (paid[s] ? (feats.has("perfect-organism") ? Math.max(paid[s], Math.min(perfectTo, cap)) : paid[s]) : 0);
 
     // The Instinct clauses in force: the Instinct, and a second one (Two Instincts, Electrum at Depth 3, Omnivore).
     const clauses = new Map([[instinct, 1]]);
@@ -168,7 +169,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const depths = { ...paid };
     const vein = plan.vein;
     const capOf = (s) => (feats.has("fifth-depth") && s === vein ? 5 : feats.has("deep-vein") && s === vein ? Math.min(4, cap + 1) : cap);
-    if (feats.has("perfect-organism")) for (const s of Object.keys(depths)) depths[s] = Math.max(depths[s], perfectTo ? Math.min(perfectTo, capOf(s)) : capOf(s));
+    if (feats.has("perfect-organism")) for (const s of Object.keys(depths)) depths[s] = Math.max(depths[s], Math.min(perfectTo, capOf(s)));
     const held = () => Object.keys(depths);
     const belowCap = (order) => order.find((s) => depths[s] > 0 && depths[s] < capOf(s));
     let goldTarget = null;
@@ -189,7 +190,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const up = belowCap([...plan.gems, ...plan.metals, ...held()]);
         if (up) depths[up] += 1;
         const down = held().filter((s) => s !== up).at(-1);
-        if (down && !feats.has("perfect-organism")) depths[down] -= 1;
+        if (down) depths[down] = Math.max(depths[down] - 1, feats.has("perfect-organism") ? perfectTo : 0);
     }
     for (const s of held()) if (!(depths[s] > 0) || cuts.has(`sub:${s}`) || cuts.has("substrates") || (cuts.has("gems") && subs[s].kind === "gem") || (cuts.has("metals") && subs[s].kind !== "gem")) delete depths[s];
     if (cuts.has("instinct")) clauses.clear();
@@ -224,6 +225,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const actions = [mk("carapace-strike", carapaceRule, { die: carapaceDie, traits: carapaceTraits, feature: "Carapace Strike" })];
     modelled.add(item(REF.carapace).name);
     if (feats.has("reach-of-the-thing")) actions.push({ ...actions[0], id: "carapace-strike-reach", reach: 10, perRound: 1, feature: "Reach of the Thing" });
+    if (feats.has("corrosive-bite")) {
+        // Persistent damage doubles on a critical hit, as pf2e rolls it.
+        const acid = (n) => [{ type: "persistent", formula: `${n}d6`, damageType: "acid" }];
+        stated("assimilator-feats/corrosive-bite", 6, "1d6 persistent acid damage");
+        actions.push({ ...actions[0], id: "corrosive-bite", name: "Corrosive Bite", perRound: 1, feature: "Corrosive Bite", effects: { success: acid(1), criticalSuccess: acid(2) } });
+    }
     if (feats.has("grasping-plates")) actions.push(mk("talons", item("assimilator-feats/grasping-plates").system.rules[0], { slug: "talons", feature: "Talons" }));
     if (aberrations.includes("limb")) actions.push(mk("aberrant-limb", item("assimilator-effects/aberration-limb").system.rules[0], { slug: "aberrant-limb", feature: "Nickel (Aberrant Limb)" }));
     if (feats.has("spit")) actions.push(mk("spit", item("assimilator-feats/spit").system.rules[0], { slug: "spit", feature: "Spit" }));

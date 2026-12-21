@@ -13,7 +13,7 @@
  *   Moonstone, Diamond, Hematite / Steel, Chromium) and the Thing in the Dark (Black: Onyx, Amethyst, Jet / Lead,
  *   Nickel). The other six follow the same shape.
  * - The Instinct must stay dominant: a splash that would outweigh the colour is fed less (a tie is the player's, §4.5).
- * - **Perfect Organism** (20th): "every bound Substrate counts as being at your Depth cap … Mass now buys only breadth".
+ * - **Perfect Organism** (20th): "every bound Substrate counts as being at least at Depth 2", so breadth is worth the most.
  *   The Build then holds every Substrate it has Mass for at paid Depth 1 — in priority order, then every other one —
  *   and puts what Mass is left into its own colour, so the Instinct holds.
  */
@@ -64,7 +64,7 @@ export const ALL = () => {
  *   mode        "deep" | "wide"
  *   splash      { gem, metal } — a Substrate for the third position of each track (Slots 7 and 11)
  *   vein        Deep Vein's Substrate may go one past the cap (max 4); `fifth` one to Depth 5 (Fifth Depth)
- *   perfect     Perfect Organism: breadth
+ *   perfect     Perfect Organism: breadth. Measured at 20th (2026-12-21): filling one of each track to the cap first is level with it, two or three cost 4 to 5 VORP
  */
 export function lattice(colour, mass, { mode = "deep", splash = {}, vein = false, fifth = false, perfect = false } = {}) {
     const plan = PLANS[colour];

@@ -72,6 +72,19 @@ export function grantsOf(blocks) {
     return out;
 }
 
+/** Perfect Organism (20th): the Depth every bound Substrate counts as being at, at least. */
+export const ORGANISM_DEPTH = 2;
+
+/**
+ * The Depth a bound Substrate manifests at before the clauses that move one: what was paid, held to its own cap. Apotheosis
+ * lifts it to the Depth cap; Perfect Organism to Depth 2 at least, so one paid deeper keeps its own Depth.
+ */
+export function boundDepth(paid, { cap, depthCap, apotheosis = false, organism = false }) {
+    const own = Math.min(paid, cap);
+    if (apotheosis) return Math.max(own, depthCap);
+    return organism ? Math.max(own, Math.min(ORGANISM_DEPTH, depthCap)) : own;
+}
+
 /** Mass spent in each track: a Substrate at Depth N costs N (guide §3.1). */
 export function spentOf(paid, catalogue) {
     const spent = { gem: 0, metal: 0 };
@@ -461,11 +474,11 @@ export const Engine = {
         const out = {};
         const caps = Engine.caps(actor, state, grants);
         const capOf = (slug) => caps[slug] ?? grants.depthCap;
-        // Perfect Organism: "Every bound Substrate counts as being at your Depth cap."
+        // Perfect Organism: "Every bound Substrate counts as being at least at Depth 2."
         const organism = Engine.hasFeat(actor, "perfect-organism");
         for (const [slug, paid] of Object.entries(state.substrates)) {
             if (paid <= 0) continue;
-            out[slug] = apotheosis || organism ? Math.max(Math.min(paid, capOf(slug)), grants.depthCap) : Math.min(paid, capOf(slug));
+            out[slug] = boundDepth(paid, { cap: capOf(slug), depthCap: grants.depthCap, apotheosis, organism });
         }
         // Devouring Plate: a temporary Substrate at Depth 2 until the next daily preparations, costing no Mass.
         for (const [slug, depth] of Object.entries(state.temporary ?? {})) {
@@ -502,7 +515,8 @@ export const Engine = {
             const { purpleUp: up, purpleDown: down } = state.choices;
             if (up in out) out[up] = Math.min(out[up] + 1, 4);
             if (down in out && down !== up) {
-                out[down] -= 1;
+                // Perfect Organism's "at least at Depth 2" holds against it.
+                out[down] = Math.max(out[down] - 1, organism ? ORGANISM_DEPTH : 0);
                 if (out[down] <= 0) delete out[down];
             }
         }

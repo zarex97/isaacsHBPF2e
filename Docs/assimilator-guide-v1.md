@@ -16,7 +16,7 @@ v1.3 records a ruling from issue #86: **a Depth is indivisible.** "One Depth hig
 riders with it, and "apply its Depth 4 rider" becomes "counts as Depth 4 for that Strike" (§5.1 Gold, §8.8).*
 
 *The complete class: chassis, the 2100-point ledger, advancement table, every core feature, the nine
-Instincts, the Bond rules, and forty-five class feats from 1st to 20th. The thirty-six Substrates and
+Instincts, the Bond rules, and forty-six class feats from 1st to 20th. The thirty-six Substrates and
 the thirty named Bonds live in its companion volume,
 **`Docs/homebrewing/carapace-material-lexicon-v3.md`** — that document is this class's Chapter 5 and
 is not duplicated here. Costed on the same **2100-point** budget as **The Saint** (guide v4), **The
@@ -459,7 +459,7 @@ happens to you because of what you ate, and it should not compete with feats for
 
 ## 8 — Assimilator feats
 
-Forty-five feats across the eleven class-feat levels — five at 1st, four at each level after. Per your instruction these are **not**
+Forty-six feats across the eleven class-feat levels — six at 1st, four at each level after. Per your instruction these are **not**
 individually BCS-costed — a class feat is priced by its level like any other PF2e class feat, and the
 2100-point budget in §2 already paid 10 points for the 1st-level feat slot that opens the list.
 
@@ -480,6 +480,9 @@ group, traits `agile`, `finesse`, `unarmed`. You may use either it or your Carap
 
 **Taste for It** · You can identify any Substrate by touch. When you deal damage to a creature, you may
 **Recall Knowledge** about it as a free action once per encounter, with a **+2 circumstance bonus**.
+
+**Corrosive Bite** · ◆ Once per round, make a Carapace Strike. On a hit, the target also takes **1d6
+persistent acid damage**.
 
 ### 8.2 — 2nd level
 
@@ -610,8 +613,8 @@ Depth 1** for 10 minutes. They also gain a small piece of the thing's opinions.
 
 ### 8.11 — 20th level
 
-**Perfect Organism** · **Every bound Substrate counts as being at your Depth cap**, regardless of the
-Mass you actually paid for it. Mass now buys only *breadth*; depth is free.
+**Perfect Organism** · **Every bound Substrate counts as being at least at Depth 2**, regardless of the
+Mass you actually paid for it. One you paid more for keeps its own Depth.
 
 **Omnivore** · You have **two Instincts at full value**, and your Gem Mass and Metal Mass **merge into
 a single pool** of their combined size. Gems and metals no longer compete for separate space — the
