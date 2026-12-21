@@ -4,7 +4,7 @@
 (named at the end of this report); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three
 fights with a rest between them, a Severe cell one fight with the day's budget.
 
-Band: `sim/data/band.json` (1000 trials, generated 2026-12-18). ▲ above the Band's max, ▼ below its min, unmarked inside.
+Band: `sim/data/band.json` (1000 trials, generated 2026-12-20). ▲ above the Band's max, ▼ below its min, unmarked inside.
 
 ## Band position
 
@@ -12,51 +12,51 @@ Band: `sim/data/band.json` (1000 trials, generated 2026-12-18). ▲ above the Ba
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 4.7 | 6.5 | 0.5 | 0.6 | -0.2 | 0.6 |
-| herald | 4.2 | 6.3 | 0.6 | 0.4 | 0.2 | -0.4 |
-| ephemeris | 5.2 | 5.8 | 0.6 | 0.2 | 0.1 | 1.0 |
-| broken-thread | 6.8 | 8.9 | 1.4 | 2.0 | 0.9 | 1.2 |
-| *Band* | *-3.2 – 14.1* | *-10.3 – 14.4* | *-4.8 – 4.8* | *-5.6 – 4.9* | *-4.3 – 4.4* | *-5.3 – 5.3* |
+| weaver | 4.2 | 8.2 | 0.7 | 0.1 | 0.5 | -0.5 |
+| herald | 3.5 | 6.8 | 0.5 | 0.1 | 0.5 | -0.7 |
+| ephemeris | 3.4 | 7.8 | 0.5 | 0.0 | 0.4 | -0.7 |
+| broken-thread | 5.0 | 8.7 | 1.3 | 1.0 | 1.6 | 0.5 |
+| *Band* | *-3.9 – 13.8* | *-5.8 – 14.3* | *-6.4 – 4.0* | *-4.4 – 4.8* | *-4.8 – 4.7* | *-6.1 – 4.3* |
 
 ### Level 5
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 6.5 | 7.9 | -0.3 | 1.7 | -2.8 | -2.1 |
-| herald | 4.7 | 10.9 | 0.6 | 2.2 | -3.5 | -1.6 |
-| ephemeris | 4.5 | 7.4 | -0.9 | 1.2 | -3.2 | -1.7 |
-| broken-thread | 5.7 | 7.0 | 0.8 | 3.2 | -1.4 | -0.4 |
-| *Band* | *-8.9 – 16.3* | *-9.5 – 17.7* | *-3.3 – 7.1* | *-4.6 – 11.8* | *-6.3 – 3.0* | *-8.2 – 5.4* |
+| weaver | 7.9 | 9.9 | -0.3 | 0.8 | -3.1 | -2.1 |
+| herald | 6.8 | 9.3 | 0.6 | 2.6 | -3.6 | -1.7 |
+| ephemeris | 5.5 | 8.0 | -0.9 | 0.4 | -3.2 | -2.2 |
+| broken-thread | 6.0 | 8.1 | 1.2 | 3.1 | -1.6 | 0.1 |
+| *Band* | *-7.0 – 17.7* | *-7.7 – 16.7* | *-3.2 – 7.5* | *-7.3 – 10.9* | *-6.4 – 3.0* | *-7.6 – 5.8* |
 
 ### Level 10
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 23.8 ▲ | 25.4 ▲ | 20.1 | 23.1 ▲ | 16.3 | 22.6 |
-| herald | 20.0 ▲ | 20.9 ▲ | 18.6 | 23.2 ▲ | 15.3 | 22.7 |
-| ephemeris | 18.8 ▲ | 21.3 ▲ | 19.2 | 19.6 ▲ | 15.5 | 21.7 |
-| broken-thread | 20.6 ▲ | 19.2 ▲ | 20.2 | 21.9 ▲ | 14.0 | 19.6 |
-| *Band* | *-8.0 – 16.3* | *-8.5 – 17.8* | *-2.9 – 21.3* | *-2.5 – 19.5* | *0.6 – 33.0* | *2.8 – 29.8* |
+| weaver | 24.1 ▲ | 24.0 ▲ | 21.2 ▲ | 18.4 | 14.2 | 19.5 |
+| herald | 20.5 ▲ | 20.0 ▲ | 20.2 | 17.2 | 14.4 | 19.7 |
+| ephemeris | 21.8 ▲ | 19.7 ▲ | 20.7 | 17.2 | 14.0 | 19.4 |
+| broken-thread | 21.1 ▲ | 19.8 ▲ | 21.5 ▲ | 18.4 | 14.3 | 18.4 |
+| *Band* | *-6.9 – 15.9* | *-9.9 – 15.3* | *-2.0 – 20.9* | *-1.2 – 20.8* | *0.8 – 32.4* | *1.6 – 32.4* |
 
 ### Level 15
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 20.9 ▲ | 25.5 ▲ | 27.3 ▲ | 32.5 ▲ | 24.1 | 26.7 |
-| herald | 21.0 ▲ | 23.8 ▲ | 25.6 ▲ | 26.9 | 20.4 | 22.5 |
-| ephemeris | 21.5 ▲ | 24.3 ▲ | 26.5 ▲ | 30.1 ▲ | 23.3 | 25.3 |
-| broken-thread | 21.6 ▲ | 24.8 ▲ | 26.3 ▲ | 29.9 ▲ | 22.5 | 28.7 |
-| *Band* | *-4.3 – 15.2* | *-1.0 – 18.1* | *8.0 – 23.8* | *8.7 – 27.9* | *1.6 – 33.6* | *6.0 – 32.9* |
+| weaver | 19.6 ▲ | 23.0 ▲ | 27.1 ▲ | 26.7 ▲ | 22.2 | 22.3 |
+| herald | 19.5 ▲ | 21.8 ▲ | 24.5 ▲ | 23.1 | 18.5 | 18.6 |
+| ephemeris | 20.3 ▲ | 22.6 ▲ | 26.2 ▲ | 25.2 | 21.5 | 20.9 |
+| broken-thread | 20.4 ▲ | 22.0 ▲ | 26.2 ▲ | 26.9 ▲ | 22.6 | 23.4 |
+| *Band* | *-3.0 – 13.9* | *-1.5 – 14.2* | *5.1 – 22.2* | *5.9 – 25.4* | *0.3 – 35.2* | *3.7 – 31.5* |
 
 ### Level 20
 
 | Subclass | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 29.9 ▲ | 19.9 ▲ | 30.4 | 21.5 | 26.6 | 29.9 |
-| herald | 31.5 ▲ | 21.6 ▲ | 31.3 | 20.5 | 24.0 | 27.1 |
-| ephemeris | 30.8 ▲ | 20.7 ▲ | 31.7 | 21.2 | 26.2 | 28.7 |
-| broken-thread | 32.0 ▲ | 23.7 ▲ | 31.2 | 21.6 | 22.5 | 25.8 |
-| *Band* | *-4.2 – 24.6* | *-4.6 – 14.3* | *6.4 – 32.2* | *2.8 – 28.6* | *7.7 – 40.8* | *8.8 – 38.3* |
+| weaver | 30.7 ▲ | 18.1 ▲ | 29.5 | 20.6 | 23.0 | 27.5 |
+| herald | 31.5 ▲ | 19.1 ▲ | 28.4 | 17.6 | 18.2 | 23.1 |
+| ephemeris | 31.7 ▲ | 18.1 ▲ | 29.7 | 20.0 | 20.4 | 25.7 |
+| broken-thread | 31.6 ▲ | 21.0 ▲ | 29.8 | 19.1 | 18.3 | 24.2 |
+| *Band* | *0.1 – 25.8* | *-1.3 – 12.1* | *6.5 – 31.6* | *3.0 – 27.6* | *5.2 – 39.2* | *6.8 – 38.7* |
 
 ## Sibling spread
 
@@ -65,11 +65,66 @@ sibling tolerance). ⚠ marks a spread wider than the tolerance, naming the two 
 
 | Level | boss-moderate | boss-severe | squad-moderate | squad-severe | swarm-moderate | swarm-severe |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2.6 / 12.1 | 3.1 / 16.8 | 0.9 / 11.3 | 1.8 / 7.2 | 1.1 / 5.8 | 1.6 / 7.3 |
-| 5 | 2.0 / 18.8 | 3.9 / 19.7 | 1.7 / 9.1 | 2.0 / 10.0 | 2.0 / 7.0 | 1.7 / 9.6 |
-| 10 | 5.0 / 17.3 | 6.2 / 15.6 | 1.6 / 17.9 | 3.7 / 16.6 | 2.3 / 22.0 | 3.1 / 20.3 |
-| 15 | 0.6 / 15.2 | 1.6 / 11.3 | 1.6 / 13.9 | 5.6 / 11.8 | 3.6 / 22.6 | 6.2 / 18.5 |
-| 20 | 2.0 / 19.6 | 3.9 / 11.4 | 1.3 / 22.8 | 1.0 / 15.9 | 4.1 / 34.4 | 4.1 / 32.4 |
+| 1 | 1.6 / 9.5 | 1.9 / 15.8 | 0.8 / 11.5 | 1.0 / 6.8 | 1.1 / 6.8 | 1.2 / 7.1 |
+| 5 | 2.4 / 19.1 | 1.9 / 17.9 | 2.1 / 8.0 | 2.6 / 10.3 | 2.0 / 7.0 | 2.3 / 9.7 |
+| 10 | 3.6 / 15.6 | 4.3 / 15.2 | 1.3 / 17.3 | 1.3 / 17.3 | 0.4 / 21.7 | 1.3 / 21.9 |
+| 15 | 0.9 / 15.3 | 1.2 / 8.1 | 2.5 / 13.4 | 3.7 / 11.7 | 4.2 / 23.4 | 4.8 / 17.5 |
+| 20 | 1.0 / 18.3 | 2.9 / 10.4 | 1.3 / 23.0 | 3.0 / 17.0 | 4.8 / 31.1 | 4.4 / 33.2 |
+
+## Bad days
+
+How much a Build's days differ, averaged over the fights. None of it is part of the Band position. A *bad day* is one only a day in ten is
+worse than, by its rounds and deepest Hit Point deficit; *the worst tenth* is the mean score of the worst tenth of days.
+
+### Level 1
+
+| Subclass | A bad day | The worst tenth | Someone down | Party wiped out |
+| --- | ---: | ---: | ---: | ---: |
+| weaver | -26.8 | -44.3 | 29.4% | 7.4% |
+| herald | -26.9 | -44.7 | 29.9% | 8.0% |
+| ephemeris | -27.0 | -45.0 | 29.8% | 7.6% |
+| broken-thread | -25.8 | -43.1 | 29.1% | 7.1% |
+| *Official Builds* | *-36.7 – -15.7* | *-54.7 – -36.2* | *27.9% – 43.3%* | *4.8% – 12.8%* |
+
+### Level 5
+
+| Subclass | A bad day | The worst tenth | Someone down | Party wiped out |
+| --- | ---: | ---: | ---: | ---: |
+| weaver | -25.2 | -37.6 | 22.6% | 3.4% |
+| herald | -25.4 | -35.4 | 22.0% | 3.6% |
+| ephemeris | -25.9 | -38.8 | 24.0% | 3.8% |
+| broken-thread | -23.6 | -34.4 | 22.8% | 3.7% |
+| *Official Builds* | *-33.6 – -10.1* | *-46.2 – -23.9* | *19.5% – 33.1%* | *2.3% – 9.0%* |
+
+### Level 10
+
+| Subclass | A bad day | The worst tenth | Someone down | Party wiped out |
+| --- | ---: | ---: | ---: | ---: |
+| weaver | -7.4 | -22.2 | 40.7% | 3.3% |
+| herald | -9.0 | -25.5 | 43.6% | 3.5% |
+| ephemeris | -9.8 | -25.3 | 42.5% | 3.5% |
+| broken-thread | -9.8 | -25.7 | 42.0% | 3.1% |
+| *Official Builds* | *-43.1 – -2.2* | *-45.1 – -20.7* | *29.7% – 77.4%* | *2.4% – 16.1%* |
+
+### Level 15
+
+| Subclass | A bad day | The worst tenth | Someone down | Party wiped out |
+| --- | ---: | ---: | ---: | ---: |
+| weaver | -3.0 | -16.2 | 27.4% | 3.5% |
+| herald | -5.0 | -18.2 | 31.8% | 4.4% |
+| ephemeris | -3.5 | -16.4 | 29.2% | 3.5% |
+| broken-thread | -3.2 | -16.4 | 26.4% | 2.9% |
+| *Official Builds* | *-27.2 – -3.1* | *-39.7 – -23.8* | *28.2% – 60.0%* | *3.4% – 18.4%* |
+
+### Level 20
+
+| Subclass | A bad day | The worst tenth | Someone down | Party wiped out |
+| --- | ---: | ---: | ---: | ---: |
+| weaver | -4.3 | -14.5 | 39.1% | 5.9% |
+| herald | -6.3 | -16.2 | 43.4% | 7.2% |
+| ephemeris | -5.7 | -15.3 | 40.4% | 6.0% |
+| broken-thread | -6.0 | -14.9 | 41.1% | 6.4% |
+| *Official Builds* | *-31.7 – -3.5* | *-36.7 – -17.4* | *32.5% – 78.7%* | *4.3% – 35.9%* |
 
 ## Coverage
 
@@ -92,46 +147,46 @@ value of the actions it denied.
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 2.6 | 1.5 | 0.9 | 0.7 | 0.0 | 2.60 | 29% |
-| herald | 2.6 | 1.5 | 0.9 | 0.6 | 0.0 | 2.61 | 30% |
-| ephemeris | 2.6 | 1.5 | 0.8 | 0.6 | 0.0 | 2.59 | 30% |
-| broken-thread | 3.2 | 2.2 | 0.9 | 0.6 | 0.0 | 2.53 | 29% |
+| weaver | 2.6 | 2.0 | 0.7 | 0.7 | 0.0 | 2.59 | 29% |
+| herald | 2.6 | 2.0 | 0.7 | 0.6 | 0.0 | 2.60 | 30% |
+| ephemeris | 2.6 | 2.0 | 0.7 | 0.7 | 0.0 | 2.60 | 30% |
+| broken-thread | 3.2 | 2.0 | 0.7 | 0.7 | 0.0 | 2.54 | 29% |
 
 ### Level 5
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 4.9 | 6.9 | 3.8 | 1.0 | 0.3 | 3.76 | 23% |
-| herald | 3.8 | 7.7 | 3.9 | 2.1 | 0.1 | 3.74 | 21% |
-| ephemeris | 4.9 | 6.6 | 3.3 | 1.0 | 0.3 | 3.77 | 24% |
-| broken-thread | 5.9 | 8.1 | 3.7 | 1.8 | 0.2 | 3.71 | 22% |
+| weaver | 4.9 | 3.6 | 3.2 | 1.1 | 0.3 | 3.74 | 23% |
+| herald | 3.7 | 4.4 | 3.3 | 2.1 | 0.1 | 3.76 | 22% |
+| ephemeris | 4.9 | 3.5 | 2.8 | 1.1 | 0.3 | 3.77 | 24% |
+| broken-thread | 5.9 | 4.9 | 3.0 | 1.9 | 0.2 | 3.69 | 23% |
 
 ### Level 10
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 13.4 | 21.9 | 16.0 | 2.5 | 0.5 | 4.49 | 36% |
-| herald | 13.9 | 21.4 | 14.7 | 2.2 | 0.4 | 4.51 | 39% |
-| ephemeris | 14.0 | 19.9 | 15.0 | 2.6 | 0.5 | 4.58 | 40% |
-| broken-thread | 10.5 | 21.5 | 15.4 | 5.2 | 0.1 | 4.65 | 38% |
+| weaver | 13.1 | 11.9 | 17.2 | 2.6 | 0.5 | 4.60 | 41% |
+| herald | 13.6 | 12.4 | 15.8 | 2.2 | 0.4 | 4.63 | 44% |
+| ephemeris | 13.7 | 11.0 | 16.3 | 2.7 | 0.5 | 4.67 | 43% |
+| broken-thread | 10.6 | 12.7 | 16.3 | 5.2 | 0.1 | 4.72 | 42% |
 
 ### Level 15
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 19.0 | 39.6 | 38.1 | 3.4 | 0.7 | 4.64 | 21% |
-| herald | 17.9 | 36.1 | 33.6 | 3.1 | 0.6 | 4.70 | 26% |
-| ephemeris | 19.9 | 38.1 | 38.5 | 3.5 | 0.7 | 4.64 | 23% |
-| broken-thread | 10.6 | 39.8 | 42.9 | 5.9 | 0.1 | 4.72 | 20% |
+| weaver | 18.9 | 20.3 | 39.4 | 3.5 | 0.7 | 4.74 | 27% |
+| herald | 17.8 | 20.0 | 35.0 | 3.2 | 0.6 | 4.79 | 32% |
+| ephemeris | 20.0 | 20.9 | 40.2 | 3.6 | 0.7 | 4.72 | 29% |
+| broken-thread | 10.6 | 22.2 | 42.6 | 6.1 | 0.1 | 4.82 | 26% |
 
 ### Level 20
 
 | Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| weaver | 23.5 | 30.5 | 61.6 | 8.4 | 1.2 | 4.88 | 35% |
-| herald | 22.3 | 35.5 | 53.5 | 6.5 | 1.1 | 4.81 | 36% |
-| ephemeris | 24.4 | 31.9 | 63.4 | 8.6 | 1.3 | 4.83 | 35% |
-| broken-thread | 12.6 | 42.3 | 80.5 | 8.7 | 0.3 | 4.90 | 35% |
+| weaver | 23.9 | 20.9 | 65.6 | 8.2 | 1.3 | 4.94 | 39% |
+| herald | 22.2 | 27.1 | 59.5 | 6.4 | 1.1 | 4.92 | 43% |
+| ephemeris | 24.5 | 22.8 | 68.2 | 8.4 | 1.4 | 4.95 | 40% |
+| broken-thread | 12.7 | 29.2 | 83.5 | 8.4 | 0.3 | 5.02 | 41% |
 
 ## Top features by Counterfactual credit
 
@@ -141,41 +196,41 @@ Credit per round (damage dealt, rolls moved, damage prevented, healing, denial),
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 2.3 · Portent 1.6 · Shell of Hours 0.6 · Daze 0.3 · Chart the Course 0.2 · Fortune's Thread 0.1 |
-| 5 | Portent 6.5 · Telekinetic Projectile 3.7 · Daze 1.3 · Chart the Course 1.2 · Death Foretold 1.1 · Shell of Hours 0.7 |
-| 10 | Portent 14.7 · Death Foretold 6.9 · First Blood 5.6 · Fortune's Thread 5.2 · Prophecy's Weight 4.5 · Chart the Course 4.4 |
-| 15 | Portent 26.6 · Death Foretold 12.5 · Chart the Course 9.4 · First Blood 6.6 · Prophecy's Weight 6.6 · Fortune's Thread 5.6 |
-| 20 | Death Foretold 17.8 · Portent 14.0 · Chart the Course 13.1 · Prophecy's Weight 10.3 · Fortune's Thread 8.0 · First Blood 8.0 |
+| 1 | Telekinetic Projectile 2.3 · Portent 1.9 · Shell of Hours 0.6 · Daze 0.3 · Chart the Course 0.3 · Fortune's Thread 0.1 |
+| 5 | Telekinetic Projectile 3.6 · Portent 3.2 · Daze 1.3 · Death Foretold 1.1 · Chart the Course 1.0 · Shell of Hours 0.8 |
+| 10 | Death Foretold 6.5 · Fortune's Thread 5.5 · First Blood 5.5 · Portent 4.8 · Prophecy's Weight 4.6 · Chart the Course 3.8 |
+| 15 | Death Foretold 12.4 · Portent 9.2 · Chart the Course 8.2 · Second Chance at Fate 7.1 · Prophecy's Weight 6.9 · First Blood 6.6 |
+| 20 | Death Foretold 18.0 · Chart the Course 11.1 · Prophecy's Weight 11.1 · Second Chance at Fate 10.5 · Fortune's Thread 8.2 · First Blood 7.9 |
 
 ### herald
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 2.2 · Portent 1.6 · Shell of Hours 0.5 · Chart the Course 0.3 · Daze 0.3 · Fortune's Thread 0.1 |
-| 5 | Portent 6.8 · Telekinetic Projectile 2.8 · Shell of Hours 1.8 · The Announcement 1.7 · Fortune's Thread 0.9 · Daze 0.9 |
-| 10 | Portent 13.6 · Death Foretold 6.8 · Fortune's Thread 5.8 · First Blood 5.5 · The Announcement 4.2 · Telekinetic Projectile 3.9 |
-| 15 | Portent 24.9 · Death Foretold 11.1 · First Blood 6.5 · Chart the Course 6.0 · The Announcement 5.7 · Fortune's Thread 5.2 |
-| 20 | Death Foretold 14.7 · Portent 14.1 · Chart the Course 9.3 · The Announcement 8.3 · Fortune's Thread 8.2 · First Blood 8.1 |
+| 1 | Telekinetic Projectile 2.2 · Portent 1.9 · Shell of Hours 0.5 · Daze 0.3 · Chart the Course 0.2 · Fortune's Thread 0.1 |
+| 5 | Portent 3.3 · Telekinetic Projectile 2.7 · The Announcement 1.9 · Shell of Hours 1.9 · Daze 0.9 · Fortune's Thread 0.9 |
+| 10 | Death Foretold 6.5 · Fortune's Thread 6.1 · First Blood 5.4 · Portent 4.9 · The Announcement 4.3 · Telekinetic Projectile 3.9 |
+| 15 | Death Foretold 11.1 · Portent 9.2 · Second Chance at Fate 6.9 · First Blood 6.4 · The Announcement 5.9 · Fortune's Thread 5.7 |
+| 20 | Death Foretold 14.3 · Second Chance at Fate 10.3 · Fortune's Thread 9.3 · The Announcement 8.4 · First Blood 8.0 · Twin Fates 7.6 |
 
 ### ephemeris
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 2.3 · Portent 1.6 · Shell of Hours 0.6 · Chart the Course 0.3 · Daze 0.3 · Fortune's Thread 0.1 |
-| 5 | Portent 6.4 · Telekinetic Projectile 3.7 · Daze 1.4 · Death Foretold 1.0 · Fortune's Thread 0.9 · Shell of Hours 0.7 |
-| 10 | Portent 13.3 · Death Foretold 6.9 · Fortune's Thread 6.1 · First Blood 5.5 · Prophecy's Weight 4.6 · Telekinetic Projectile 4.2 |
-| 15 | Portent 25.0 · Death Foretold 13.3 · Prophecy's Weight 7.3 · First Blood 6.7 · Chart the Course 6.5 · Fortune's Thread 5.6 |
-| 20 | Death Foretold 18.0 · Portent 13.8 · Prophecy's Weight 11.4 · Chart the Course 9.4 · Fortune's Thread 9.3 · First Blood 8.1 |
+| 1 | Telekinetic Projectile 2.3 · Portent 1.9 · Shell of Hours 0.6 · Daze 0.3 · Chart the Course 0.3 · Fortune's Thread 0.1 |
+| 5 | Telekinetic Projectile 3.7 · Portent 3.2 · Daze 1.4 · Death Foretold 1.1 · Fortune's Thread 0.9 · Shell of Hours 0.8 |
+| 10 | Death Foretold 6.6 · Fortune's Thread 6.1 · First Blood 5.4 · Prophecy's Weight 4.8 · Portent 4.6 · Telekinetic Projectile 4.2 |
+| 15 | Death Foretold 13.3 · Portent 9.1 · Prophecy's Weight 7.5 · Second Chance at Fate 7.1 · First Blood 6.6 · Fortune's Thread 5.7 |
+| 20 | Death Foretold 18.2 · Prophecy's Weight 11.7 · Second Chance at Fate 10.2 · Fortune's Thread 9.3 · First Blood 8.0 · Chart the Course 7.4 |
 
 ### broken-thread
 
 | Level | Top features |
 | --- | --- |
-| 1 | Telekinetic Projectile 2.9 · Portent 1.6 · Deja Vu 0.6 · Shell of Hours 0.6 · Daze 0.3 · Chart the Course 0.2 |
-| 5 | Portent 6.7 · Telekinetic Projectile 4.7 · Deja Vu 1.9 · Shell of Hours 1.6 · Daze 1.2 · Fortune's Thread 0.8 |
-| 10 | Portent 13.1 · Fortune's Thread 5.7 · First Blood 5.4 · Prophecy's Weight 5.3 · Shell of Hours 4.3 · Telekinetic Projectile 4.0 |
-| 15 | Portent 32.8 · Prophecy's Weight 7.9 · temporary Hit Points 7.4 · Chart the Course 6.7 · First Blood 6.5 · Fortune's Thread 5.0 |
-| 20 | Portent 25.2 · Unmake the Moment 19.5 · Prophecy's Weight 10.6 · Chart the Course 10.1 · Fortune's Thread 8.2 · First Blood 8.0 |
+| 1 | Telekinetic Projectile 2.8 · Portent 1.9 · Shell of Hours 0.6 · Daze 0.3 · Chart the Course 0.3 · Fortune's Thread 0.1 |
+| 5 | Telekinetic Projectile 4.7 · Portent 3.7 · Shell of Hours 1.6 · Deja Vu 1.4 · Daze 1.2 · Fortune's Thread 0.9 |
+| 10 | Fortune's Thread 6.2 · Prophecy's Weight 5.6 · First Blood 5.4 · Portent 5.1 · Shell of Hours 4.3 · Telekinetic Projectile 4.1 |
+| 15 | Portent 13.1 · Prophecy's Weight 8.0 · temporary Hit Points 7.3 · Second Chance at Fate 6.7 · First Blood 6.4 · Fortune's Thread 5.9 |
+| 20 | Unmake the Moment 19.0 · Portent 11.6 · Prophecy's Weight 11.1 · Second Chance at Fate 10.3 · Fortune's Thread 9.8 · Guiding Star 8.0 |
 
 ## Unmodelled
 
@@ -232,7 +287,3 @@ partly modelled, or Unmodelled. Coverage counts what can be used in combat.
 | Level | 1 | 5 | 10 | 15 | 20 |
 | --- | --- | --- | --- | --- | --- |
 | Catalogue coverage | 100% | 100% | 100% | 100% | 100% |
-
-_Reference party: fighter, redemption champion (who Treats Wounds between fights) and battle magic wizard, each a whole Build (`--party full`). Roster: real creatures from Monster Core and the Bestiaries (`--roster bestiary`). Targeting: focus and protection by Priority (`--targeting priority`). Gear: runes, potions and the rest a character of that level is expected to own (`--gear standard`). Between fights: treated until healed, an hour at most (`--rest healed`)._
-
-_Roster coverage: 72% of the abilities in these encounters' creatures are played (senses and utility spells left out); the most common left out: spell: Clear Mind (50), Camouflage (47), Reawaken! (41), Risen Commander (41), Siphon Life (41), Information Network (41)._
