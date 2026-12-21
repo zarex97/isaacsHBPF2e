@@ -735,7 +735,16 @@ export function policyFor(cfg) {
             const a = cand.action;
             if (!isMine(a) && a.kind !== "custom") return undefined;
             if (!allowedNow(fight, actor, cfg, a)) return 0;
-            if (a.kind === "strike" && isMine(a)) return E.scoreOf(fight, actor, { action: scoringStrike(fight, actor, cfg, a, cand.targets[0]), targets: cand.targets }, state);
+            if (a.kind === "strike" && isMine(a)) {
+                const target = cand.targets[0];
+                const strike = scoringStrike(fight, actor, cfg, a, target);
+                const worth = E.scoreOf(fight, actor, { action: strike, targets: cand.targets }, state);
+                // The engine scores a Strike by its damage alone: what it leaves behind (Corrosive Bite's acid) is added here.
+                if (!a.effects || !(worth > 0)) return worth;
+                const { p } = E.strikeOutlook(fight, actor, strike, target, { attacksMade: state?.attacksMade ?? actor.attacksMade });
+                const left = (degree) => (a.effects[degree] ?? []).reduce((s, e) => s + E.effectValue(fight, actor, target, e), 0);
+                return worth + p[E.SUCCESS] * left("success") + p[E.CRITICAL_SUCCESS] * left("criticalSuccess");
+            }
             return undefined;
         },
     };
