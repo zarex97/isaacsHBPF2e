@@ -4,8 +4,9 @@
  *
  *   npm run sim (there) -- ../isaacsHBPF2e/sim/removal/saint.mjs --removal --out Docs/sim/saint-removal.md
  *
- * `without` is `{ [subclass]: { [what]: removal } }`, and a removal any of `{ slots, cut, actions }`: feat Slots left empty,
- * switches the spec knows (cuts.mjs), and a test that picks the actions to drop. It takes things away and never edits a number.
+ * `without` is `{ [subclass]: { [what]: removal } }`, and a removal any of `{ slots, cut, actions, spare }`: feat Slots left empty,
+ * switches the spec knows (cuts.mjs), a test that picks the actions to drop, and a test for the actions a spare action a turn may
+ * be spent on (the engine's `spare`, for competition). It takes things away and never edits a number.
  * `credits` names the features it takes as the Ledger credits them (the starts of their names), for a report that sets the two side by side.
  */
 export const BASE = "base";
@@ -20,7 +21,7 @@ export function removals(mod, without) {
             if (!gone) throw new Error(`Nothing called "${what}" to take from ${sub}`);
             const spec = mod.build(level, { subclass: sub, seat, picks: { ...Object.fromEntries((gone.slots ?? []).map((s) => [s, "none"])), ...(gone.cut ? { cut: gone.cut } : {}) } });
             // The label keeps two versions apart in the run cache: what a plugin was told is not in the spec's text.
-            return { ...spec, ...(gone.actions ? { actions: spec.actions.filter((a) => !gone.actions(a)) } : {}), cut: what };
+            return { ...spec, ...(gone.actions ? { actions: spec.actions.filter((a) => !gone.actions(a)) } : {}), ...(gone.spare ? { spare: { actions: 1, only: gone.spare } } : {}), cut: what };
         },
     };
 }
@@ -48,3 +49,22 @@ export const feats = (line) => ({ ...Object.fromEntries(Object.entries(line).map
 
 /** The actions credited to any of these features, by the start of their names. */
 export const act = (...names) => ({ actions: (a) => names.some((n) => String(a.feature ?? a.name).startsWith(n)), credits: names });
+
+/**
+ * Competition between two features (atoms, Task 11): one spare action a turn that only feature B may use, with A there and with A
+ * gone. What the spare adds with A there, less what it adds without A, is what A was costing B by taking the actions both want.
+ * `list` is `[[label of B, test for B's actions, [names of the A removals]]]`; every A removal is run alone too, for the pairing.
+ */
+export function spares(without, subclass, list) {
+    const own = without[subclass], out = {};
+    for (const [b, only, as] of list) {
+        out[`spare for ${b}`] = { spare: only };
+        for (const a of as) {
+            const gone = own?.[a];
+            if (!gone) throw new Error(`Nothing called "${a}" to take from ${subclass}`);
+            out[a] = gone;
+            out[`spare for ${b}, without ${a}`] = { ...gone, spare: only };
+        }
+    }
+    return { [subclass]: out };
+}
